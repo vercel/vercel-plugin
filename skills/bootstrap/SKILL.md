@@ -97,6 +97,8 @@ vercel projects ls --scope <team>
 vercel link --yes --scope <team> --project <project>
 ```
 
+`vercel projects ls` prints one page of 20 projects. If the project is not in that page, it can still exist. Search for it with `vercel projects ls --scope <team> --query <name>` (older CLIs: `--filter <name>`), or print every project with `vercel projects ls --scope <team> --all` on a current CLI.
+
 4. Find the env template in priority order: `.env.example`, `.env.sample`, `.env.template`.
 5. Create local env file if missing:
 
