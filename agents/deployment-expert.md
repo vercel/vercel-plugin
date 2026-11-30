@@ -89,7 +89,7 @@ Build failed?
 ├─ Build failed with "exceeded the unzipped maximum size of 250 MB"?
 │  ├─ Trim with excludeFiles / outputFileTracingExcludes first
 │  └─ Then large functions beta: VERCEL_SUPPORT_LARGE_FUNCTIONS=1 (5 GB, Node/Bun/Python)
-├─ 413 FUNCTION_PAYLOAD_TOO_LARGE? → 4.5 MB body cap; use Blob client uploads or streaming
+├─ 413 FUNCTION_PAYLOAD_TOO_LARGE? → 4.5 MB default body cap; use Blob client uploads, streaming, or the 20 MiB request-body beta (VERCEL_SUPPORT_LARGE_REQUEST_BODY=1 + Performance 4 GB memory, Pro/Ent; Node/Bun/Python, not Edge)
 └─ Container image? → Is it listening on port 80 (or $PORT)? Is it holding state between requests?
 ```
 

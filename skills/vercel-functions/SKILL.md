@@ -572,7 +572,7 @@ In `vercel.json` (not supported in Next.js — see below):
 
 ### Request and response payloads
 
-Bundle size is not payload size. The **request or response body of a Function is capped at 4.5 MB**; exceeding it returns `413 FUNCTION_PAYLOAD_TOO_LARGE`. For larger data:
+Bundle size is not payload size. The **request or response body of a Function is capped at 4.5 MB** by default; exceeding it returns `413 FUNCTION_PAYLOAD_TOO_LARGE`. Request bodies up to **20 MiB** are in Public Beta on Node.js, Python, and Bun: enable Fluid Compute, set function memory to Performance (4 GB, Pro/Enterprise), set `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1`, and redeploy. Routing Middleware then gets headers but no body; Edge keeps 4.5 MB. For larger data:
 
 - **Uploads** → Vercel Blob **client uploads**, which send the file browser → Blob directly, bypassing the function
 - **Large responses** → stream them; streamed responses are not subject to the limit
@@ -670,7 +670,7 @@ If your framework is already auto-detected and you have no system-library needs,
 | Regions | single region | up to 3 | all |
 | Edge code size (gzipped) | 1 MB | 2 MB | 4 MB |
 | VCR repos per project | 10 | 1,000 | 5,000 |
-| Request/response body | 4.5 MB | 4.5 MB | 4.5 MB |
+| Request/response body | 4.5 MB | 4.5 MB (20 MiB request beta) | 4.5 MB (20 MiB request beta) |
 
 ### What changed for Hobby
 
@@ -908,7 +908,7 @@ What you **cannot** put here:
 3. **Reaching for the Edge runtime**: prefer Node.js — see [Prefer Node.js over the Edge runtime](#prefer-nodejs-over-the-edge-runtime)
 4. **Timeout exceeded**: raise `maxDuration` (800s Pro/Ent, 1800s in beta), or move to Workflow for anything longer
 5. **Bundle size**: standard limit is 250 MB uncompressed (500 MB Python). 5 GB needs the large functions beta, which existing projects must opt into with `VERCEL_SUPPORT_LARGE_FUNCTIONS=1`
-6. **Payload size**: request and response bodies cap at **4.5 MB** (`413 FUNCTION_PAYLOAD_TOO_LARGE`) — use Blob client uploads or streaming, not a bigger function
+6. **Payload size**: request and response bodies cap at **4.5 MB** by default (`413 FUNCTION_PAYLOAD_TOO_LARGE`); request bodies up to 20 MiB are in Public Beta (`VERCEL_SUPPORT_LARGE_REQUEST_BODY=1` + Performance memory) — otherwise use Blob client uploads or streaming, not a bigger function
 7. **In-memory state**: Fluid shares instances across invocations and scales to zero — never keep sessions, rooms, or caches in process memory
 8. **Setting `memory` in `vercel.json`**: with Fluid Compute enabled this is not the place for it and the build warns — set it in the dashboard
 9. **Environment variables**: available in all functions automatically; use `vercel env pull` for local dev
@@ -956,7 +956,7 @@ What you **cannot** put here:
 ├─ Build failed with "exceeded the unzipped maximum size of 250 MB"?
 │  ├─ Trim with excludeFiles / outputFileTracingExcludes first
 │  └─ Then large functions beta: VERCEL_SUPPORT_LARGE_FUNCTIONS=1 (5 GB, Node/Bun/Python)
-├─ 413 FUNCTION_PAYLOAD_TOO_LARGE? → 4.5 MB body cap; use Blob client uploads or streaming
+├─ 413 FUNCTION_PAYLOAD_TOO_LARGE? → 4.5 MB default body cap; use Blob client uploads, streaming, or the 20 MiB request-body beta (VERCEL_SUPPORT_LARGE_REQUEST_BODY=1 + Performance 4 GB memory, Pro/Ent; Node/Bun/Python, not Edge)
 └─ Container image? → Is it listening on port 80 (or $PORT)? Is it holding state between requests?
 ```
 
