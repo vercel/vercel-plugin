@@ -121,25 +121,26 @@ vercel env add MY_SECRET
 
 # Non-interactive: read the value from a file so it never lands in shell
 # history or process arguments (echo "value" | ... and --value do both)
-vercel env add MY_SECRET production < ./secret.txt
+vercel env add MY_SECRET --environment production < ./secret.txt
 
 # Add to production and preview in one command
-vercel env add MY_SECRET production,preview < ./secret.txt
+vercel env add MY_SECRET --environment production,preview < ./secret.txt
 
 # Set the type explicitly
-vercel env add MY_SECRET production --type secret < ./secret.txt
-vercel env add SITE_REGION production --type config < ./region.txt
+vercel env add MY_SECRET --environment production --type secret < ./secret.txt
+vercel env add SITE_REGION --environment production --type config < ./region.txt
 
 # Add development in its own command; development-only adds default to Config
-vercel env add MY_SECRET development < ./dev-secret.txt
+vercel env add MY_SECRET --environment development < ./dev-secret.txt
 
-# Update an existing value
-vercel env update MY_SECRET production < ./secret.txt
+# Update an existing value (--yes: piped input can't answer the confirmation)
+vercel env update MY_SECRET --environment production --yes < ./secret.txt
 ```
 
 - **Defaults**: a non-interactive add to production, preview, or a custom environment is stored as Secret.
 - **Public prefixes are always Config**: variables such as `NEXT_PUBLIC_*` or `VITE_*` are exposed to browsers, so the CLI refuses `--type secret` for them. Keep a private value under a name without the prefix.
 - **Flags**: `--type config|secret` needs Vercel CLI 59.6 or later. Older CLIs use `--visibility`, now a deprecated alias of `--type`. `--sensitive` (Secret) and `--no-sensitive` (Config) still work in every version.
+- **Environment flag**: `--environment` and `--git-branch` on `env add`, `ls`, `rm`, and `update` need Vercel CLI 64.6.0 or later. Older CLIs take the environment and branch as bare arguments (`vercel env add NAME production`); current CLIs still accept them with a deprecation warning.
 - **Team policy**: **Separate Production Secret Values** requires a Production Secret to differ from the Preview, Development, and custom environment values of the same key. Under it, create separate Production and non-Production values instead of adding one value to all targets. It replaces the deprecated **Enforce Sensitive Environment Variables** policy.
 
 ### List Environment Variables
@@ -149,14 +150,14 @@ vercel env update MY_SECRET production < ./secret.txt
 vercel env ls
 
 # Filter by environment
-vercel env ls production
+vercel env ls --environment production
 ```
 
 ### Remove Environment Variables
 
 ```bash
 # Remove from specific environment
-vercel env rm MY_SECRET production
+vercel env rm MY_SECRET --environment production
 
 # Remove from all environments
 vercel env rm MY_SECRET
@@ -258,7 +259,7 @@ Preview environment variables can be scoped to specific Git branches:
 
 ```bash
 # Add a variable only for the "staging" branch
-vercel env add DATABASE_URL preview --git-branch=staging < ./staging-database-url.txt
+vercel env add DATABASE_URL --environment preview --git-branch=staging < ./staging-database-url.txt
 ```
 
 ## Gotchas

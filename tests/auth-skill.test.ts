@@ -84,7 +84,7 @@ describe("env-vars skill guidance", () => {
     // echo puts the value in shell history and process arguments; the skill
     // must read secrets from a file (or a variable via printf) instead.
     expect(envVars).not.toMatch(/echo "[^"]*secret[^"]*" \| vercel env (add|update)/i);
-    expect(envVars).toContain("vercel env add MY_SECRET production < ./secret.txt");
+    expect(envVars).toContain("vercel env add MY_SECRET --environment production < ./secret.txt");
   });
 
   test("documents Secret and Config types, their flags, and the update command", () => {
@@ -93,6 +93,6 @@ describe("env-vars skill guidance", () => {
     expect(envVars).toContain("--no-sensitive");
     expect(envVars).toContain("Separate Production Secret Values");
     expect(envVars).toMatch(/stored as Secret/);
-    expect(envVars).toContain("vercel env update MY_SECRET production");
+    expect(envVars).toContain("vercel env update MY_SECRET --environment production");
   });
 });
