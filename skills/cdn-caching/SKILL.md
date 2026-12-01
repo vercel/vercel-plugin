@@ -106,7 +106,7 @@ Vercel caches at multiple layers between the visitor and your backend. A request
   | `MISS`        | Not cached; origin/function ran                                  |
   | `STALE`       | Served stale while revalidating in background (SWR / invalidate) |
   | `PRERENDER`   | Served a prerendered ISR/PPR shell                               |
-  | `REVALIDATED` | Foreground revalidation after a delete (or `Pragma: no-cache`)   |
+  | `REVALIDATED` | Foreground revalidation after a delete                           |
   | `BYPASS`      | Caching skipped (`no-store`, `private`, cookies, etc.)           |
 
 - **Cache reason** (`cacheReason`) — the finer _explanation_ of that outcome for a single request. The `cacheResult` metric lumps all `MISS`es (and all `STALE`s) together; the reason is the only thing that tells them apart. Eleven values: four for MISS, three map to BYPASS, three for STALE, one for REVALIDATED:
