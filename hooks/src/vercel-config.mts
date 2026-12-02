@@ -48,6 +48,9 @@ const KEY_SKILL_MAP: Record<string, string[]> = {
 
   // Schedules
   schedules: ["vercel-schedules"],
+
+  // Vercel CI
+  ci: ["vercel-ci"],
 };
 
 /**
@@ -59,6 +62,7 @@ export const VERCEL_JSON_SKILLS = new Set([
   "deployments-cicd",
   "routing-middleware",
   "vercel-services",
+  "vercel-ci",
   "vercel-functions",
   "vercel-schedules",
 ]);

@@ -23,13 +23,16 @@ var KEY_SKILL_MAP = {
   // Daemons
   daemons: ["daemons"],
   // Schedules
-  schedules: ["vercel-schedules"]
+  schedules: ["vercel-schedules"],
+  // Vercel CI
+  ci: ["vercel-ci"]
 };
 var VERCEL_JSON_SKILLS = /* @__PURE__ */ new Set([
   "daemons",
   "deployments-cicd",
   "routing-middleware",
   "vercel-services",
+  "vercel-ci",
   "vercel-functions",
   "vercel-schedules"
 ]);

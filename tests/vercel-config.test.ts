@@ -122,6 +122,13 @@ describe("vercel-config.mjs", () => {
     expect(result!.relevantSkills.has("vercel-schedules")).toBe(true);
   });
 
+  test("resolveVercelJsonSkills maps the ci key", () => {
+    const p = join(tempDir, "vercel-ci.json");
+    writeFileSync(p, JSON.stringify({ ci: { bootstrapping: { installEnv: {} } } }), "utf-8");
+    const result = resolveVercelJsonSkills(p);
+    expect(result!.relevantSkills.has("vercel-ci")).toBe(true);
+  });
+
   test("resolveVercelJsonSkills maps mixed keys correctly", () => {
     const p = writeVercelJson({
       redirects: [],
@@ -143,6 +150,7 @@ describe("vercel-config.mjs", () => {
       "services",
       "daemons",
       "schedules",
+      "ci",
     ];
     for (const key of expectedKeys) {
       const content: Record<string, unknown> = { [key]: {} };
