@@ -667,7 +667,7 @@ If your framework is already auto-detected and you have no system-library needs,
 | Memory / CPU | 2 GB / 1 vCPU, not configurable | Standard or Performance (4 GB / 2 vCPU) | Standard or Performance |
 | Bundle size | 250 MB (500 MB Python), 5 GB with large functions beta | same | same |
 | Concurrency | auto-scales to 30,000 | 30,000 | 100,000+ |
-| Regions | single region | up to 3 | all |
+| Regions | single region | up to 5 | all |
 | Edge code size (gzipped) | 1 MB | 2 MB | 4 MB |
 | VCR repos per project | 10 | 1,000 | 5,000 |
 | Request/response body | 4.5 MB | 4.5 MB (20 MiB request beta) | 4.5 MB (20 MiB request beta) |
