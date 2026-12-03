@@ -53,7 +53,13 @@ import {
   buildDocsBlock,
 } from "./patterns.mjs";
 import type { CompiledSkillEntry, CompileCallbacks } from "./patterns.mjs";
-import { resolveVercelJsonSkills, isVercelJsonPath, VERCEL_JSON_SKILLS } from "./vercel-config.mjs";
+import {
+  resolveVercelJsonSkills,
+  isVercelJsonPath,
+  isTurboJsonPath,
+  hasTurboCiTag,
+  VERCEL_JSON_SKILLS,
+} from "./vercel-config.mjs";
 import type { VercelJsonRouting } from "./vercel-config.mjs";
 import { createLogger, logDecision } from "./logger.mjs";
 import type { Logger } from "./logger.mjs";
@@ -370,6 +376,18 @@ function ciFileMentionsVercel(toolName: string, filePath: string, fileContent: s
   }
 }
 
+const VERCEL_CI_SKILL = "vercel-ci";
+
+function turboJsonHasCiTag(toolName: string, filePath: string, fileContent: string): boolean {
+  if (hasTurboCiTag(fileContent)) return true;
+  if (toolName === "Write") return false;
+  try {
+    return hasTurboCiTag(readFileSync(filePath, "utf-8"));
+  } catch {
+    return false;
+  }
+}
+
 export interface MatchResult {
   matchedEntries: CompiledSkillEntry[];
   matchReasons: Record<string, { pattern: string; matchType: string }>;
@@ -413,6 +431,14 @@ export function matchSkills(
         entry.skill === GENERIC_CI_SKILL &&
         GENERIC_CI_PATH.test(filePath.replace(/\\/g, "/")) &&
         !ciFileMentionsVercel(toolName, filePath, fileContent)
+      ) {
+        reason = null;
+      }
+      if (
+        reason &&
+        entry.skill === VERCEL_CI_SKILL &&
+        isTurboJsonPath(filePath) &&
+        !turboJsonHasCiTag(toolName, filePath, fileContent)
       ) {
         reason = null;
       }

@@ -134,7 +134,7 @@ vercel logs --deployment <url>
 
 ### When to Add a CI Pipeline
 
-The Git integration builds every push, posts preview URLs on pull requests, and deploys the production branch. Use CI (Vercel CI: `vercel-ci` skill) for tests, security scans, performance budgets, and approval gates. Gate releases on them with [Deployment Checks](references/deployment-checks.md) while Vercel keeps building. Deploy from CI only when the build must run in your runner, such as to keep source code off Vercel or for GitHub Enterprise Server.
+The Git integration builds every push, posts preview URLs on pull requests, and deploys the production branch. Run tests, scans, and approval gates in CI, either Vercel CI (`vercel-ci` skill) or your existing provider. Gate releases on them with [Deployment Checks](references/deployment-checks.md) while Vercel keeps building. Deploy from CI only when the build must run in your runner, such as to keep source code off Vercel or for GitHub Enterprise Server.
 
 ### Required Environment Variables
 

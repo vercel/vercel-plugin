@@ -176,7 +176,7 @@
       "expectedSkills": ["ai-gateway", "ai-sdk"]
     },
     {
-      "description": "turbo.json triggers vercel-ci",
+      "description": "turbo.json path-matches vercel-ci (the hook additionally requires a ci tag before injecting vercel-ci)",
       "type": "path",
       "input": "apps/web/turbo.json",
       "expectedSkills": ["vercel-ci"]

@@ -25,6 +25,8 @@ import { loadValidatedSkillMap } from "../shared/skill-map-loader.ts";
 import {
   resolveVercelJsonSkills,
   isVercelJsonPath,
+  isTurboJsonPath,
+  hasTurboCiTag,
   VERCEL_JSON_SKILLS,
 } from "../../hooks/vercel-config.mjs";
 
@@ -146,6 +148,14 @@ export function explain(target: string, projectRoot: string, options?: ExplainOp
 
     if (targetType === "file") {
       reason = matchPathWithReason(target, entry.compiledPaths);
+      if (
+        reason &&
+        entry.skill === "vercel-ci" &&
+        isTurboJsonPath(target) &&
+        !hasTurboCiTag(fileContent)
+      ) {
+        reason = null;
+      }
 
       // Fall back to import matching when path matching doesn't hit
       if (!reason && fileContent && entry.compiledImports && entry.compiledImports.length > 0) {

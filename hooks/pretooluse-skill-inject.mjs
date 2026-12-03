@@ -30,7 +30,13 @@ import {
   rankEntries,
   buildDocsBlock
 } from "./patterns.mjs";
-import { resolveVercelJsonSkills, isVercelJsonPath, VERCEL_JSON_SKILLS } from "./vercel-config.mjs";
+import {
+  resolveVercelJsonSkills,
+  isVercelJsonPath,
+  isTurboJsonPath,
+  hasTurboCiTag,
+  VERCEL_JSON_SKILLS
+} from "./vercel-config.mjs";
 import { createLogger, logDecision } from "./logger.mjs";
 import { queueSkillTelemetry } from "./skill-telemetry.mjs";
 import { SKILL_INJECTED_EVENT_KEY } from "./telemetry.mjs";
@@ -214,6 +220,16 @@ function ciFileMentionsVercel(toolName, filePath, fileContent) {
     return false;
   }
 }
+var VERCEL_CI_SKILL = "vercel-ci";
+function turboJsonHasCiTag(toolName, filePath, fileContent) {
+  if (hasTurboCiTag(fileContent)) return true;
+  if (toolName === "Write") return false;
+  try {
+    return hasTurboCiTag(readFileSync(filePath, "utf-8"));
+  } catch {
+    return false;
+  }
+}
 function matchSkills(toolName, toolInput, compiledSkills, logger) {
   const l = logger || log;
   if (!SUPPORTED_TOOLS.includes(toolName)) {
@@ -233,6 +249,9 @@ function matchSkills(toolName, toolInput, compiledSkills, logger) {
       l.trace("pattern-eval-start", { skill: entry.skill, target: filePath, patternCount: entry.compiledPaths.length });
       let reason = matchPathWithReason(filePath, entry.compiledPaths);
       if (reason && entry.skill === GENERIC_CI_SKILL && GENERIC_CI_PATH.test(filePath.replace(/\\/g, "/")) && !ciFileMentionsVercel(toolName, filePath, fileContent)) {
+        reason = null;
+      }
+      if (reason && entry.skill === VERCEL_CI_SKILL && isTurboJsonPath(filePath) && !turboJsonHasCiTag(toolName, filePath, fileContent)) {
         reason = null;
       }
       l.trace("pattern-eval-result", { skill: entry.skill, matched: !!reason, reason: reason || null });

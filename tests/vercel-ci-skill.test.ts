@@ -1,6 +1,8 @@
 import { beforeAll, describe, expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { loadSkills, matchSkills } from "../hooks/pretooluse-skill-inject.mjs";
 import {
   compileSkillPatterns,
   matchBashWithReason,
@@ -13,6 +15,7 @@ import {
   normalizePromptText,
   type CompiledPromptSignals,
 } from "../hooks/src/prompt-patterns.mts";
+import { explain } from "../src/cli/explain.ts";
 import { loadValidatedSkillMap } from "../src/shared/skill-map-loader.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -89,6 +92,86 @@ describe("vercel-ci artifact activation", () => {
 
   test.each(["vercel deploy --prod", "vercel cicd", "npm run ci"])("does not match bash: %s", (command) => {
     expect(matchBashWithReason(command, skill.compiledBash)).toBeNull();
+  });
+});
+
+describe("vercel-ci turbo.json ci-tag gating", () => {
+  const plainTurbo = JSON.stringify({
+    globalEnv: ["CI"],
+    tasks: {
+      build: { dependsOn: ["^build"], outputs: ["dist/**"] },
+      ci: { dependsOn: ["lint", "test"] },
+      test: { env: ["CI"], tags: ["unit", "slow"] },
+    },
+  }, null, 2);
+
+  const commentedOutCiTurbo = `{
+  "$schema": "https://turborepo.dev/schema.json",
+  "tasks": {
+    "test": {
+      // "tags": ["ci"]
+      /* "tags": ["ci:cpus:16"] */
+      "dependsOn": ["build"]
+    }
+  }
+}`;
+
+  const taggedTurbo = JSON.stringify({
+    tasks: {
+      build: { dependsOn: ["^build"] },
+      test: { tags: ["ci"] },
+    },
+  }, null, 2);
+
+  function matched(toolName: string, toolInput: Record<string, unknown>): string[] {
+    const { compiledSkills } = loadSkills(ROOT)!;
+    return [...matchSkills(toolName, toolInput, compiledSkills)!.matched];
+  }
+
+  test("ignores turbo.json without a ci tag", () => {
+    expect(matched("Write", { file_path: "turbo.json", content: plainTurbo })).not.toContain("vercel-ci");
+    expect(matched("Write", { file_path: "apps/web/turbo.json", content: plainTurbo })).not.toContain("vercel-ci");
+    expect(matched("Write", { file_path: "turbo.json", content: commentedOutCiTurbo })).not.toContain("vercel-ci");
+    expect(matched("Read", { file_path: "/nonexistent/turbo.json" })).not.toContain("vercel-ci");
+  });
+
+  test("gates Windows-style turbo.json paths the same way", () => {
+    expect(matched("Write", { file_path: "C:\\repo\\turbo.json", content: plainTurbo })).not.toContain("vercel-ci");
+    expect(matched("Write", { file_path: "C:\\repo\\apps\\web\\turbo.json", content: taggedTurbo })).toContain("vercel-ci");
+  });
+
+  test.each([
+    ["ci", '{"tasks":{"test":{"tags":["ci"]}}}'],
+    ["!ci", '{"extends":["//"],"tasks":{"dev":{"tags":["!ci"]}}}'],
+    ["ci:cpus", '{"extends":["//"],"tasks":{"test":{"tags":["$TURBO_EXTENDS$","ci:cpus:16"]}}}'],
+    ["ci:os", '{"extends":["//"],"tags":["ci:os:ubuntu"]}'],
+    ["ci:oidc", '{"tasks":{"e2e":{"tags":["ci","ci:oidc:deployments"]}}}'],
+  ])("matches turbo.json with %s tag", (_label, content) => {
+    expect(matched("Write", { file_path: "turbo.json", content })).toContain("vercel-ci");
+  });
+
+  test("reads turbo.json on disk for Read and Edit, but uses content for Write", () => {
+    const dir = mkdtempSync(join(tmpdir(), "vercel-plugin-turbo-"));
+    try {
+      mkdirSync(join(dir, "apps", "web"), { recursive: true });
+      const plain = join(dir, "turbo.json");
+      const tagged = join(dir, "apps", "web", "turbo.json");
+      writeFileSync(plain, plainTurbo);
+      writeFileSync(tagged, taggedTurbo);
+
+      expect(matched("Read", { file_path: plain })).not.toContain("vercel-ci");
+      expect(matched("Edit", { file_path: plain, old_string: '"^build"', new_string: '"^compile"' })).not.toContain("vercel-ci");
+      expect(matched("Edit", { file_path: plain, old_string: '"tags": ["unit", "slow"]', new_string: '"tags": ["ci"]' })).toContain("vercel-ci");
+
+      expect(matched("Read", { file_path: tagged })).toContain("vercel-ci");
+      expect(matched("Edit", { file_path: tagged, old_string: '"^build"', new_string: '"^compile"' })).toContain("vercel-ci");
+      expect(matched("Write", { file_path: tagged, content: plainTurbo })).not.toContain("vercel-ci");
+
+      expect(explain(plain, ROOT).matches.map((m) => m.skill)).not.toContain("vercel-ci");
+      expect(explain(tagged, ROOT).matches.map((m) => m.skill)).toContain("vercel-ci");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

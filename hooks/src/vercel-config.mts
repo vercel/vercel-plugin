@@ -123,3 +123,27 @@ export function isVercelJsonPath(filePath: string): boolean {
   const base = normalized.split("/").pop();
   return base === "vercel.json";
 }
+
+const TURBO_TAGS_ARRAY = /"tags"\s*:\s*\[([^\]]*)\]/g;
+const TURBO_CI_TAG = /"(?:!?ci|ci:[^"\s]+)"/;
+
+function stripJsoncComments(text: string): string {
+  return text.replace(/"(?:\\.|[^"\\])*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (match) =>
+    match.startsWith('"') ? match : "",
+  );
+}
+
+export function isTurboJsonPath(filePath: string): boolean {
+  if (typeof filePath !== "string") return false;
+  const base = filePath.replace(/\\/g, "/").split("/").pop()?.toLowerCase();
+  return base === "turbo.json" || base === "turbo.jsonc";
+}
+
+export function hasTurboCiTag(content: string): boolean {
+  if (typeof content !== "string" || content === "") return false;
+  const stripped = stripJsoncComments(content);
+  for (const match of stripped.matchAll(TURBO_TAGS_ARRAY)) {
+    if (TURBO_CI_TAG.test(match[1])) return true;
+  }
+  return false;
+}
