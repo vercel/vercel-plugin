@@ -43,8 +43,13 @@ describe("vercel-ci prompt activation", () => {
   test.each([
     "Set up Vercel CI for this repository.",
     "Why did my Vercel CI run fail?",
+    "Why is my CI check failing on Vercel?",
+    "Why is CI failing on Vercel?",
+    "Where do I see my CI check on Vercel?",
     "Move our lint and test jobs from GitHub Actions to Vercel.",
     "Migrate this repo's GitHub Actions checks to Vercel.",
+    "Can we run our tests on Vercel instead of GitHub Actions?",
+    "replace github actions with vercel",
     "Add the ci tag to the test task in turbo.json.",
     "Give the e2e task more memory with ci:cpus.",
     "Run CI on Vercel for my Turborepo.",
@@ -57,6 +62,9 @@ describe("vercel-ci prompt activation", () => {
     "Deploy to Vercel from GitHub Actions.",
     "Set up Vercel CI/CD with GitHub Actions and --prebuilt.",
     "Decide which specific config to deploy on Vercel.",
+    "Why did my specific check fail on Vercel?",
+    "Why is my CircleCI check failing on Vercel?",
+    "Why is my deployment check failing on Vercel?",
     "Configure CircleCI to run my tests.",
     "Add a turbo.json pipeline for my monorepo.",
   ])("does not match unrelated intent: %s", (prompt) => {

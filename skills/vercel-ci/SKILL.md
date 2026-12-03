@@ -35,6 +35,10 @@ metadata:
       - [github actions, vercel, move]
       - [github actions, vercel, migrate]
       - [github actions, vercel, switch]
+      - [github actions, vercel, replace]
+      - ["instead of github actions", vercel]
+      - [" ci ", vercel, fail]
+      - [" ci ", vercel, check]
       - [turborepo, tasks, every push]
       - [turbo.json, tags]
     anyOf:
@@ -42,8 +46,10 @@ metadata:
       - "turbo.json"
       - "remote cache"
       - "github actions"
+      - "vercel"
       - "affected"
-      - "checks"
+      - "check"
+      - "fail"
       - "jobs"
     noneOf:
       - "vercel ci/cd"
