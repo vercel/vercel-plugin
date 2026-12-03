@@ -82,7 +82,7 @@ Special triggers in PreToolUse:
 
 ### Skill Structure (`skills/<name>/SKILL.md`)
 
-40 skills in `skills/`. Each has a `SKILL.md` with YAML frontmatter:
+41 skills in `skills/`. Each has a `SKILL.md` with YAML frontmatter:
 
 ```yaml
 ---

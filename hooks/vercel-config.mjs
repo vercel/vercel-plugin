@@ -23,13 +23,16 @@ var KEY_SKILL_MAP = {
   // Daemons
   daemons: ["daemons"],
   // Schedules
-  schedules: ["vercel-schedules"]
+  schedules: ["vercel-schedules"],
+  // Vercel CI
+  ci: ["vercel-ci"]
 };
 var VERCEL_JSON_SKILLS = /* @__PURE__ */ new Set([
   "daemons",
   "deployments-cicd",
   "routing-middleware",
   "vercel-services",
+  "vercel-ci",
   "vercel-functions",
   "vercel-schedules"
 ]);
@@ -63,8 +66,31 @@ function isVercelJsonPath(filePath) {
   const base = normalized.split("/").pop();
   return base === "vercel.json";
 }
+var TURBO_TAGS_ARRAY = /"tags"\s*:\s*\[([^\]]*)\]/g;
+var TURBO_CI_TAG = /"(?:!?ci|ci:[^"\s]+)"/;
+function stripJsoncComments(text) {
+  return text.replace(
+    /"(?:\\.|[^"\\])*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,
+    (match) => match.startsWith('"') ? match : ""
+  );
+}
+function isTurboJsonPath(filePath) {
+  if (typeof filePath !== "string") return false;
+  const base = filePath.replace(/\\/g, "/").split("/").pop()?.toLowerCase();
+  return base === "turbo.json" || base === "turbo.jsonc";
+}
+function hasTurboCiTag(content) {
+  if (typeof content !== "string" || content === "") return false;
+  const stripped = stripJsoncComments(content);
+  for (const match of stripped.matchAll(TURBO_TAGS_ARRAY)) {
+    if (TURBO_CI_TAG.test(match[1])) return true;
+  }
+  return false;
+}
 export {
   VERCEL_JSON_SKILLS,
+  hasTurboCiTag,
+  isTurboJsonPath,
   isVercelJsonPath,
   resolveVercelJsonSkills
 };

@@ -48,6 +48,9 @@ const KEY_SKILL_MAP: Record<string, string[]> = {
 
   // Schedules
   schedules: ["vercel-schedules"],
+
+  // Vercel CI
+  ci: ["vercel-ci"],
 };
 
 /**
@@ -59,6 +62,7 @@ export const VERCEL_JSON_SKILLS = new Set([
   "deployments-cicd",
   "routing-middleware",
   "vercel-services",
+  "vercel-ci",
   "vercel-functions",
   "vercel-schedules",
 ]);
@@ -118,4 +122,28 @@ export function isVercelJsonPath(filePath: string): boolean {
   const normalized = filePath.replace(/\\/g, "/");
   const base = normalized.split("/").pop();
   return base === "vercel.json";
+}
+
+const TURBO_TAGS_ARRAY = /"tags"\s*:\s*\[([^\]]*)\]/g;
+const TURBO_CI_TAG = /"(?:!?ci|ci:[^"\s]+)"/;
+
+function stripJsoncComments(text: string): string {
+  return text.replace(/"(?:\\.|[^"\\])*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (match) =>
+    match.startsWith('"') ? match : "",
+  );
+}
+
+export function isTurboJsonPath(filePath: string): boolean {
+  if (typeof filePath !== "string") return false;
+  const base = filePath.replace(/\\/g, "/").split("/").pop()?.toLowerCase();
+  return base === "turbo.json" || base === "turbo.jsonc";
+}
+
+export function hasTurboCiTag(content: string): boolean {
+  if (typeof content !== "string" || content === "") return false;
+  const stripped = stripJsoncComments(content);
+  for (const match of stripped.matchAll(TURBO_TAGS_ARRAY)) {
+    if (TURBO_CI_TAG.test(match[1])) return true;
+  }
+  return false;
 }

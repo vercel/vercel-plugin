@@ -34,6 +34,13 @@ VERCEL PLATFORM                            📖 docs: https://vercel.com/docs
 │   ⤳ skill: vercel-cli
 │   ⤳ skill: deployments-cicd
 │
+├── Vercel CI (beta; runs Turborepo tasks tagged `ci` in turbo.json on each push to GitHub)
+│   → Turborepo task graph (affected, uncached tasks only) + Vercel Remote Cache
+│   ↔ GitHub checks (branch protection), Vercel CLI (`vercel ci`), Vercel MCP
+│   ⊃ Per-task compute (`ci:cpus:<n>`), images (`ci:os:ubuntu`), `ci` key in vercel.json
+│   ⊃ Tests against the commit's deployment (`<pkg>#deployment` + `ci:oidc:deployments`)
+│   ⤳ skill: vercel-ci
+│
 ├── Vercel CDN (global network, ~300ms propagation; formerly "Edge Network")
 │   ⊃ Vercel Functions (Node.js default, Bun, Python, Rust; Edge runtime is legacy)
 │   ⊃ Fluid Compute (default execution model: instance reuse, Active CPU pricing)
@@ -622,6 +629,7 @@ VERCEL CLI (vercel / vc)                   ⤳ skill: vercel-cli  📖 docs: htt
 └── CI/CD Integration
     ⊃ VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
     ↔ Any CI provider (GitHub Actions, Azure DevOps, etc.)
+    ⊃ Vercel CI (checks on Vercel, no workflow YAML; `vercel ci ls / inspect / logs`)    ⤳ skill: vercel-ci
 
 ```
 
@@ -717,6 +725,7 @@ VERCEL MARKETPLACE                          ⤳ skill: marketplace  📖 docs: h
 | ------------------------------------ | ------------------------ | ------------------------------ |
 | Single Next.js app                   | Turbopack (default)      | Fastest HMR, built-in          |
 | Monorepo with multiple apps/packages | Turborepo                | Caching, parallelism, affected |
+| Lint, typecheck, and tests on every push | Vercel CI (`"tags": ["ci"]` in turbo.json) ⤳ skill: vercel-ci | Only affected, uncached tasks run, each with its own compute; GitHub check |
 | Code quality enforcement in monorepo | Conformance              | Automated best-practice checks |
 | Non-Next.js framework                | Framework-native bundler | Vercel adapters handle deploy  |
 
@@ -958,6 +967,7 @@ Git Push → CI Pipeline → vercel build → vercel deploy --prebuilt
 - Schedule recurring or one-time work with Vercel Schedules (`schedules` in `vercel.json`, private `function` targets; ⤳ skill: vercel-schedules). Cron Jobs are legacy: existing `crons` keep working (verify them with a `CRON_SECRET` check); migrate them to Schedules.
 - Use `vercel deploy --prebuilt` in CI for fastest deploys (separate build from deploy).
 - For monorepos, use Turborepo with remote caching and `--affected` for efficient CI.
+- To run checks on Vercel instead of a separate CI provider, use Vercel CI: tag Turborepo tasks with `ci` and run `vercel ci enable` before pushing (GitHub only, beta; ⤳ skill: vercel-ci).
 
 ## Session Chunks
 
@@ -989,6 +999,7 @@ Git Push → CI Pipeline → vercel build → vercel deploy --prebuilt
 
 - Use `vercel env`, linked projects, and Marketplace-managed provisioning instead of hardcoded secrets or manual config drift.
 - For deploy workflows, prefer `vercel deploy`, `--prebuilt` CI flows, and platform-native preview/production promotion patterns.
+- For checks on Vercel CI, tag Turborepo tasks with `ci`, enable the repository with `vercel ci enable` before pushing, and debug with `vercel ci inspect --wait` and `vercel ci logs --failed`.
 - Keep environment and deployment advice narrow to the current repo state rather than reciting the whole platform.
 - Only surface Marketplace or CLI recommendations when the prompt, files, or commands already imply those workflows.
 

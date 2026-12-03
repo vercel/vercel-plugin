@@ -41,6 +41,7 @@ const SKILL_TO_CHUNK: Record<string, ChunkSectionMapping> = {
   "vercel-sandbox": { chunkId: "compute-routing", heading: "Compute and Routing" },
   "vercel-cli": { chunkId: "deploy-operations", heading: "Deploy and Operations" },
   "deployments-cicd": { chunkId: "deploy-operations", heading: "Deploy and Operations" },
+  "vercel-ci": { chunkId: "deploy-operations", heading: "Deploy and Operations" },
   "env-vars": { chunkId: "deploy-operations", heading: "Deploy and Operations" },
   "marketplace": { chunkId: "deploy-operations", heading: "Deploy and Operations" },
   "vercel-storage": { chunkId: "storage-data", heading: "Storage and Data" },

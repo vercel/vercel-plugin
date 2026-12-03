@@ -1,6 +1,6 @@
 {
   "source": "https://openapi.vercel.sh/vercel.json",
-  "fetchedAt": "2026-10-16",
+  "fetchedAt": "2026-12-02",
   "keys": [
     "$schema",
     "alias",
@@ -9,6 +9,7 @@
     "builds",
     "bulkRedirectsPath",
     "bunVersion",
+    "ci",
     "cleanUrls",
     "crons",
     "daemons",
