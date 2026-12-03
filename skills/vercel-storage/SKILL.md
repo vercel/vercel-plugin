@@ -1,6 +1,6 @@
 ---
 name: vercel-storage
-description: Vercel storage expert guidance — Blob, Global Config (formerly Edge Config), and Marketplace storage (Prisma Postgres, Neon Postgres, Upstash Redis). Use when choosing, configuring, or using data storage with Vercel applications, including picking a Postgres database for an app that uses Prisma ORM.
+description: Vercel storage expert guidance — Blob, Global Config (formerly Edge Config), and Marketplace storage (Neon Postgres, Upstash Redis). Use when choosing, configuring, or using data storage with Vercel applications.
 metadata:
   priority: 7
   docs:
@@ -164,7 +164,6 @@ retrieval:
     - blob storage
     - redis
     - postgres
-    - prisma postgres
   intents:
     - add storage
     - set up database
@@ -177,7 +176,6 @@ retrieval:
     - Blob
     - Global Config
     - Edge Config
-    - Prisma Postgres
     - Neon Postgres
     - Upstash Redis
     - Vercel Storage
