@@ -16,6 +16,7 @@ metadata:
     - 'package.json'
     - 'drizzle.config.*'
     - 'prisma/schema.prisma'
+    - 'prisma.config.ts'
     - 'auth.*'
     - 'src/**/auth.*'
   bashPatterns:
@@ -108,7 +109,7 @@ cp .env.example .env.local
 
 ### Prisma ORM projects
 
-If the repo has `prisma/schema.prisma`, provision Prisma Postgres with these steps instead of the preferred path below:
+If the repo has `prisma.config.ts` or `prisma/schema.prisma`, provision Prisma Postgres with these steps instead of the preferred path below:
 
 ```bash
 vercel integration guide prisma

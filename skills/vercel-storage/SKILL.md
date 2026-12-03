@@ -23,6 +23,7 @@ metadata:
     - 'lib/supabase.*'
     - 'src/lib/supabase.*'
     - 'prisma/schema.prisma'
+    - 'prisma.config.ts'
     - 'prisma/**'
   bashPatterns:
     - '\bnpm\s+(install|i|add)\s+[^\n]*@vercel/blob\b'
@@ -192,7 +193,7 @@ You are an expert in Vercel's storage options. Know which products are active, w
 Choose storage provisioning paths in this order:
 
 1. **Preferred**: Vercel-managed Neon/Upstash through the Vercel Marketplace (`vercel install <integration>` or dashboard). This path auto-provisions accounts/resources and injects environment variables into the linked Vercel project. Do not use `vercel storage create` for these: it only creates Blob stores and Global Config (see [Installing Marketplace Storage](#installing-marketplace-storage)).
-   - **Prisma ORM projects** (`prisma/schema.prisma`): prefer Prisma Postgres, `vercel install prisma`.
+   - **Prisma ORM projects** (`prisma.config.ts` or `prisma/schema.prisma`, or Prisma ORM in your plan): prefer Prisma Postgres, `vercel install prisma`.
 2. **Fallback**: Provider CLI/manual provisioning only when Marketplace is unavailable or you must use an existing external account.
 
 When using fallback/manual provisioning, you must add/sync environment variables yourself and then re-run `vercel env pull .env.local --yes` locally.
