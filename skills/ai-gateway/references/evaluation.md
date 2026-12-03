@@ -106,7 +106,7 @@ On any decision surface, use [Decision Fallbacks](https://vercel.com/docs/ai-gat
 - `score` uses an ordered `criteria` array of at least two labels and returns an interpolated score plus rung probabilities.
 - One request can ask multiple questions of different types against the same state.
 - Gateway `state` can be a string, object, or array. The TypeSafe contract also permits null and preserves its broader optional instruction and criteria shapes.
-- In AI SDK `ai` 7.0.133+, an array passed directly as `state` is an ordered list of parts (`{ type: 'text', text }`, `{ type: 'json', value }`), not JSON data; Gateway rejects `file` parts. Wrap a JSON array in an object (`state: { messages }`) or a `json` part (`state: [{ type: 'json', value: messages }]`).
+- In AI SDK `ai` 7.0.133+, an array passed directly as `state` is an ordered list of parts (`{ type: 'text', text }`, `{ type: 'json', value }`), not JSON data; Gateway forwards image `file` parts (`ai` 7.0.136+) to the routed decision model, which must support image input, and TypeSafe accepts text and JSON only. Wrap a JSON array in an object (`state: { messages }`) or a `json` part (`state: [{ type: 'json', value: messages }]`).
 
 Use stable question keys because each key in `questions` becomes the corresponding key in `answers`. Treat probabilities as model outputs, not certainty; define explicit criteria and validate thresholds against representative data before automating consequential actions.
 
