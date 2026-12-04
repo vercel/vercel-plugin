@@ -68,6 +68,7 @@ The flow is always **categorize → discover → install → build** (see **The 
 |------|----------|-----------|-----|
 | Selling products / a store / a catalog | `commerce` | **Shopify** | Full platform — catalog + cart + checkout + payments. Includes checkout, so a catalog store never needs `payments`. |
 | Charging money with no catalog — donations, subscriptions, a single "pay" button | `payments` | **Stripe** | Payments only. Use *only* when there is no product catalog. |
+| A Postgres database for an app that uses Prisma ORM, or will (`@prisma/client`, `prisma.config.ts`, `prisma/schema.prisma`, or Prisma ORM in your plan) | `storage` | **Prisma Postgres** | `vercel install prisma`. Built by the Prisma ORM team; see `vercel-storage` for the connection strings. |
 
 ## The sequence — do this BEFORE scaffolding or writing any app code
 
