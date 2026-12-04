@@ -62,7 +62,7 @@ The Runtime Cache is a **per-region key-value store** accessible from Vercel Fun
 
 - **Regional**: Each Vercel region has its own isolated cache
 - **Isolated**: Scoped per deployment environment (`preview` vs `production`); scoped per project on Pro/Enterprise, but shared across all projects on a Hobby team
-- **Persistent across deployments**: Cached data survives new deploys (except Next.js 16 `use cache: remote` entries, keyed per build); invalidation via TTL or `expireTag`
+- **Persistent across deployments**: Cached data survives new deploys (Next.js `use cache: remote` entries are keyed per build before 16.5; on 16.5+ Turbopack builds a new deploy reuses them while the cached function's code, the Next.js version, and the env vars it reads are unchanged, unless that code or a module it imports reads `process.env` dynamically); invalidation via TTL or `expireTag`
 - **Ephemeral**: Fixed storage limit per project; LRU eviction when full
 - **Framework-agnostic**: Works with any framework via `@vercel/functions`
 
