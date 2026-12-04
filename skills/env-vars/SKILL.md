@@ -292,7 +292,7 @@ npx dotenv -e .env.local -- npx drizzle-kit push
 npx dotenv -e .env.local -- npx tsx scripts/seed.ts
 
 # Or source manually
-source <(grep -v '^#' .env.local | sed 's/^/export /') && node scripts/migrate.js
+set -a; . ./.env.local; set +a; node scripts/migrate.js
 ```
 
 ## Best Practices
