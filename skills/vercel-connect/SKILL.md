@@ -378,6 +378,7 @@ Choose the adapter by job:
 - `@vercel/connect/tanstack-ai`: use its Connect transport and consent helpers with TanStack AI.
 - `@vercel/connect/chat`: supply credentials for supported Chat SDK adapters. Connect-trigger OIDC verification applies to Slack, Discord, Microsoft Teams, GitHub, and Linear. Notion and Telegram use their native inbound mechanisms.
 - `@vercel/connect/eve`: authorize eve connections, supply channel credentials, and authenticate inbound OAuth routes.
+- `@vercel/connect/aws` (`@vercel/connect` 2.8.0+): pass `connectAwsCredentialsProvider(connector)` to an AWS SDK client for temporary IAM role credentials (`getAwsCredentials()` for a one-off call). AWS connectors support only the `app` subject.
 - `@vercel/connect/betterauth` and `@vercel/connect/authjs`: sign users into your application through a Connect OAuth provider.
 
 ### Better Auth and Auth.js
