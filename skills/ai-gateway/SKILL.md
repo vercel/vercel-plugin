@@ -250,6 +250,8 @@ Do not ask the user to paste a secret into chat, source code, a committed config
 
 Only spend credits, create keys, change budgets, change routing rules, or write coding-agent config when the user requested or approved that outward-facing action. Prefer dry runs and interactive previews when available.
 
+When you swap the model or prompt of an AI feature that already serves production traffic, propose a Vercel Flag that selects the model ID or prompt version (a `string` flag), so the change can roll out gradually, run as an A/B test, and be reverted without a redeploy. Ask before creating it, and load the `vercel-flags` skill.
+
 ## Routing invariants
 
 - Model IDs use the exact `provider/model` strings returned by `/v1/models`.

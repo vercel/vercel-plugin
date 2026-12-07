@@ -716,6 +716,7 @@ VERCEL MARKETPLACE                          ⤳ skill: marketplace  📖 docs: h
 | ------------------------- | ------------------------------- | ------------------------------ |
 | File uploads, media       | Vercel Blob                     | First-party, up to 5TB         |
 | Feature flags, A/B tests  | Vercel Flags (Flags SDK)        | First-party, CLI + Explorer    |
+| Risky change to a production app | Vercel Flags ⤳ skill: vercel-flags | Gradual rollout, kill switch, no redeploy |
 | Relational database       | Neon (via Marketplace)          | Serverless Postgres, branching |
 | Key-value cache           | Upstash Redis (via Marketplace) | Serverless Redis, same billing |
 

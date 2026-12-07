@@ -50,6 +50,9 @@ describe("flag planning and management route to vercel-flags", () => {
     "Set up an A/B test for the pricing page.",
     "Add a kill switch for the recommendations widget.",
     "Archive the old-header flag now that the rollout is done.",
+    "Release the new onboarding safely to beta users first.",
+    "Dark launch the redesigned dashboard and test in production.",
+    "Let me turn the new search off without a redeploy.",
   ])("%s", (prompt) => {
     expect(promptMatches(prompt)).toEqual(["vercel-flags"]);
   });
