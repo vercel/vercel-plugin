@@ -199,7 +199,7 @@ async function getData() {
 
 - Runtime Cache tags do **NOT** apply to ISR pages
 - `cache.expireTag` does **NOT** invalidate ISR cache
-- Next.js `revalidatePath` / `revalidateTag` does **NOT** invalidate Runtime Cache
+- Next.js `revalidateTag` **does** invalidate Runtime Cache entries with that tag (`use cache: remote` + `cacheTag`)
 - To manage both, use same tag and purge via `invalidateByTag` (hits all cache layers)
 
 ## CLI Cache Commands
