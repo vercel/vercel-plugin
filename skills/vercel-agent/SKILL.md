@@ -74,7 +74,7 @@ Dashboard chat, Slack chat, Investigations, Code Review, and Security Review are
 
 ### Investigation
 - Analyzes anomaly alerts, failed deployments, runtime errors, cost issues, and performance issues using project logs and metrics.
-- Observability Plus includes 10 investigations per billing cycle. Additional investigations are billed by token use.
+- Requires Observability Plus and is billed by token use.
 
 ### Installation
 - Auto-installs Web Analytics and Speed Insights SDKs
@@ -86,7 +86,6 @@ Dashboard chat, Slack chat, Investigations, Code Review, and Security Review are
 
 - Paid Vercel Agent work uses the underlying provider inference rate with no markup, plus a Vercel Token Rate of $0.25 per million input, output, and cached tokens.
 - Chat and Slack share 50 free messages per team member per day during the beta (resets 00:00 UTC); approving a proposed plan is charged even with free messages left.
-- Observability Plus includes 10 investigations per billing cycle.
 - Installation has no Agent charge, though installed products retain their normal usage charges.
 
 ## Configuration
