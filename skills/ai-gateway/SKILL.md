@@ -249,6 +249,7 @@ Do not ask the user to paste a secret into chat, source code, a committed config
 9. Verify the request in AI Gateway Logs when dashboard access is available. Logs can take about 90 seconds to ingest.
 
 Only spend credits, create keys, change budgets, change routing rules, or write coding-agent config when the user requested or approved that outward-facing action. Prefer dry runs and interactive previews when available.
+
 ## Routing invariants
 
 - Model IDs use the exact `provider/model` strings returned by `/v1/models`.
