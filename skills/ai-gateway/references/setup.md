@@ -160,7 +160,7 @@ For an existing integration:
 6. Remove direct-provider credentials only after the AI Gateway path passes a live request.
 7. Verify usage, cost, and routing in Logs.
 
-Migration guide: <https://vercel.com/docs/ai-gateway/getting-started/migrate-to-ai-gateway>
+Migration guide: <https://vercel.com/docs/ai-gateway/migrate>
 
 ## Common first-request errors
 
