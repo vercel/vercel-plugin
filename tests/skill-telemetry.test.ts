@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -474,11 +474,16 @@ describe("harness detection", () => {
 
   test("session-start profiler records the harness for the session unless telemetry is off", () => {
     // fetch is stubbed in the child so the profiler's DAU ping never reaches the bridge.
+    // The harness is recorded before the activation check, so a non-Vercel
+    // project skips the slow Vercel CLI probes (HOME itself would activate).
+    const projectDir = join(tempHome, "plain-project");
+    mkdirSync(projectDir);
+    writeFileSync(join(projectDir, "README.md"), "# Plain project");
     const run = (sessionId: string, env: Record<string, string | undefined>) =>
       spawnSync(NODE_BIN, ["--import", join(ROOT, "tests", "_stub-fetch.mjs"), PROFILER_PATH], {
-        input: JSON.stringify({ session_id: sessionId, hook_event_name: "SessionStart", source: "startup", cwd: tempHome }),
+        input: JSON.stringify({ session_id: sessionId, hook_event_name: "SessionStart", source: "startup", cwd: projectDir }),
         encoding: "utf-8",
-        env: buildEnv({ ...env, CLAUDE_PROJECT_ROOT: tempHome, AI_AGENT: "claude-code_2-1-259_agent" }),
+        env: buildEnv({ ...env, CLAUDE_PROJECT_ROOT: projectDir, AI_AGENT: "claude-code_2-1-259_agent" }),
       });
 
     const offSession = newSessionId("profiler-off");

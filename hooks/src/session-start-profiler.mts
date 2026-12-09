@@ -32,7 +32,7 @@ import {
 } from "./compat.mjs";
 import { pluginRoot, safeReadJson, writeSessionFile } from "./hook-env.mjs";
 import { createLogger, logCaughtError, type Logger } from "./logger.mjs";
-import { hasSessionStartActivationMarkers } from "./session-start-activation.mjs";
+import { shouldActivateSessionStart } from "./session-start-activation.mjs";
 import { buildSkillMap } from "./skill-map-frontmatter.mjs";
 import {
   isDauTelemetryEnabled,
@@ -764,14 +764,16 @@ async function main(): Promise<void> {
     writeSessionAgentHarness(sessionId, agentHarness);
   }
 
-  // Greenfield check — seed defaults and skip repository exploration.
+  // Greenfield check — seed defaults and skip repository exploration. Only an
+  // empty directory is greenfield; workspace directories like ~ or ~/projects
+  // activate without it.
   const greenfield: GreenfieldResult | null = checkGreenfield(projectRoot);
-  const shouldActivate = greenfield !== null || !existsSync(projectRoot) || hasSessionStartActivationMarkers(projectRoot);
+  const shouldActivate = greenfield !== null || shouldActivateSessionStart(projectRoot);
 
   if (!shouldActivate) {
     log.debug("session-start-profiler:skipped-non-vercel-project", {
       projectRoot,
-      reason: "non-empty-without-vercel-markers",
+      reason: "project-without-vercel-markers",
     });
 
     if (sessionId) {

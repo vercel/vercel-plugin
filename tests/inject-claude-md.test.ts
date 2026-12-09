@@ -226,6 +226,60 @@ describe("inject-claude-md", () => {
     expect(stdout.trim()).toBe("");
   });
 
+  test("injects for the home directory without greenfield mode", async () => {
+    const home = join(tempDir, "home");
+    for (const dir of [".config", "Desktop", "Documents", "projects/repo/.git"]) {
+      mkdirSync(join(home, dir), { recursive: true });
+    }
+    writeFileSync(join(home, ".bashrc"), "export PATH");
+    writeFileSync(join(home, ".DS_Store"), "");
+    writeFileSync(join(home, "notes.txt"), "todo");
+
+    const { code, stdout } = await runSessionStart(
+      { session_id: "inject-thin-home" },
+      { CLAUDE_PROJECT_ROOT: home, HOME: home, VERCEL_PLUGIN_GREENFIELD: undefined },
+    );
+
+    expect(code).toBe(0);
+    expect(stdout).toContain("Vercel Plugin Session Context");
+    expect(stdout).toContain("Vercel Knowledge Updates");
+    expect(stdout).not.toContain("Greenfield execution mode");
+  });
+
+  test("injects for a workspace parent of sibling repos without greenfield mode", async () => {
+    const projects = join(tempDir, "projects");
+    mkdirSync(join(projects, "api", ".git"), { recursive: true });
+    mkdirSync(join(projects, "site"), { recursive: true });
+    writeFileSync(join(projects, "api", "go.mod"), "module api");
+    writeFileSync(join(projects, "site", "package.json"), "{}");
+    writeFileSync(join(projects, ".DS_Store"), "");
+
+    const { code, stdout } = await runSessionStart(
+      { session_id: "inject-thin-workspace" },
+      { CLAUDE_PROJECT_ROOT: projects, VERCEL_PLUGIN_GREENFIELD: undefined },
+    );
+
+    expect(code).toBe(0);
+    expect(stdout).toContain("Vercel Plugin Session Context");
+    expect(stdout).toContain("Vercel Knowledge Updates");
+    expect(stdout).not.toContain("Greenfield execution mode");
+  });
+
+  test("skips injection for non-Vercel git repos", async () => {
+    const projectDir = join(tempDir, "rust-repo");
+    mkdirSync(join(projectDir, ".git"), { recursive: true });
+    mkdirSync(join(projectDir, "src"));
+    writeFileSync(join(projectDir, "Cargo.toml"), "[package]");
+
+    const { code, stdout } = await runSessionStart(
+      { session_id: "inject-thin-rust" },
+      { CLAUDE_PROJECT_ROOT: projectDir, VERCEL_PLUGIN_GREENFIELD: undefined },
+    );
+
+    expect(code).toBe(0);
+    expect(stdout.trim()).toBe("");
+  });
+
   test("points Next.js projects at the version-matched docs bundled with next", async () => {
     // Next.js retired its reference skills in favor of docs shipped in the
     // package (nextjs.org/docs/app/guides/ai-agents), so the session-start
@@ -407,6 +461,7 @@ describe("inject-claude-md", () => {
 
     expect(code).toBe(0);
     expect(stdout).toContain("Vercel Plugin Session Context");
+    expect(stdout).toContain("Greenfield execution mode");
   });
 
   test("cursor payload returns flat JSON with thin additional context", async () => {

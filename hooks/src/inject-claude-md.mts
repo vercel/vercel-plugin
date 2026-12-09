@@ -14,12 +14,12 @@
  * every part.
  */
 
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { formatOutput, type HookPlatform } from "./compat.mjs";
 import { pluginRoot, safeReadFile } from "./hook-env.mjs";
-import { hasSessionStartActivationMarkers, isGreenfieldDirectory } from "./session-start-activation.mjs";
+import { isGreenfieldDirectory, shouldActivateSessionStart } from "./session-start-activation.mjs";
 import { extractFrontmatter } from "./skill-map-frontmatter.mjs";
 
 interface InjectClaudeMdInput {
@@ -270,9 +270,7 @@ function main(): void {
   const projectRoot = resolveInjectClaudeMdProjectRoot();
   const isGreenfield = isGreenfieldDirectory(projectRoot);
   const greenfieldOverride = process.env.VERCEL_PLUGIN_GREENFIELD === "true";
-  const shouldActivate =
-    isGreenfield || greenfieldOverride || !existsSync(projectRoot) || hasSessionStartActivationMarkers(projectRoot);
-  if (!shouldActivate) {
+  if (!greenfieldOverride && !shouldActivateSessionStart(projectRoot)) {
     if (platform === "cursor") {
       process.stdout.write(JSON.stringify(formatOutput(platform, {})));
     }

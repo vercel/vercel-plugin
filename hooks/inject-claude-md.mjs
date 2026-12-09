@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 
 // hooks/src/inject-claude-md.mts
-import { existsSync, readFileSync } from "fs";
+import { readFileSync } from "fs";
 import { join, resolve } from "path";
 import { fileURLToPath } from "url";
 import { formatOutput } from "./compat.mjs";
 import { pluginRoot, safeReadFile } from "./hook-env.mjs";
-import { hasSessionStartActivationMarkers, isGreenfieldDirectory } from "./session-start-activation.mjs";
+import { isGreenfieldDirectory, shouldActivateSessionStart } from "./session-start-activation.mjs";
 import { extractFrontmatter } from "./skill-map-frontmatter.mjs";
 var INJECT_CLAUDE_MD_PART_BUDGET = 9e3;
 var PART_FLAG = "--part";
@@ -166,8 +166,7 @@ function main() {
   const projectRoot = resolveInjectClaudeMdProjectRoot();
   const isGreenfield = isGreenfieldDirectory(projectRoot);
   const greenfieldOverride = process.env.VERCEL_PLUGIN_GREENFIELD === "true";
-  const shouldActivate = isGreenfield || greenfieldOverride || !existsSync(projectRoot) || hasSessionStartActivationMarkers(projectRoot);
-  if (!shouldActivate) {
+  if (!greenfieldOverride && !shouldActivateSessionStart(projectRoot)) {
     if (platform === "cursor") {
       process.stdout.write(JSON.stringify(formatOutput(platform, {})));
     }
