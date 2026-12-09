@@ -69,7 +69,7 @@ If `.env.example` is absent, use `.env.sample` or `.env.template`.
 <!-- Sourced from bootstrap skill: Resource Setup: Postgres -->
 ### Prisma ORM projects
 
-If the repo has `prisma/schema.prisma`, provision Prisma Postgres with these steps instead of the preferred path below:
+If the repo has `prisma.config.ts` or `prisma/schema.prisma`, provision Prisma Postgres with these steps instead of the preferred path below:
 
 ```bash
 vercel integration guide prisma

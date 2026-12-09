@@ -501,7 +501,7 @@ function profileBootstrapSignals(projectRoot) {
   } catch (error) {
     logCaughtError(log, "session-start-profiler:profile-bootstrap-signals-readdir-failed", error, { projectRoot });
   }
-  if (existsSync(join(projectRoot, "prisma", "schema.prisma"))) {
+  if (existsSync(join(projectRoot, "prisma", "schema.prisma")) || existsSync(join(projectRoot, "prisma.config.ts"))) {
     bootstrapHints.add("prisma-schema");
     bootstrapHints.add("postgres");
     resourceHints.add("postgres");
