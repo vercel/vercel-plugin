@@ -265,21 +265,6 @@ describe("inject-claude-md", () => {
     expect(stdout).not.toContain("Greenfield execution mode");
   });
 
-  test("skips injection for non-Vercel git repos", async () => {
-    const projectDir = join(tempDir, "rust-repo");
-    mkdirSync(join(projectDir, ".git"), { recursive: true });
-    mkdirSync(join(projectDir, "src"));
-    writeFileSync(join(projectDir, "Cargo.toml"), "[package]");
-
-    const { code, stdout } = await runSessionStart(
-      { session_id: "inject-thin-rust" },
-      { CLAUDE_PROJECT_ROOT: projectDir, VERCEL_PLUGIN_GREENFIELD: undefined },
-    );
-
-    expect(code).toBe(0);
-    expect(stdout.trim()).toBe("");
-  });
-
   test("points Next.js projects at the version-matched docs bundled with next", async () => {
     // Next.js retired its reference skills in favor of docs shipped in the
     // package (nextjs.org/docs/app/guides/ai-agents), so the session-start

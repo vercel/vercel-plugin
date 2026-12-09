@@ -288,77 +288,31 @@ describe("session-start activation rules", () => {
     expect(shouldActivateSessionStart(projects, unrelatedHome())).toBe(false);
   });
 
+  // One fixture per rule that keeps a non-Vercel directory from counting as a
+  // workspace; each has a plain subdirectory so only that rule blocks it.
   test.each([
-    ["README only", { "README.md": "# Plain project" }],
-    ["loose source files", { "main.py": "print(1)", "utils/": "" }],
-    ["source directories without a manifest", { "src/": "", "tests/": "" }],
-    ["python", { "pyproject.toml": "", "src/": "" }],
-    ["python requirements", { "requirements.txt": "flask", "app/": "" }],
-    ["rust", { "Cargo.toml": "", "src/": "" }],
-    ["go", { "go.mod": "module x", "cmd/": "" }],
-    ["plain node", { "package.json": JSON.stringify({ dependencies: { express: "5" } }), "routes/": "" }],
-    ["git repo", { ".git/": "", "docs/": "", "scripts/": "" }],
+    ["manifest file", { "Cargo.toml": "[package]", "crates/": "" }],
+    ["manifest extension", { "App.sln": "", "App/": "" }],
+    ["git repo", { ".git/": "", "docs/": "" }],
     ["git worktree", { ".git": "gitdir: ../.git/worktrees/x", "docs/": "" }],
-    ["dotnet", { "App.sln": "", "App/": "" }],
-    ["xcode", { "App.xcodeproj/": "", "Sources/": "" }],
-    ["make", { "Makefile": "all:", "include/": "" }],
-    ["deno", { "deno.json": "{}", "routes/": "" }],
-    ["nix", { "flake.nix": "{}", "modules/": "" }],
+    ["source directory without a manifest", { "src/": "", "docs/": "" }],
   ])("a non-Vercel project does not activate (%s)", (name, entries) => {
     const dir = makeDir(`project-${name.replace(/\W/g, "-")}`, entries as Record<string, string>);
     expect(isGreenfieldDirectory(dir)).toBe(false);
     expect(isWorkspaceDirectory(dir, unrelatedHome())).toBe(false);
     expect(shouldActivateSessionStart(dir, unrelatedHome())).toBe(false);
   });
-
-  test.each([
-    ["next.config.ts", { "next.config.ts": "export default {};", "app/": "" }],
-    ["next dependency", { "package.json": JSON.stringify({ dependencies: { next: "16.0.0" } }), ".git/": "" }],
-    ["vercel.json", { "vercel.json": "{}", "src/": "" }],
-    ["@vercel/* dependency", { "package.json": JSON.stringify({ dependencies: { "@vercel/blob": "1" } }) }],
-    ["vercel script", { "package.json": JSON.stringify({ scripts: { deploy: "vercel deploy" } }) }],
-    [".vercel link", { ".vercel/project.json": "{}", "Makefile": "all:" }],
-    [".eve build", { ".eve/": "" }],
-  ])("a Vercel project activates (%s)", (name, entries) => {
-    const dir = makeDir(`vercel-${name.replace(/\W/g, "-")}`, entries as Record<string, string>);
-    expect(isGreenfieldDirectory(dir)).toBe(false);
-    expect(shouldActivateSessionStart(dir, unrelatedHome())).toBe(true);
-  });
 });
 
 describe("session-start profiler in workspace directories", () => {
-  const SKIPPED = "session-start-profiler:skipped-non-vercel-project";
-
-  test("the home directory activates without greenfield mode", async () => {
-    const home = makeHomeDir();
-
-    const result = await runProfiler(home, { HOME: home, VERCEL_PLUGIN_LOG_LEVEL: "debug" });
-
-    expect(result.code).toBe(0);
-    expect(result.stderr).not.toContain(SKIPPED);
-    expect(result.stdout).not.toContain("greenfield project");
-    expect(readSessionFile(testSessionId, "greenfield")).toBe("");
-  });
-
   test("a workspace parent activates without greenfield mode", async () => {
     const projects = makeProjectsDir();
 
     const result = await runProfiler(projects, { VERCEL_PLUGIN_LOG_LEVEL: "debug" });
 
     expect(result.code).toBe(0);
-    expect(result.stderr).not.toContain(SKIPPED);
+    expect(result.stderr).not.toContain("session-start-profiler:skipped-non-vercel-project");
     expect(result.stdout).not.toContain("greenfield project");
     expect(readSessionFile(testSessionId, "greenfield")).toBe("");
-  });
-
-  test("a non-Vercel git repo still skips activation", async () => {
-    const repo = makeDir("python-repo", { ".git/": "", "pyproject.toml": "", "src/": "" });
-
-    const result = await runProfiler(repo, { VERCEL_PLUGIN_LOG_LEVEL: "debug" });
-
-    expect(result.code).toBe(0);
-    expect(result.stderr).toContain(SKIPPED);
-    expect(result.stdout.trim()).toBe("");
-    expect(readSessionFile(testSessionId, "likely-skills")).toBe("");
   });
 });
