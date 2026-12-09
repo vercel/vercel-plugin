@@ -20,7 +20,7 @@ beforeAll(() => {
 describe("vercel-agent guidance", () => {
   test("states the documented token-rate pricing, not retired flat fees", () => {
     expect(skill).toContain("$0.25 per million");
-    expect(skill).toContain("10 investigations per billing cycle");
+    expect(skill).not.toMatch(/10 investigations per billing cycle/);
     expect(skill).not.toMatch(/\$0\.30 per Code Review/);
     expect(skill).not.toMatch(/\$100 promotional credit/);
   });
