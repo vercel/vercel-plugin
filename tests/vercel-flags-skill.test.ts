@@ -50,6 +50,11 @@ describe("flag planning and management route to vercel-flags", () => {
     "Set up an A/B test for the pricing page.",
     "Add a kill switch for the recommendations widget.",
     "Archive the old-header flag now that the rollout is done.",
+    "Safely release the new onboarding to beta users first.",
+    "Roll out the new search feature to beta users first.",
+    "Dark launch the redesigned dashboard and test in production.",
+    "Give beta users early access to the new search feature.",
+    "Let me turn the new search feature off without a redeploy.",
   ])("%s", (prompt) => {
     expect(promptMatches(prompt)).toEqual(["vercel-flags"]);
   });
@@ -96,6 +101,13 @@ describe("unrelated flags do not route to either skill", () => {
     "Add a --verbose command-line flag to the build script.",
     "Which compiler flag enables strict mode?",
     "Use a rolling release for the next production deploy.",
+    "How do I change an env var without redeploying?",
+    "Roll back to the previous deployment without redeploying.",
+    "Invite our beta users to the Slack channel.",
+    "Give early access to the new API docs.",
+    "We test in production on Fridays.",
+    "Fix the redeploy button feature.",
+    "Write release notes for the beta.",
   ])("%s", (prompt) => {
     expect(promptMatches(prompt)).toEqual([]);
   });
