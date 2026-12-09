@@ -45,12 +45,12 @@ metadata:
       - "release safely"
       - "safely release"
       - "dark launch"
-      - "test in production"
-      - "beta users"
-      - "early access"
-      - "without a redeploy"
-      - "without redeploying"
     allOf:
+      - [beta users, feature]
+      - [early access, feature]
+      - [without a redeploy, feature]
+      - [without redeploying, feature]
+      - [test in production, feature]
       - [flag, rollout]
       - [flag, variant]
       - [flag, toggle]
@@ -64,6 +64,12 @@ metadata:
       - "experimentation"
       - "rollout"
       - "variant"
+      - "feature"
+      - "beta users"
+      - "early access"
+      - "without a redeploy"
+      - "without redeploying"
+      - "test in production"
     noneOf:
       - "command-line flag"
       - "command line flag"
