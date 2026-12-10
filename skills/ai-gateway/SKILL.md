@@ -168,7 +168,9 @@ The `vercel ai-gateway` command manages gateway resources for the current team. 
 | `budgets set/inspect/remove --default`, `budgets list --defaults` | Set per-scope default limits covering projects, keys, or members without a custom budget. Needs CLI 59.13+; the older `budgets defaults` group is deprecated |
 | `models list` / `models endpoints <model>` | List the model catalog and one model's provider endpoints from the CLI |
 | `virtual-models create/list/inspect/update/delete/restore` | Manage reusable, team-scoped model configurations addressed as `vmc/<slug>`. `update` needs CLI 64.4+ and `delete` 64.6+; older CLIs use `edit` and `remove` |
-| `rules add/list/update/remove` | Manage routing rules; the CLI marks rules beta, so check `--help` before relying on them. `update` needs CLI 64.4+; older CLIs use `edit`. REST CRUD exists under `https://api.vercel.com/ai-gateway/rules` |
+| `rules add/list/update/remove` | Manage routing rules that rewrite one model to another or deny a model. `update` needs CLI 64.4+; older CLIs use `edit`. REST CRUD exists under `https://api.vercel.com/ai-gateway/rules` |
+| `private-inference` | Manage private providers and models, callable as `private/<slug>`. Needs CLI 65.16+ |
+| `requests list/inspect`, `sessions list/inspect` | List and inspect the team's requests (the Logs page rows) and sessions (requests sharing a client session ID) from the terminal. Needs CLI 66.1+ |
 | `setup` | Configure supported coding agents; see [references/coding-agents.md](references/coding-agents.md) |
 | `leaderboard` | Explore public, anonymized usage leaderboards; rarely needed for implementation work |
 
