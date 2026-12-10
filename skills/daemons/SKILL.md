@@ -154,7 +154,7 @@ Daemons are always declared at the top level, never inside `services`. They run 
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
 | `root` | `string` | Yes | Source directory, relative to `vercel.json`. Must stay inside the repository. Files under it are not published as static assets |
-| `entrypoint` | `string` | Yes | Path to the `Dockerfile` or `Containerfile`, relative to `root`. Its directory is the build context |
+| `entrypoint` | `string` | Yes | Path to the `Dockerfile` or `Containerfile`, relative to `root`. The daemon's `root` is the build context |
 | `instances` | `Record<region, number>` | Yes | Instances per region ID, each `0`–`100`. Vercel runs only in the listed regions |
 | `command` | `string[]` | No | Replaces the image's `ENTRYPOINT` and `CMD`. Not run through a shell |
 | `resources` | `{ requests: { memory } }` | No | `1Gi` (1 vCPU), `2Gi` (1 vCPU, default), `4Gi` (2 vCPU), `8Gi` (4 vCPU) |
