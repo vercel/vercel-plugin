@@ -278,7 +278,7 @@ vercel firewall managed-rulesets update ai-bots --group ai-crawlers --action den
 - `--group` takes a rule group ID from `list`, such as `sqli` or `xss` for OWASP. Underscores in catalog IDs become hyphens (`ai_crawlers` → `ai-crawlers`).
 - `--action` takes the ruleset's actions plus `off`: `log`, `deny` or `off` for OWASP; `log`, `challenge`, `deny` or `off` for Traffic Sources groups (`traffic-source-tor`, `traffic-source-vpn`, `traffic-source-proxies`, `traffic-source-res-proxies`, `traffic-source-abuse`). Bot Protection takes `off`, `log` or `challenge` with no `--group`. AI Bots takes `off`, `log` or `deny` (`allow` also means `off`), per category with `--group` when the team has categories.
 - A rule group can only be changed while its ruleset is on, so enable the ruleset first. Bot Protection and AI Bots categories can be changed while off, which turns them on when published; the other AI Bots categories then run their saved action.
-- If OWASP isn't on the team's plan yet, turning it on is refused and the CLI asks the user to add it from the project's Firewall page in the dashboard first. Follow the error; the CLI can't buy it. On Pro, OWASP needs a priority project: `enable`, `update` and `publish` fail and suggest `vercel project priority enable`, a paid upgrade the user has to run.
+- If OWASP isn't on the team's plan yet, turning it on is refused and the CLI asks the user to add it from the project's Firewall page in the dashboard first. Follow the error; the CLI can't buy it. On Pro, OWASP needs a priority project: `enable`, `update` and `publish` fail and suggest `vercel project buy priority <name>`, a paid upgrade the user has to run.
 - As with new custom rules, start rule groups and Bot Protection on `log`, review traffic, then move to `deny` or `challenge`. OWASP groups can match legitimate requests (rich text, code snippets, unusual query strings).
 
 ## IP blocks
@@ -409,7 +409,7 @@ The firewall sits in front of every request. A misconfigured rule can block real
   - `vercel firewall rules add --ai "..."` and `vercel firewall rules add` (wizard) — TTY-only. Use `--condition` flags or `--data`.
   - `vercel firewall attack-mode enable` — requires explicit interactive confirmation; have the user run it.
   - `vercel firewall system-mitigations pause` — pauses platform DDoS protection across the project; have the user run it and resume ASAP.
-  - `vercel project priority enable` — when a rule is refused because the project isn't a Priority project, the CLI points here (`vercel buy pro` on Hobby). It's a paid upgrade agents can't confirm; have the user decide and run it.
+  - `vercel project buy priority <name>` — when a rule is refused because the project isn't a Priority project, the CLI points here (`vercel buy pro` on Hobby). Needs CLI 68.1+, where `project priority enable` no longer buys anything; older CLIs use it. It's a paid upgrade agents can't confirm; have the user decide and run it.
 
 - **Inspect before recommending publish.** A `deny` with a loose condition (e.g., `path` starts with `/`) blocks the entire site. Always `vercel firewall rules inspect "Name"` and `vercel firewall diff` before handing the publish step to the user.
 
