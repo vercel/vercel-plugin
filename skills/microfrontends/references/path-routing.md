@@ -171,7 +171,7 @@ Route to custom environments with the same name, or fallback per the fallback en
 
 ### Branch URLs
 
-Route to the latest deployment for the project on the branch. Fallback if no deployment exists.
+Route to the latest deployment for the project on the branch (requires every project to be connected to Git; for projects in separate repositories, enable **Cross-Repository Branch Routing** in the default app's Settings → Microfrontends). Fallback if no deployment exists or the projects aren't linked by branch.
 
 ### Deployment URLs
 

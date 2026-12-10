@@ -30,7 +30,7 @@ Passport is configured only on the **default application**; its configuration pr
   - Requests to any domain in the group are verified by the **default application's** WAF; requests to child paths are **additionally** verified by the **child application's** WAF.
   - Requests to default-app paths are verified **only** by the **default application's** WAF, even on a child application's domain.
 
-This covers the entire [Vercel WAF](https://vercel.com/docs/vercel-firewall/vercel-waf), including [Custom Rules](https://vercel.com/docs/vercel-firewall/vercel-waf/custom-rules), [IP Blocking](https://vercel.com/docs/vercel-firewall/vercel-waf/ip-blocking), [WAF Managed Rulesets](https://vercel.com/docs/vercel-firewall/vercel-waf/managed-rulesets), and [Attack Mode](https://vercel.com/docs/vercel-firewall/attack-mode).
+This covers the entire [Vercel WAF](https://vercel.com/docs/vercel-firewall/vercel-waf), including [Custom Rules](https://vercel.com/docs/vercel-firewall/vercel-waf/custom-rules), [IP Blocking](https://vercel.com/docs/vercel-firewall/vercel-waf/ip-blocking), [WAF Managed Rulesets](https://vercel.com/docs/vercel-firewall/vercel-waf/managed-rulesets), and [Attack Mode](https://vercel.com/docs/vercel-firewall/attack-mode), except when a child app turns off **Default App Managed Rules** (child app Settings → Microfrontends): then the default application's WAF Managed Rulesets no longer check that child's paths, while the default app's Custom Rules, IP Blocking, and Attack Mode, plus the child's entire WAF, still do.
 
 ### Managing the WAF
 
