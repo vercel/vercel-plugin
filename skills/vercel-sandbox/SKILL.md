@@ -299,6 +299,23 @@ await sandbox.runCommand("npm", ["install"]);
 - When the team has no npm credentials, creation fails with a 400 error.
 - CLI: `sandbox create --credentials=npm`.
 
+### With AI Gateway Credentials
+
+Pass `credentials: { aiGateway: true }` when the sandbox runs a coding agent or code that calls AI Gateway. Vercel injects a short-lived AI Gateway credential into the sandbox network policy, so requests authenticate with no API key inside the sandbox.
+
+```typescript
+const sandbox = await Sandbox.create({ credentials: { aiGateway: true } });
+await sandbox.runCommand("fx", [
+  "ask",
+  "Write a TypeScript function that debounces another function.",
+]);
+```
+
+- fx, Claude Code, Codex, OpenCode, and Pi in the default image work with no other configuration.
+- `AI_GATEWAY_API_KEY` holds a placeholder value in the sandbox. Leave it set.
+- When the network policy doesn't allow `ai-gateway.vercel.sh`, creation fails with a 400 error.
+- CLI: `sandbox create --credentials=ai-gateway`, or add an agent name such as `fx` to open it.
+
 ### From Tarball
 
 ```typescript
