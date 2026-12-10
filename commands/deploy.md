@@ -63,7 +63,7 @@ vercel
 vercel deploy
 ```
 
-Git pushes to non-production branches make previews. A project's first deploy goes to production. To undo it, ask the user, then run `vercel remove <id> --yes`.
+Git pushes to non-production branches make previews. A project's first deploy goes to production. To undo it, ask the user, then run `vercel remove <id> --confirm-name <id>` (CLI 65.15+).
 
 ### Production Deployment (requires confirmation)
 
