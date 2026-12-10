@@ -450,7 +450,7 @@ VERCEL AGENT (public beta, Pro/Enterprise)  ⤳ skill: vercel-agent  📖 docs: 
 │   ⊃ Vercel Sandbox (secure patch validation)   ⤳ skill: vercel-sandbox
 │
 └── Integrations
-    ↔ GitHub (PR triggers, @vercel mentions)
+    ↔ GitHub (automatic PR reviews; repository questions and PRs via Chat)
     ↔ Slack (chat and investigations)
     ↔ Vercel Sandbox (isolated code execution)
     ↔ AI SDK (underlying AI capabilities)

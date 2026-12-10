@@ -63,7 +63,7 @@ Dashboard chat, Slack chat, Investigations, Code Review, and Security Review are
 - Vercel Agent can make a supported change directly or open a pull request, depending on the task.
 
 ### Code Review
-- Automatic PR analysis triggered on push or via `@vercel` mention in PR comments
+- Automatic PR analysis when a pull request is opened or reopened or commits are pushed to it; draft PRs are skipped by default and reviewed when marked ready for review, unless draft reviews are enabled. PRs authored by Dependabot and Renovate are skipped. To ask about a repository or request a code change, use Chat
 - Multi-step reasoning: identifies security vulnerabilities, logic errors, performance issues
 - Generates and validates patches in **Vercel Sandbox** (secure execution)
 - Supports inline suggestions and full patch proposals
@@ -94,7 +94,7 @@ Select **Agent** in the top-right corner of the Vercel dashboard to start a conv
 
 ## When to Use
 
-- Automated security and quality checks on every PR
+- Automated security and quality checks on eligible pull requests
 - Root-cause analysis when anomaly alerts fire
 - Questions and approved operational actions from the dashboard or Slack
 - Quick SDK installation for analytics/monitoring
