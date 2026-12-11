@@ -339,7 +339,7 @@ export function getDb() {
 
 ```bash
 # Option 1: Source env vars before running
-source <(grep -v '^#' .env.local | sed 's/^/export /') && npx drizzle-kit push
+set -a; . ./.env.local; set +a; npx drizzle-kit push
 
 # Option 2: Use dotenv-cli (recommended for scripts)
 npm install -D dotenv-cli
