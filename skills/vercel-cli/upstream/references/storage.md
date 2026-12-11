@@ -81,7 +81,7 @@ vercel blob list-stores --no-projects                                 # hide the
 
 In this mode a command never blocks on input. Anything it would otherwise prompt for becomes a fail-fast, structured JSON error on stdout (`{"status":"error","reason":"…","message":"…"}`, usually with a suggested `next` command) and a non-zero exit — it neither hangs nor silently guesses:
 
-- **`reason: "missing_arguments"`** — a required value that is normally prompted is absent. E.g. `create-store` without a name or `--access`, or `get-store` / `delete-store` without a store id. Pass the value as an argument/flag instead.
+- **`reason: "missing_arguments"`** — a required value that is normally prompted is absent. E.g. `create-store` without a name or `--access`, or `get-store` without a store id. Pass the value as an argument/flag instead.
 - **`reason: "confirmation_required"`** — an action needs explicit consent: `create-store` when it would link the new store to the current project. Pass `--yes` to confirm up front (or `--environment` to choose link targets).
 
 `--yes` and `--non-interactive` are **independent**: `--non-interactive` suppresses prompts but never implies consent. `--yes` is declared per command (only the ones that confirm a mutation); `--non-interactive` is global. Read-only/idempotent commands (`list`, `get`, `list-stores`) just run — `list-stores` skips its interactive store picker rather than prompting — `del` and `empty-store` take `--confirm-name` once a person approves; agents can't approve them with `--yes`. `delete-store` only runs in an interactive terminal.

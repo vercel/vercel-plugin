@@ -11,7 +11,7 @@ Key flags available on every `vercel` command:
 - `--api URL` — override the API base URL (defaults to the public Vercel API)
 - `--non-interactive` — suppress interactive prompts (auto-set when an agent is detected and stdin is not a TTY)
 
-`--yes` / `-y` is **not** a global flag. It is declared per command on the subset that confirm mutations. Commands that delete or publish (`env rm`, `domains rm`, `firewall publish`, etc.) take `--confirm-name <name>` instead, once a person approves; agents can't approve them with `--yes`. Always check the command's help.
+`--yes` / `-y` is **not** a global flag. It is declared per command on the subset that confirm mutations. Some (`env rm`, `domains rm`, `firewall publish`, etc.) take `--confirm-name <name>` instead, once a person approves; agents can't approve them with `--yes`. When one stops, run the command it prints once a person approves: some also need `--effects-digest` or `--scope`. Always check the command's help.
 
 `--non-interactive` is auto-set only when an agent is detected and stdin is not a TTY. Plain CI without agent detection does **not** get this default; pass `--non-interactive` explicitly when scripting. Use `--non-interactive=false` to override the agent default.
 

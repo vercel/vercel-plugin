@@ -314,7 +314,7 @@ vercel firewall ip-blocks block 10.0.0.0/24 --hostname example.com --confirm-nam
 vercel firewall ip-blocks block 1.2.3.4 --notes "Abuse report #123" --confirm-name 1.2.3.4  # block with a note
 vercel firewall ip-blocks unblock 1.2.3.4 --confirm-name 1.2.3.4       # unblock by IP
 vercel firewall ip-blocks unblock 1.2.3.4 --hostname example.com --confirm-name 1.2.3.4 # unblock scoped to hostname (when same IP blocked on multiple hosts)
-vercel firewall ip-blocks unblock ip_abc123 --confirm-name ip_abc123   # unblock by rule ID
+vercel firewall ip-blocks unblock ip_abc123 --confirm-name <ip>        # unblock by rule ID
 ```
 
 ## System Bypass
@@ -331,7 +331,7 @@ vercel firewall system-bypass add 10.0.0.0/24 --yes                    # bypass 
 vercel firewall system-bypass add 10.0.0.1 --domain example.com --yes  # bypass scoped to a domain
 vercel firewall system-bypass add 10.0.0.1 --domain "*.example.com" --yes  # bypass with wildcard domain
 vercel firewall system-bypass add 10.0.0.1 --notes "Office IP" --yes   # bypass with a note
-vercel firewall system-bypass remove 10.0.0.1 --yes                    # remove bypass
+vercel firewall system-bypass remove 10.0.0.1 --confirm-name 10.0.0.1  # remove bypass
 ```
 
 ## Attack Mode
@@ -365,12 +365,12 @@ Rule and IP block changes are staged as drafts. Use `diff` to review, then `publ
 ```bash
 vercel firewall diff                                  # review staged changes
 vercel firewall publish --confirm-name <project>        # push all draft changes to production
-vercel firewall discard --yes                         # throw away all draft changes
+vercel firewall discard --confirm-name <project>       # throw away all draft changes
 ```
 
 ## Agent Usage
 
-- **Pass `--yes`** for rule add/edit and discard. Publish, rule remove/move and IP blocks take `--confirm-name` once a person approves
+- **Pass `--yes`** for rule add/edit. Publish, discard, rule remove/move, IP blocks and bypass removal take `--confirm-name` once a person approves
 - **Publish after staging rules/IP blocks**: `vercel firewall publish --confirm-name <project>`, once a person approves
 - **Use `--json` for structured output**: `vercel firewall rules list --json`, `vercel firewall alerts list --json`, `vercel firewall persistent-actions list --json`
 - Project must be linked first (`vercel link`)
