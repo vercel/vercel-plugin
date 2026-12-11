@@ -28,7 +28,7 @@ vercel env add API_KEY production --value "secret" --yes       # non-interactive
 echo "secret" | vercel env add TOKEN production --yes          # pipe value from stdin
 vercel env ls                                                  # list all
 vercel env update API_KEY production --value "new-secret" --yes  # non-interactive update
-vercel env rm API_KEY preview --yes                            # remove from preview
+vercel env rm API_KEY preview --confirm-name API_KEY           # remove from preview, once a person approves
 ```
 
 Note: `environment` is a **positional argument**, not a flag.
