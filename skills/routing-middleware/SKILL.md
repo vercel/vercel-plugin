@@ -215,8 +215,10 @@ export default function middleware(request: Request) {
 | Limit | Value |
 |-------|-------|
 | Max URL length | 14 KB |
-| Max request body | 4 MB |
+| Max request body | 4.5 MB default (up to 20 MiB Public Beta with `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1` on Node.js/Bun/Python + Performance 4 GB memory; Edge stays 4.5 MB) |
 | Max request headers | 64 headers; 32 KB per header (name included) |
+
+When a project opts into the 20 MiB request-body Public Beta (`VERCEL_SUPPORT_LARGE_REQUEST_BODY=1`), Routing Middleware receives request headers and metadata but no request body (enforced at the project level). Edge Routing Middleware keeps the 4.5 MB limit and returns `413` on larger bodies; switch to `runtime: 'nodejs'` (or `proxy.ts` in Next.js) to use the 20 MiB limit.
 
 ## Three CDN Routing Mechanisms
 
