@@ -178,6 +178,8 @@ vercel connect token <connector> --subject app
 
 The CLI also supports `discover`, `categories`, `detach`, `update`, `remove`, `revoke-tokens`, and `open` (`discover` and `categories` need CLI 64.1.0+). Run `vercel connect <command> --help` before using optional installation, scope, trigger, branch, or custom-environment flags.
 
+If you can't create connectors, ask a teammate to approve one with `vercel connect requests create --name <name> --data @manifest.json` (CLI 68.3.0+; Pro and Enterprise plans). Approving doesn't create the connector; the reviewer creates it from the request in the dashboard.
+
 Use current-project behavior from a Vercel-linked project directory. Creating a connector and attaching it are distinct operations. Connector creation or token authorization may open a browser. Show the returned URL and wait for the person to finish the provider flow. `--yes` permits automatic browser opening; it does not force reauthorization.
 
 `vercel connect create <service>` supports 1000+ services (for example `slack`, `github`, `microsoft`, `linear`, `snowflake`, `salesforce`, `notion`, `okta`), plus any OAuth or MCP server URL. Run `vercel connect discover [query]` (CLI 64.1.0+) to find a service's name, then `vercel connect create <service> --help` to see that service's products, connection methods (`oauth`, `api-key`, `mcp`, `custom-server`, etc.), and required credentials before registering it.
