@@ -43,7 +43,7 @@ jobs:
 
 ```yaml
 deploy:
-  image: node:20
+  image: node:24
   stage: deploy
   script:
     - npm install -g vercel
@@ -62,7 +62,7 @@ pipelines:
     main:
       - step:
           name: Deploy to Vercel
-          image: node:20
+          image: node:24
           script:
             - npm install -g vercel
             - vercel pull --yes --environment=production
