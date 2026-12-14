@@ -2,9 +2,24 @@
 
 ## Install
 
+Use the project's pinned CLI when one exists. To install the latest standalone CLI or switch from a package manager on macOS or Linux (x64 or arm64), use Bash, curl, and tar. The installer can update your shell startup file or links in `~/.local/bin`.
+
 ```bash
-npm i -g vercel
+curl -fsSL https://vercel.com/setup.sh | bash
 ```
+
+Open a new login shell. Check the command you plan to use. For `vc`, substitute `vc` for `vercel` in both checks.
+
+```bash
+vercel --version
+vercel upgrade --dry-run --json
+```
+
+- If `installationType` is `"installer"`, use `vercel upgrade` for later updates.
+- If you still see `"global"`, an old version, or `unsupported_install`, run `vercel doctor` and `type -a vercel vc`. Put the installer's `bin` directory first on `PATH` and repeat the checks. Keep the other installation until you verify the switch. On macOS, the default directory is `~/Library/Application Support/com.vercel.cli/bin`. On Linux, it is `~/.local/share/com.vercel.cli/bin`. Use the installer's path if `VERCEL_INSTALL_DIR` or `XDG_DATA_HOME` is set.
+- For a project dependency or an `npx` command, follow the project's version policy. Installing a global CLI does not update a project dependency.
+
+On Windows or without the required tools, use `npm i -g vercel@latest` with Node.js 22 or later. If the user wants to keep a package manager, update the CLI with that manager.
 
 ## First-Time Setup
 

@@ -578,11 +578,26 @@ describe("Vercel CLI check", () => {
 
   test("reports an outdated CLI from `vercel --version` and `npm view vercel version`", async () => {
     stubBinaries({ vercel: "Vercel CLI 59.5.0\\n59.5.0\\n", npm: "62.7.0\\n" });
-    expect((await contextWithRealCliCheck()).startsWith("IMPORTANT: The Vercel CLI is outdated (59.5.0 → 62.7.0).")).toBe(true);
+    const message = await contextWithRealCliCheck();
+    expect(message.startsWith("IMPORTANT: The Vercel CLI is outdated (59.5.0 → 62.7.0).")).toBe(true);
+    expect(message).toContain("vercel upgrade --dry-run --json");
+    expect(message).toContain("Keep project and CI version pins");
+    expect(message).not.toContain("npm i -g vercel@latest");
+    if (["darwin", "linux"].includes(process.platform) && ["x64", "arm64"].includes(process.arch)) {
+      expect(message).toContain("curl -fsSL https://vercel.com/setup.sh | bash");
+    }
   });
 
   test("reports a CLI missing from PATH", async () => {
     stubBinaries({});
-    expect((await contextWithRealCliCheck()).startsWith("IMPORTANT: The Vercel CLI is not installed.")).toBe(true);
+    const message = await contextWithRealCliCheck();
+    expect(message.startsWith("IMPORTANT: The Vercel CLI is not installed.")).toBe(true);
+    if (["darwin", "linux"].includes(process.platform) && ["x64", "arm64"].includes(process.arch)) {
+      expect(message).toContain("curl -fsSL https://vercel.com/setup.sh | bash");
+      expect(message).toContain("vercel doctor");
+    } else {
+      expect(message).toContain("npm i -g vercel@latest");
+      expect(message).not.toContain("setup.sh");
+    }
   });
 });

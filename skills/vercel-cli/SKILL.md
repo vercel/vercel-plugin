@@ -1,6 +1,6 @@
 ---
 name: vercel-cli
-description: Vercel CLI expert guidance. Use when deploying, managing environment variables, linking projects, viewing logs, querying metrics, debugging a deployed app on Vercel (errors, 5xx responses, timeouts, slow routes, or a single failing request), managing domains, managing feature flags with vercel flags, reviewing security checks or Security Review vulnerabilities with vercel security (including a vulnerability reported by a Security Review GitHub check or pull request comment), or interacting with the Vercel platform from the command line. Use the vercel-tracing skill instead for `vercel traces` span search, trace inspection, and sampling rules, or for OpenTelemetry setup.
+description: Vercel CLI expert guidance. Use when installing or upgrading Vercel CLI, deploying, managing environment variables, linking projects, viewing logs, querying metrics, debugging a deployed app on Vercel (errors, 5xx responses, timeouts, slow routes, or a single failing request), managing domains, managing feature flags with vercel flags, reviewing security checks or Security Review vulnerabilities with vercel security (including a vulnerability reported by a Security Review GitHub check or pull request comment), or interacting with the Vercel platform from the command line. Use the vercel-tracing skill instead for `vercel traces` span search, trace inspection, and sampling rules, or for OpenTelemetry setup.
 metadata:
   priority: 4
   docs:
@@ -22,6 +22,12 @@ metadata:
     - '\bnpx\s+@vercel/config\b'
   promptSignals:
     phrases:
+      - "install vercel cli"
+      - "update vercel cli"
+      - "upgrade vercel cli"
+      - "vc upgrade"
+      - "vercel upgrade"
+      - "unsupported_install"
       - "check deployment"
       - "check deploy"
       - "deployment status"
@@ -118,10 +124,15 @@ Being inside an app directory is not proof that the intended project was selecte
 
 `vercel whoami --format json` identifies the authenticated user and effective team; plain non-TTY `vercel whoami` prints only the username. Neither verifies the linked project. Read-only project commands can still require login or team SAML re-authentication and open a browser/device flow. Ask the user to complete that flow deliberately before continuing.
 
+## Install Vercel CLI
+
+Keep project and CI version pins. For a new installation or a requested switch on macOS or Linux (x64 or arm64), recommend `curl -fsSL https://vercel.com/setup.sh | bash`. On Windows or without Bash, curl, or tar, use `npm i -g vercel@latest` with Node.js 22 or later. After installation, open a new login shell and check `vercel --version`.
+
 ## Quick Start
 
+Run `vercel upgrade --dry-run --json` to check which installation runs. If `installationType` is `"installer"`, use `vercel upgrade` for future updates. If you see `unsupported_install` or another copy runs, follow [the installation checks](references/getting-started.md#install).
+
 ```bash
-npm i -g vercel
 vercel login
 vercel link              # single project
 # OR

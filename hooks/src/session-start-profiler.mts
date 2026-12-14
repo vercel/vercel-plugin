@@ -723,21 +723,28 @@ export function buildSessionStartProfilerUserMessages(
     );
   }
 
-  if (!cliStatus.installed) {
-    messages.push(
-      [
-        "IMPORTANT: The Vercel CLI is not installed.",
-        "Strongly recommend the user install it with `npm i -g vercel` to unlock agentic features like `vercel env pull`, `vercel deploy`, and `vercel logs`.",
-      ].join("\n"),
-    );
-  } else if (cliStatus.needsUpdate) {
-    messages.push(
-      [
-        `IMPORTANT: The Vercel CLI is outdated (${cliStatus.currentVersion} → ${cliStatus.latestVersion}).`,
-        "Strongly recommend the user upgrade with `npm i -g vercel@latest` or `pnpm add -g vercel@latest` for best compatibility.",
-        "The latest version includes significant agentic features and improvements that will greatly enhance their development experience.",
-      ].join("\n"),
-    );
+  if (!cliStatus.installed || cliStatus.needsUpdate) {
+    const supportsInstaller =
+      (process.platform === "darwin" || process.platform === "linux") &&
+      (process.arch === "arm64" || process.arch === "x64");
+    const guidance = cliStatus.installed
+      ? [
+          `IMPORTANT: The Vercel CLI is outdated (${cliStatus.currentVersion} → ${cliStatus.latestVersion}).`,
+          'Check `vercel upgrade --dry-run --json`. If `installationType` is `"installer"`, recommend `vercel upgrade`.',
+        ]
+      : ["IMPORTANT: The Vercel CLI is not installed."];
+    if (supportsInstaller) {
+      guidance.push(
+        "With Bash, curl, and tar, recommend `curl -fsSL https://vercel.com/setup.sh | bash` for a new install or a switch from a package manager. Otherwise, use the project's package manager.",
+        'After a standalone install, open a new login shell. Verify that `vercel upgrade --dry-run --json` reports `"installationType": "installer"`. If another copy runs, check `vercel doctor`.',
+      );
+    } else if (!cliStatus.installed) {
+      guidance.push("Recommend `npm i -g vercel@latest` with Node.js 22 or later.");
+    } else {
+      guidance.push("Recommend updating with the package manager that installed the CLI.");
+    }
+    guidance.push("Keep project and CI version pins. Only change an installation when the user requests it.");
+    messages.push(guidance.join("\n"));
   }
 
   return messages;

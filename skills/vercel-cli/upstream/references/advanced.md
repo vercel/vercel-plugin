@@ -63,4 +63,4 @@ With `--json`, each span is a `{"type":"span","data":{...}}` line, and the outpu
 - `vercel webhooks` — manage webhooks (create, ls, rm)
 - `vercel mcp` — set up MCP integration for AI agents
 - `vercel telemetry` — manage telemetry settings
-- `vercel upgrade` — upgrade the CLI
+- `vercel upgrade` updates the active CLI. [Check the installation](getting-started.md#install) first.
