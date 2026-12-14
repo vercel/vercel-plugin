@@ -8,6 +8,8 @@ npm i -g vercel
 
 ## First-Time Setup
 
+If the user already asked you to set up Vercel, continue with their guide. Skip the onboarding offer. Otherwise, if the CLI offers onboarding, ask the user if they want to onboard to Vercel. If they agree, follow the [Vercel agent setup guide](https://vercel.com/get-started.md). Only link a project if the user asks for project work.
+
 1. **Authenticate** - `vercel login` opens a browser/device flow. For CI, use the `VERCEL_TOKEN` environment variable instead. Wait for deliberate user completion when a browser flow starts.
 2. **Link your project** - `vercel link` for a working-directory project or `vercel link --repo` for repository directory mappings. Both create files under `.vercel/`.
 3. **Verify the target** - from the intended working directory, run `vercel project inspect --non-interactive` and confirm its owner and project. Stop on `link_required` or a mismatch rather than linking automatically. `vercel whoami --format json` identifies the authenticated user and effective team, not the linked project.
