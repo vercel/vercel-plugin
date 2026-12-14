@@ -98,7 +98,7 @@ Remote Cache is on with zero configuration, so CI needs no `TURBO_TOKEN` or `TUR
 
 - **GitHub only**, triggered only by `git push`. Public and private repositories are supported. Fork pull requests don't run automatically: a team member approves each attempt from the link in the pull request's Vercel CI check ([changelog](https://vercel.com/changelog/vercel-ci-now-supports-public-github-repositories)).
 - **Turborepo 2.11.7 or later.** Older versions reject task-level `tags` with `Found an unknown key`. Repositories without Turborepo need `turbo.json` and the `turbo` package; single-package repositories work too.
-- **Vercel CLI 64.3.1 or later** for `vercel ci`.
+- **Vercel CLI 64.3.1 or later** for `vercel ci enable`; 68.3.0 or later for every `vercel ci` subcommand, including `disable` and `env`.
 - **Linux only** (Amazon Linux 2023 by default, or Ubuntu 24.04), `x86_64`, Node.js 24. Keep macOS and Windows jobs in another CI.
 - The repository must not be connected to projects on more than one Vercel team. A linked Vercel project is [no longer required](https://vercel.com/changelog/vercel-ci-no-longer-requires-a-linked-vercel-project) when the Vercel GitHub App can access the repository, your GitHub account is connected to Vercel, and you have write or admin permission on the repository. Tasks that test against a deployment still need a connected project.
 
@@ -236,7 +236,7 @@ The `ci` key in the repository's root `vercel.json` configures bootstrapping and
 
 | Value | Where it goes |
 | --- | --- |
-| Secret for one repository | Repository CI environment variable in the dashboard, with **Secret** selected (write-only) |
+| Secret for one repository | Repository CI environment variable in the dashboard, with **Secret** selected (write-only), or `vercel ci env add <NAME>` (secret by default) |
 | Value shared across repositories | Shared Environment Variable that includes **Preview** and is linked under **Link to CI** |
 | Non-secret constant | `ci` in `vercel.json` (overrides a linked shared variable with the same key) |
 | Private npm registry auth | Repository CI variable `NPM_RC` containing the full `.npmrc`; written to `$HOME/.npmrc` only during install |
@@ -264,6 +264,8 @@ A task can wait for the Vercel deployment of the same commit and call it, even b
 - A task with `ci:oidc:deployments` must depend on its own package's deployment.
 - `VERCEL_DEPLOYMENT_URLS` and `VERCEL_DEPLOYMENT_TARGETS` are JSON objects keyed by package name. URLs are hostnames without `https://`.
 - Vercel CI adds the OIDC token (`x-vercel-trusted-oidc-idp-token`) only to requests for that deployment hostname, not to aliases or custom domains. The token isn't in an environment variable. Deployments from another repository need a Trusted Sources rule for Vercel CI.
+
+To hold production promotion until CI tasks pass, add Vercel CI in the project's [Deployment Checks](https://vercel.com/docs/deployment-checks#vercel-ci) settings (**Deployment** or **Filtered Tasks**).
 
 For a Playwright example and a Postgres integration test, see [references/test-recipes.md](references/test-recipes.md).
 
