@@ -1,6 +1,6 @@
 name: vercel-sandbox
-description: Vercel Sandbox guidance — ephemeral Firecracker microVMs for running untrusted code safely. Supports AI agents, code generation, and experimentation. Use when executing user-generated or AI-generated code in isolation, or when streaming a sandbox desktop for graphical applications and computer-use agents.
-summary: "Run untrusted/AI-generated code in ephemeral Firecracker microVMs via @vercel/sandbox. Core loop: `const s = await Sandbox.create(); try { const r = await s.runCommand('python3', ['-c', code]); } finally { await s.stop(); }`. runCommand has no shell (wrap pipes/redirects in `bash -c`) and does not throw on non-zero exit (check r.exitCode). Default image is Ubuntu (`apt-get update` before install). Persistence is on by default (auto-snapshot on stop, resume by name; only the filesystem survives). For untrusted code use `networkPolicy: 'deny-all'`, a short `timeout`, and `persistent: false`. Credential brokering: a firewall `transform` injects a secret header on egress so the VM never holds it. AI agents reach models with no API key via the AI Gateway: create with `credentials: { aiGateway: true }` (CLI `--credentials=ai-gateway`; `@vercel/sandbox` 5.3+) and the firewall injects a short-lived credential on egress, so nothing is passed into the VM. Managed GitHub credentials (beta): for `git:` actions start with at most 1h on Pro/Enterprise. With 20m left, call `await sandbox.currentSession().extendTimeout(30 * 60 * 1000)` to add 30m. Repeat while needed up to 24h total per session (Hobby: 45m total). For longer tasks, save progress to disk and restart from it on resume. Desktop streaming for graphical apps and computer-use agents: create from the public image `vercel-labs/screen-relay/sandbox-desktop:<version>` with port 8080 published, then run `screen-relay up -d --public <sandbox URL>` in it for a viewer link (treat the link as a secret). Full docs: https://vercel.com/docs/sandbox"
+description: Vercel Sandbox guidance — ephemeral Firecracker microVMs for running untrusted code safely. Supports AI agents, code generation, and experimentation. Use when executing user-generated or AI-generated code in isolation, granting a sandbox GitHub access, or streaming a sandbox desktop for graphical applications and computer-use agents.
+summary: "Run untrusted/AI-generated code in ephemeral Firecracker microVMs via @vercel/sandbox. Core loop: `const s = await Sandbox.create(); try { const r = await s.runCommand('python3', ['-c', code]); } finally { await s.stop(); }`. runCommand has no shell (wrap pipes/redirects in `bash -c`) and does not throw on non-zero exit (check r.exitCode). Default image is Ubuntu (`apt-get update` before install). Persistence is on by default (auto-snapshot on stop, resume by name; only the filesystem survives). For untrusted code use `networkPolicy: 'deny-all'`, a short `timeout`, and `persistent: false`. Credential brokering: a firewall `transform` injects a secret header on egress so the VM never holds it. AI agents reach models with no API key via the AI Gateway: create with `credentials: { aiGateway: true }` (CLI `--credentials=ai-gateway`; `@vercel/sandbox` 5.3+) and the firewall injects a short-lived credential on egress, so nothing is passed into the VM. Managed GitHub credentials (beta): check `sandbox create --help` for support. From a GitHub checkout use `sandbox create --credentials=github --credentials-github-actions=git:read` for a read-only clone. Omitting actions allows writes. SDK: `credentials: { github: [{ repositories: ['acme/web'], actions: ['git:read'] }] }` with an HTTPS Git source. The Vercel GitHub App needs repository access and the network policy must allow github.com. Check Grants, Bounds and consent under Sandboxes > Policies if denied. For `git:` actions start with at most 1h on Pro/Enterprise. With 20m left, call `await sandbox.currentSession().extendTimeout(30 * 60 * 1000)` to add 30m. Repeat while needed up to 24h total per session (Hobby: 45m total). For longer tasks, save progress to disk and restart from it on resume. Desktop streaming for graphical apps and computer-use agents: create from the public image `vercel-labs/screen-relay/sandbox-desktop:<version>` with port 8080 published, then run `screen-relay up -d --public <sandbox URL>` in it for a viewer link (treat the link as a secret). Full docs: https://vercel.com/docs/sandbox"
 metadata:
   priority: 4
   docs:
@@ -30,6 +30,7 @@ metadata:
       - "computer-use agent"
       - "computer use agent"
     allOf:
+      - [sandbox, github]
       - [sandbox, code]
       - [sandbox, execute]
       - [sandbox, run]
@@ -89,6 +90,7 @@ retrieval:
     - run untrusted code
     - execute code safely
     - create sandbox
+    - grant a sandbox access to a GitHub repository
     - isolate code execution
     - stream a sandbox desktop to a browser
     - run a graphical application in a sandbox

@@ -89,7 +89,23 @@ A good default when several agents share one machine: agents edit locally and ru
 
 Running sandboxes are billed for Active CPU and provisioned memory. Snapshots are billed as Snapshot Storage per GB-month for as long as they exist.
 
-If you request managed GitHub credentials with a `git:` action, replace the multi-hour creation timeouts below with `--timeout 1h` on Pro or Enterprise. For GitHub API actions alone, the usual plan limits apply.
+## Use managed GitHub credentials (beta)
+
+Use a managed clone for committed code. To test uncommitted changes, [copy your working tree](#move-code-in-without-reinstalling-dependencies) instead. Check that the Vercel GitHub App is installed on the repository, the caller has push or admin access, and the network policy allows `github.com`.
+
+Check the standalone CLI's `sandbox create --help` for GitHub support. From a GitHub checkout, clone the repository detected from the Git remote with read-only access:
+
+```bash
+sandbox create --credentials=github --credentials-github-actions=git:read
+```
+
+- To select another repository, add `--credentials-github-repository=acme/web`. Don't combine a cloned source with `--snapshot`.
+- The CLI defaults include writes. For a task that must push a branch and open a pull request, use `--credentials-github-actions=git:write,github:pull-request:create` instead of `git:read`. This replaces the defaults. Workflow edits and force pushes need separate permissions.
+- In TypeScript, pass `credentials: { github: [{ repositories: ['acme/web'], actions: ['git:read'] }] }` to `Sandbox.create()`. In Python, pass `credentials=sandbox.SandboxManagedCredentials(github=[sandbox.SandboxGitHubCredential(repositories=["acme/web"], actions=["git:read"])])` to `sandbox.create_sandbox()`. Set the HTTPS Git source separately to clone it.
+
+Signed-in users default to their connected GitHub account. With project OIDC, specify `actAs` (`act_as` in Python, `--credentials-github-act-as` in the CLI) unless the only action is `git:read`. For a `403`, check **Sandboxes > Policies** in the project dashboard. The sandbox's Grants must fit the project's Bounds, if any. If clones work but pushes or API calls fail, check the account's consent. For an unsupported `gh` GraphQL query, use `gh api` with an allowed REST endpoint.
+
+For Git actions, start with at most one hour on Pro or Enterprise and [extend the running session](#lifetime-and-cleanup). GitHub API actions alone follow the usual plan limits.
 
 ## Prepare a base snapshot once
 
