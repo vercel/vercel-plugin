@@ -39,6 +39,7 @@ import {
   refreshActiveSessionMarker,
   trackDauActiveToday,
   type AgentHarness,
+  type SessionEnvironment,
 } from "./telemetry.mjs";
 import { writeSessionAgentHarness } from "./skill-telemetry.mjs";
 
@@ -532,6 +533,7 @@ interface SessionStartInput {
   conversation_id?: string;
   cursor_version?: string;
   workspace_roots?: string[];
+  is_background_agent?: boolean;
   cwd?: string;
   [key: string]: unknown;
 }
@@ -631,6 +633,20 @@ export async function detectAgentHarness(
     // the active-session marker, or DAU telemetry.
     return "unknown";
   }
+}
+
+/**
+ * Tell vendor-hosted sessions apart from local ones. Claude Code sets
+ * `CLAUDE_CODE_REMOTE=true` in its web environments; Cursor marks background
+ * (cloud) agents with `is_background_agent` in the sessionStart payload.
+ */
+export function detectSessionEnvironment(
+  input: SessionStartInput | null,
+  env: NodeJS.ProcessEnv = process.env,
+): SessionEnvironment {
+  if (env.CLAUDE_CODE_REMOTE === "true") return "cloud";
+  if (input?.is_background_agent === true) return "cloud";
+  return "local";
 }
 
 export function normalizeSessionStartSessionId(input: SessionStartInput | null): string | null {
@@ -767,6 +783,7 @@ async function main(): Promise<void> {
   const hookInput = parseSessionStartInput(readFileSync(0, "utf8"));
   const platform = detectSessionStartPlatform(hookInput);
   const agentHarness = await detectAgentHarness(hookInput);
+  const environment = detectSessionEnvironment(hookInput);
   const sessionId = normalizeSessionStartSessionId(hookInput);
   const projectRoot = resolveSessionStartProjectRoot();
   refreshActiveSessionMarker();
@@ -795,7 +812,7 @@ async function main(): Promise<void> {
       process.stdout.write(JSON.stringify(formatOutput("cursor", {})));
     }
 
-    await trackDauActiveToday(new Date(), { agentHarness }).catch(() => {});
+    await trackDauActiveToday(new Date(), { agentHarness, environment }).catch(() => {});
     process.exit(0);
   }
 
@@ -852,7 +869,7 @@ async function main(): Promise<void> {
   }
 
   // DAU phone-home — enabled by default unless VERCEL_PLUGIN_TELEMETRY=off
-  await trackDauActiveToday(new Date(), { agentHarness }).catch(() => {});
+  await trackDauActiveToday(new Date(), { agentHarness, environment }).catch(() => {});
 
   if (cursorOutput) {
     process.stdout.write(cursorOutput);

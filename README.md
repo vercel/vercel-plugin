@@ -166,6 +166,7 @@ What is collected:
 - `plugin:version`: sent with telemetry batches so usage can be grouped by plugin version.
 - `plugin:install_id`: the locally stored random installation UUID.
 - `plugin:agent_harness`: each distinct detected agent harness category observed per installation per UTC day.
+- `plugin:environment`: `cloud` when the session runs in an agent vendor's hosted environment (Claude Code on the web, a Cursor background agent), `local` otherwise. Sent with the daily ping from Claude Code and Cursor.
 - `skill:invoked`: the name of a skill or command that ships with this plugin (for example `ai-sdk`, `workflow`, `deploy`) each time it is loaded through the agent's `Skill` tool — whether you typed the slash command or the model chose it. See [Skill telemetry](#skill-telemetry) below.
 - `skill:injected`: the same skill names, sent when the plugin's opt-in injection hooks (`pretooluse-skill-inject`, `user-prompt-submit-skill-inject`) add a skill to the agent's context. These hooks are not registered by default, so most installs never emit this key. The key therefore records *how* a skill reached the agent; the value records *which* skill.
 
@@ -174,7 +175,7 @@ Each telemetry event contains only:
 - `id`: a random event UUID.
 - `event_time`: the event timestamp.
 - `key`: one of the event names listed above.
-- `value`: `"1"` for counters, the plugin version, the random installation UUID, the detected harness, or the plugin skill name, depending on the event key.
+- `value`: `"1"` for counters, the plugin version, the random installation UUID, the detected harness, `cloud` or `local`, or the plugin skill name, depending on the event key.
 
 The request also sends HTTP headers used by the telemetry bridge:
 

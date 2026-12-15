@@ -744,6 +744,11 @@ async function detectAgentHarness(input, detector = determineAgentWithBundledPac
     return "unknown";
   }
 }
+function detectSessionEnvironment(input, env = process.env) {
+  if (env.CLAUDE_CODE_REMOTE === "true") return "cloud";
+  if (input?.is_background_agent === true) return "cloud";
+  return "local";
+}
 function normalizeSessionStartSessionId(input) {
   if (!input) return null;
   const sessionId = normalizeInput(input).sessionId;
@@ -841,6 +846,7 @@ async function main() {
   const hookInput = parseSessionStartInput(readFileSync(0, "utf8"));
   const platform = detectSessionStartPlatform(hookInput);
   const agentHarness = await detectAgentHarness(hookInput);
+  const environment = detectSessionEnvironment(hookInput);
   const sessionId = normalizeSessionStartSessionId(hookInput);
   const projectRoot = resolveSessionStartProjectRoot();
   refreshActiveSessionMarker();
@@ -861,7 +867,7 @@ async function main() {
     if (platform === "cursor") {
       process.stdout.write(JSON.stringify(formatOutput("cursor", {})));
     }
-    await trackDauActiveToday(/* @__PURE__ */ new Date(), { agentHarness }).catch(() => {
+    await trackDauActiveToday(/* @__PURE__ */ new Date(), { agentHarness, environment }).catch(() => {
     });
     process.exit(0);
   }
@@ -904,7 +910,7 @@ async function main() {
 
 `);
   }
-  await trackDauActiveToday(/* @__PURE__ */ new Date(), { agentHarness }).catch(() => {
+  await trackDauActiveToday(/* @__PURE__ */ new Date(), { agentHarness, environment }).catch(() => {
   });
   if (cursorOutput) {
     process.stdout.write(cursorOutput);
@@ -926,6 +932,7 @@ export {
   checkGreenfield,
   compareVersionSegments,
   detectAgentHarness,
+  detectSessionEnvironment,
   detectSessionStartPlatform,
   formatSessionStartProfilerCursorOutput,
   getBinaryPathCandidates,

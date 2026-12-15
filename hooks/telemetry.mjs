@@ -239,6 +239,14 @@ async function trackDauActiveToday(now = /* @__PURE__ */ new Date(), context = {
         value: agentHarness
       });
     }
+    if (context.environment) {
+      events.push({
+        id: randomUUID(),
+        event_time: eventTime,
+        key: "plugin:environment",
+        value: context.environment
+      });
+    }
   }
   const sent = await sendTelemetry(events);
   if (sent) {
