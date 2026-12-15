@@ -584,6 +584,8 @@ describe("Vercel CLI check", () => {
     expect(message).toContain("Keep project and CI version pins");
     expect(message).not.toContain("npm i -g vercel@latest");
     if (["darwin", "linux"].includes(process.platform) && ["x64", "arm64"].includes(process.arch)) {
+      expect(message).toContain("updating with the package manager that installed it");
+      expect(message).toContain("the user explicitly asks to switch from a package manager to the standalone CLI");
       expect(message).toContain("curl -fsSL https://vercel.com/setup.sh | bash");
     }
   });
@@ -592,6 +594,7 @@ describe("Vercel CLI check", () => {
     stubBinaries({});
     const message = await contextWithRealCliCheck();
     expect(message.startsWith("IMPORTANT: The Vercel CLI is not installed.")).toBe(true);
+    expect(message).not.toContain("switch from a package manager");
     if (["darwin", "linux"].includes(process.platform) && ["x64", "arm64"].includes(process.arch)) {
       expect(message).toContain("curl -fsSL https://vercel.com/setup.sh | bash");
       expect(message).toContain("vercel doctor");

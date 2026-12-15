@@ -11,7 +11,7 @@ Deploy the current project to Vercel using the CLI, with preflight safety checks
 Run these checks before any deployment. Stop on failure and print actionable guidance.
 
 1. **CLI available?** — Confirm `vercel` is on PATH.
-   - Keep project and CI version pins. For a new installation or a requested switch on macOS or Linux (x64 or arm64), recommend `curl -fsSL https://vercel.com/setup.sh | bash`. On Windows or without Bash, curl, or tar, use `npm i -g vercel@latest` with Node.js 22 or later. After installation, open a new login shell and check `vercel --version`.
+   - Keep project and CI version pins. For routine upgrades, keep the current installation method. On macOS or Linux (x64 or arm64), recommend `curl -fsSL https://vercel.com/setup.sh | bash` if the CLI is missing or the user explicitly asks to switch from a package manager to the standalone CLI. For a new installation on Windows or without Bash, curl, or tar, use `npm i -g vercel@latest` with Node.js 22 or later. After installation, open a new login shell and check `vercel --version`.
 2. **Project linked?** — Check for `.vercel/project.json` in the current directory or nearest parent.
    - If not found: run `vercel link` interactively, then re-run `/deploy`.
 3. **Monorepo detection** — Look for `turbo.json` or `pnpm-workspace.yaml` at the repo root.

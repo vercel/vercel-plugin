@@ -45,7 +45,7 @@ vercel upgrade --dry-run --json
 vercel whoami --format json
 ```
 
-Keep project and CI pins. For a requested update, run `vercel upgrade` if `installationType` is `"installer"`. For global packages, use the owning package manager or [switch to the standalone installer](getting-started.md#install) if the user wants to switch. If detection fails, use `vercel doctor` to locate other copies.
+Keep project and CI version pins. If the user asks for an upgrade, check `installationType`. For `"installer"`, run `vercel upgrade`. For a global package, use the package manager that installed it. Only [switch to the standalone CLI](getting-started.md#install) if the user explicitly asks to change the installation method. If detection fails, use `vercel doctor` to locate other copies.
 
 ## Other Account Commands
 

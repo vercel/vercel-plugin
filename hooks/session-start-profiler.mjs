@@ -817,7 +817,7 @@ function buildSessionStartProfilerUserMessages(greenfield, cliStatus) {
     ] : ["IMPORTANT: The Vercel CLI is not installed."];
     if (supportsInstaller) {
       guidance.push(
-        "With Bash, curl, and tar, recommend `curl -fsSL https://vercel.com/setup.sh | bash` for a new install or a switch from a package manager. Otherwise, use the project's package manager.",
+        cliStatus.installed ? "For a global package, recommend updating with the package manager that installed it. Only recommend `curl -fsSL https://vercel.com/setup.sh | bash` if the user explicitly asks to switch from a package manager to the standalone CLI. The installer requires Bash, curl, and tar." : "With Bash, curl, and tar, recommend `curl -fsSL https://vercel.com/setup.sh | bash` to install the standalone CLI. Otherwise, use the project's package manager.",
         'After a standalone install, open a new login shell. Verify that `vercel upgrade --dry-run --json` reports `"installationType": "installer"`. If another copy runs, check `vercel doctor`.'
       );
     } else if (!cliStatus.installed) {
