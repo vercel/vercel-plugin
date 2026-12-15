@@ -89,6 +89,8 @@ A good default when several agents share one machine: agents edit locally and ru
 
 Running sandboxes are billed for Active CPU and provisioned memory. Snapshots are billed as Snapshot Storage per GB-month for as long as they exist.
 
+If you request managed GitHub credentials with a `git:` action, replace the multi-hour creation timeouts below with `--timeout 1h` on Pro or Enterprise. For GitHub API actions alone, the usual plan limits apply.
+
 ## Prepare a base snapshot once
 
 Installing toolchains and dependencies in every new sandbox wastes minutes and money. Do it once, snapshot, and start everything else from the snapshot:
@@ -134,10 +136,14 @@ vercel sandbox create --name exp-parser --non-persistent --snapshot "$(cat BASE_
 
 Sandboxes are persistent by default: when a session stops, the filesystem is snapshotted so the sandbox can resume later, and that snapshot is billed as Snapshot Storage. Task sandboxes don't need that, which is why every `create` here passes `--non-persistent`.
 
-- **`--timeout` sets the session length**, not the sandbox's lifetime. The default is 5 minutes. When it runs out, the session stops and everything running in it is killed, detached jobs included. A non-persistent sandbox loses its whole filesystem at that point. Set the timeout for the whole task. `vercel sandbox config timeout <name> <duration>` changes it later, and a higher value also extends the running session.
+- **`--timeout` sets the session length**, not the sandbox's lifetime. The default is 5 minutes. When it runs out, the session stops and everything running in it is killed, detached jobs included. A non-persistent sandbox loses its whole filesystem at that point. Set the timeout for the whole task when possible. `vercel sandbox config timeout <name> <duration>` changes it later, and a higher value also extends the running session.
 - **`vercel sandbox remove <name>` when a task is done.** `vercel sandbox stop` only ends the current session: the sandbox keeps its name, and a persistent sandbox keeps billing for its snapshot. Vercel removes sandboxes that can't resume after 14 days of inactivity, so a stopped non-persistent sandbox blocks its name until then unless you remove it.
 - Removing a sandbox does not delete snapshots, so the base snapshot survives task cleanup. `--delete-orphan-snapshots` on `remove` also deletes the sandbox's own snapshots that no other sandbox uses. Don't pass it when removing the builder that made your base snapshot.
 - **Sweep orphans** from crashed agents with `vercel sandbox list --all --tag owner=<agent>`. `--all` includes stopped sandboxes (the default shows only running ones), and `list` filters by one tag at a time. Remove everything it shows with `vercel sandbox remove <name>...`. Sweep the whole project (`--tag app=my-project`) only when no agent is still working.
+
+For a long job with managed Git access, check `sandbox extend --help` in the standalone CLI. With 20 minutes left, run `sandbox extend exp-parser 30m` from the host. This leaves 50 minutes. Repeat while the job runs, up to 24 hours total on Pro or Enterprise. For sessions with credential refresh, the new deadline must be within an hour of the call. The refresh runs in the background after you extend past the first hour and can fail independently. Custom injection, forwarding, or response rules prevent refresh on extension.
+
+If the job may span sessions, omit `--non-persistent`, save progress on disk, and restart from that checkpoint after resuming. Detached processes don't survive a session ending.
 
 ## Move code in without reinstalling dependencies
 
