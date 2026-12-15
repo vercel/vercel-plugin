@@ -82,7 +82,7 @@ Execute bootstrap in strict order. Do not run migrations or development server u
 
 ## Preflight
 
-1. Confirm Vercel CLI is installed and authenticated.
+1. Confirm Vercel CLI is installed and authenticated. If it is missing, follow the [Vercel CLI installation steps](https://vercel.com/docs/cli#installing-vercel-cli). Preserve project version pins.
 
 ```bash
 vercel --version

@@ -44,6 +44,16 @@ This plugin gives AI agents a **relational knowledge graph** of the Vercel ecosy
 
 After installing, the plugin keeps automatic behavior lightweight. Session-start activation now only kicks in for empty directories and detected Vercel, Next.js, or eve projects, and Vercel skills are no longer auto-injected on every tool call or every prompt by default. The default post-tool path is now observer-only. The skills remain available for direct use, and the repo still keeps the injection engine for targeted or future opt-in workflows.
 
+### Install or update Vercel CLI
+
+The plugin recommends the standalone CLI on macOS and Linux (x64 or arm64). It does not install the CLI for you. To install the latest version or switch from a package manager, run the installer with Bash, curl, and tar.
+
+```bash
+curl -fsSL https://vercel.com/setup.sh | bash
+```
+
+Open a new terminal and run `vercel upgrade --dry-run --json`. When `installationType` is `"installer"`, use `vercel upgrade` for later updates. If another copy runs, check `vercel doctor` and the order of directories on `PATH`. On Windows, use [a package manager](https://vercel.com/docs/cli#installing-vercel-cli).
+
 ## Vercel MCP connection
 
 The bundled `.mcp.json` connects to `https://mcp.vercel.com`. Authenticate and grant

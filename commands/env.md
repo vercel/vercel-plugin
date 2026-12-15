@@ -11,7 +11,7 @@ Manage environment variables for the current Vercel project with safety rails to
 ## Preflight
 
 1. **CLI available?** — Confirm `vercel` is on PATH.
-   - If missing: `npm i -g vercel` (or `pnpm add -g vercel` / `bun add -g vercel`).
+   - Keep project and CI version pins. For routine upgrades, keep the current installation method. On macOS or Linux (x64 or arm64), recommend `curl -fsSL https://vercel.com/setup.sh | bash` if the CLI is missing or the user explicitly asks to switch from a package manager to the standalone CLI. For a new installation on Windows or without Bash, curl, or tar, use `npm i -g vercel@latest` with Node.js 22 or later. After installation, open a new login shell and check `vercel --version`.
 2. **Project linked?** — Check for `.vercel/project.json` in the current directory or nearest parent.
    - If not found: run `vercel link` interactively, then re-run `/env`.
 3. **Detect environment files** — Check for `.env`, `.env.local`, `.env.production.local`, `.env.development.local` in the project root. Note which exist for the diff subcommand.

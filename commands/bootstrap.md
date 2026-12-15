@@ -9,7 +9,7 @@ Run a deterministic bootstrap flow for new or partially configured repositories.
 ## Preflight
 
 <!-- Sourced from bootstrap skill: Preflight -->
-1. Confirm Vercel CLI is installed and authenticated.
+1. Confirm Vercel CLI is installed and authenticated. If it is missing, follow the [Vercel CLI installation steps](https://vercel.com/docs/cli#installing-vercel-cli). Preserve project version pins.
 
 ```bash
 vercel --version
