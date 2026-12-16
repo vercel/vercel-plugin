@@ -8,7 +8,7 @@ const PLUGIN_MODULE = join(ROOT, "hooks", "opencode-plugin.mjs");
 const NODE_BIN = Bun.which("node") || "node";
 
 const plugin = await import(PLUGIN_MODULE);
-const { buildSessionStartProfilerUserMessages } = await import(join(ROOT, "hooks", "session-start-profiler.mjs"));
+const { buildSessionStartProfilerUserMessages, mayUseStandaloneCli, parseStandaloneStatus, takeUpdateReminder } = await import(join(ROOT, "hooks", "session-start-profiler.mjs"));
 
 type Status = { installed: boolean; currentVersion?: string; latestVersion?: string; needsUpdate: boolean };
 
@@ -544,6 +544,68 @@ describe("telemetry", () => {
     expect(generic.find((e: any) => e.key === "skill:invoked")?.value).toBe("vercel-cli");
     expect(generic.find((e: any) => e.key === "plugin:agent_harness")?.value).toBe("opencode");
   });
+});
+
+describe("Standalone CLI reminders", () => {
+  const response = {
+    installationType: "installer",
+    currentVersion: "69.1.0",
+    latestVersion: "69.3.0",
+    updateAvailable: true,
+    autoUpdatesEnabled: false,
+  };
+
+  test("uses the running installer copy and ignores a global package alongside it", () => {
+    const dir = makeDir("mixed", { "versions/tracks/production/b/vercel": "", "node_modules/.bin/vercel": "" });
+    expect(mayUseStandaloneCli(join(dir, "versions/tracks/production/b/vercel"))).toBe(true);
+    expect(mayUseStandaloneCli(join(dir, "node_modules/.bin/vercel"))).toBe(false);
+  });
+
+  test("the startup hook reads cached status without npm and respects the opt-out", () => {
+    const project = makeDir("cli-project", { "package.json": nextPackageJson });
+    const bin = makeDir("versions/tracks/production/a", {
+      vercel: `#!/bin/sh\n[ "$*" = "version --json" ] || exit 1\nprintf '%s\\n' '${JSON.stringify(response)}'\n`,
+    });
+    chmodSync(join(bin, "vercel"), 0o755);
+    const home = makeDir("standalone-home");
+    function start(disabled = false) {
+      const proc = Bun.spawnSync([NODE_BIN, join(ROOT, "hooks", "session-start-profiler.mjs")], {
+        cwd: project,
+        env: {
+          PATH: bin, HOME: home, VERCEL_PLUGIN_TELEMETRY: "off",
+          ...(disabled && { NO_UPDATE_NOTIFIER: "1" }),
+        },
+        stdin: Buffer.from(JSON.stringify({ cwd: project, session_id: "update-test" })),
+      });
+      expect(proc.exitCode).toBe(0);
+      return proc.stdout.toString();
+    }
+    expect(start(true)).not.toContain("69.3.0");
+    expect(start()).toContain("69.3.0");
+    expect(start()).not.toContain("69.3.0");
+  });
+
+  test("advises the agent once per day and waits for consent", () => {
+    const home = makeDir("reminder");
+    const status = parseStandaloneStatus(JSON.stringify(response));
+    const [message] = buildSessionStartProfilerUserMessages(null, status, home);
+    expect(message).toContain("69.3.0");
+    expect(message).toContain("vercel upgrade");
+    expect(message).toContain("approval");
+    expect(message).not.toContain("npm");
+    expect(buildSessionStartProfilerUserMessages(null, status, home)).toEqual([]);
+    expect(takeUpdateReminder(home, Date.now() + 25 * 60 * 60 * 1000)).toBe(true);
+  });
+
+  for (const change of [
+    { installationType: "other" }, { latestVersion: null }, { latestVersion: "69.0.0" },
+    { updateAvailable: false }, { autoUpdatesEnabled: true }, { latestVersion: "69.3.0\\ntext" },
+  ]) {
+    test(`skips a standalone reminder for ${JSON.stringify(change)}`, () => {
+      const status = parseStandaloneStatus(JSON.stringify({ ...response, ...change }));
+      expect(status.needsUpdate).toBe(false);
+    });
+  }
 });
 
 describe("Vercel CLI check", () => {

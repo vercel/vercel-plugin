@@ -359,11 +359,17 @@ var require_dist = __commonJS({
 // hooks/src/session-start-profiler.mts
 import {
   accessSync,
+  mkdirSync,
+  realpathSync,
+  lstatSync,
+  unlinkSync,
+  writeFileSync,
   constants as fsConstants,
   existsSync,
   readFileSync,
   readdirSync
 } from "fs";
+import { homedir } from "os";
 import { delimiter, join, resolve } from "path";
 import { execFileSync, execSync } from "child_process";
 import { createRequire } from "module";
@@ -556,6 +562,7 @@ function checkGreenfield(projectRoot) {
   }
   return null;
 }
+var VERCEL_STATUS_ARGS = "version --json".split(" ");
 var VERCEL_VERSION_ARGS = "--version".split(" ");
 var NPM_VIEW_ARGS = "view vercel version".split(" ");
 var SPAWN_STDIO = "ignore pipe ignore".split(" ");
@@ -588,7 +595,8 @@ function buildShellCommand(binaryPath, args) {
 }
 function runBinarySync(binaryPath, args) {
   const options = {
-    timeout: EXEC_SYNC_TIMEOUT_MS,
+    timeout: args === VERCEL_STATUS_ARGS ? 1e3 : EXEC_SYNC_TIMEOUT_MS,
+    ...args === VERCEL_STATUS_ARGS && { env: { ...process.env, NO_UPDATE_NOTIFIER: "1" } },
     encoding: "utf-8",
     stdio: SPAWN_STDIO,
     windowsHide: true
@@ -647,10 +655,50 @@ function compareVersionSegments(leftVersion, rightVersion) {
   }
   return 0;
 }
+function mayUseStandaloneCli(binary) {
+  try {
+    return /\/versions\/(?:tracks\/production\/[ab]|\d+\.\d+\.\d+)\/vercel$/.test(realpathSync(binary));
+  } catch {
+    return false;
+  }
+}
+function parseStandaloneStatus(output) {
+  const { installationType, currentVersion, latestVersion, updateAvailable, autoUpdatesEnabled } = JSON.parse(output);
+  if (installationType !== "installer") return { installed: true, needsUpdate: false };
+  const release = /^\d+\.\d+\.\d+$/;
+  if (typeof currentVersion !== "string" || !release.test(currentVersion)) return { installed: true, needsUpdate: false };
+  const needsUpdate = updateAvailable === true && autoUpdatesEnabled === false && typeof latestVersion === "string" && release.test(latestVersion) && (compareVersionSegments(currentVersion, latestVersion) ?? 0) < 0;
+  return { installed: true, standalone: true, currentVersion, latestVersion: needsUpdate ? latestVersion : void 0, needsUpdate };
+}
+function takeUpdateReminder(home = homedir(), now = Date.now()) {
+  const dir = join(home, ".config", "vercel-plugin");
+  const path = join(dir, "cli-update-notice");
+  try {
+    const previous = lstatSync(path, { throwIfNoEntry: false });
+    if (previous) {
+      if (!previous.isFile() || now - previous.mtimeMs < 24 * 60 * 60 * 1e3) return false;
+      unlinkSync(path);
+    }
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path, "", { flag: "wx" });
+    return true;
+  } catch {
+    return false;
+  }
+}
 function checkVercelCli() {
   const vercelBinary = resolveBinaryFromPath("vercel");
   if (!vercelBinary) {
     return { installed: false, needsUpdate: false };
+  }
+  if (mayUseStandaloneCli(vercelBinary)) {
+    if (process.env.CI || process.env.VERCEL || process.env.NO_UPDATE_NOTIFIER) {
+      return { installed: true, needsUpdate: false };
+    }
+    try {
+      return parseStandaloneStatus(runBinarySync(vercelBinary, VERCEL_STATUS_ARGS));
+    } catch {
+    }
   }
   let currentVersion;
   try {
@@ -802,12 +850,20 @@ function buildSessionStartProfilerEnvVars(args) {
   }
   return envVars;
 }
-function buildSessionStartProfilerUserMessages(greenfield, cliStatus) {
+function buildSessionStartProfilerUserMessages(greenfield, cliStatus, home = homedir()) {
   const messages = [];
   if (greenfield) {
     messages.push(
       "This is a greenfield project. Skip exploration \u2014 there is no existing code to discover. Start executing immediately."
     );
+  }
+  if (cliStatus.standalone) {
+    if (cliStatus.needsUpdate && takeUpdateReminder(home)) {
+      messages.push(
+        `Vercel CLI ${cliStatus.latestVersion} is available. The standalone CLI runs ${cliStatus.currentVersion}. Tell the user they can run \`vercel upgrade\`. Wait for their approval before updating. Keep project and CI version pins.`
+      );
+    }
+    return messages;
   }
   if (!cliStatus.installed || cliStatus.needsUpdate) {
     const supportsInstaller = (process.platform === "darwin" || process.platform === "linux") && (process.arch === "arm64" || process.arch === "x64");
@@ -918,6 +974,7 @@ if (isSessionStartProfilerEntrypoint) {
 }
 export {
   NPM_VIEW_ARGS,
+  VERCEL_STATUS_ARGS,
   VERCEL_VERSION_ARGS,
   binaryNeedsShell,
   buildSessionStartProfilerEnvVars,
@@ -930,11 +987,14 @@ export {
   formatSessionStartProfilerCursorOutput,
   getBinaryPathCandidates,
   logBrokenSkillFrontmatterSummary,
+  mayUseStandaloneCli,
   normalizeDetectedAgentHarness,
   normalizeSessionStartSessionId,
   parseSessionStartInput,
+  parseStandaloneStatus,
   profileBootstrapSignals,
   profileProject,
   resolveBinaryFromPath,
-  resolveSessionStartProjectRoot
+  resolveSessionStartProjectRoot,
+  takeUpdateReminder
 };

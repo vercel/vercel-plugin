@@ -21,6 +21,9 @@ import { hasSessionStartActivationMarkers } from "./session-start-activation.mjs
 import {
   NPM_VIEW_ARGS,
   VERCEL_VERSION_ARGS,
+  VERCEL_STATUS_ARGS,
+  mayUseStandaloneCli,
+  parseStandaloneStatus,
   binaryNeedsShell,
   buildSessionStartProfilerUserMessages,
   buildShellCommand,
@@ -211,7 +214,11 @@ const execFileAsync = promisify(execFile);
 const execAsync = promisify(exec);
 
 async function runBinary(binaryPath: string, args: string[]): Promise<string> {
-  const options = { timeout: CLI_EXEC_TIMEOUT_MS, encoding: "utf-8" as const, windowsHide: true };
+  const options = {
+    timeout: args === VERCEL_STATUS_ARGS ? 1000 : CLI_EXEC_TIMEOUT_MS,
+    ...(args === VERCEL_STATUS_ARGS && { env: { ...process.env, NO_UPDATE_NOTIFIER: "1" } }),
+    encoding: "utf-8" as const, windowsHide: true,
+  };
   const { stdout } = binaryNeedsShell(binaryPath)
     ? await execAsync(buildShellCommand(binaryPath, args), options)
     : await execFileAsync(binaryPath, args, options);
@@ -225,6 +232,15 @@ async function runBinary(binaryPath: string, args: string[]): Promise<string> {
 async function checkVercelCliAsync(): Promise<VercelCliStatus> {
   const vercelBinary = resolveBinaryFromPath("vercel");
   if (!vercelBinary) return { installed: false, needsUpdate: false };
+
+  if (mayUseStandaloneCli(vercelBinary)) {
+    if (process.env.CI || process.env.VERCEL || process.env.NO_UPDATE_NOTIFIER) return UNKNOWN_CLI_STATUS;
+    try {
+      return parseStandaloneStatus(await runBinary(vercelBinary, VERCEL_STATUS_ARGS));
+    } catch {
+      // Older releases reject the JSON option.
+    }
+  }
 
   let currentVersion: string | undefined;
   try {

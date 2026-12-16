@@ -23,6 +23,8 @@ For a new installation on Windows or without the required tools, use `npm i -g v
 
 ## Upgrading
 
+Use `vercel version --json` to read the cached update status. For a standalone installation, `installationType` is `"installer"`. If `updateAvailable` is `true`, tell the user which version is available. Wait for approval before you update. Automatic installation requires the user to opt in with `vercel upgrade --autoupdate`.
+
 Keep the current installation method for routine upgrades. Run `vercel upgrade --dry-run --json` to check which copy runs.
 
 - If `installationType` is `"installer"`, run `vercel upgrade`.
