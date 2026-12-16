@@ -425,6 +425,8 @@ Direct connections are capped low (10 on Free and Starter, 5 of them reserved fo
 2. Add the pooled string as `DATABASE_URL_POOLED`, for example `vercel env add DATABASE_URL_POOLED production`, once per connected environment. Don't overwrite the integration's variables.
 3. Keep the direct `DATABASE_URL` for migrations and Prisma CLI commands, then redeploy.
 
+**Preview databases (off by default):** turn on **Create Preview Database** on the project's connection to the Prisma Postgres resource. Each Git branch that Vercel deploys as a preview then gets its own new, empty Prisma Postgres database, which later preview deployments of that branch reuse. The integration sets that deployment's connection string, so don't add preview variables by hand. The database starts empty, with no production data, so the preview build applies the migrations, on preview builds only: `if [ "$VERCEL_ENV" = "preview" ]; then prisma db migrate; fi && next build` (Prisma ORM 7: `prisma migrate deploy`). Production is untouched. A preview database is deleted with its data when the last preview deployment of its branch is deleted, or after 7 days without a deployment, and when the Vercel resource is deleted. Available on every plan, including Free, at normal usage pricing; each preview database counts toward the plan's database limit (50 on Free).
+
 ```bash
 npm install pg @vercel/functions
 ```
