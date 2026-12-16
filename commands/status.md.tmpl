@@ -13,7 +13,11 @@ Comprehensive project health check. Diagnoses deployment state, environment conf
    - **If not found**: print a clear message:
      > This project is not linked to Vercel. Run `vercel link` to connect it, then re-run `/status`.
      Stop here — remaining steps require a linked project. **Do NOT fall back to GitHub Actions (`gh run list`) or any other CI system.** The Vercel CLI is the only authoritative source for this command.
-2. Verify `vercel` CLI is available on PATH. {{include:skill:vercel-cli:Install Vercel CLI}}
+2. Verify `vercel` CLI is available on PATH. If it is missing:
+
+<!-- Sourced from vercel-cli skill: Setup -->
+{{include:skill:vercel-cli:Setup}}
+
 3. Detect monorepo markers (`turbo.json`, `pnpm-workspace.yaml`). If present, note which package scope is active.
 
 ## Plan

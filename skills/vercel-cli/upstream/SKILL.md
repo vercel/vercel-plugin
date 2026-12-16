@@ -1,95 +1,60 @@
 ---
 name: vercel-cli
-description: Deploy, manage, inspect, and troubleshoot Vercel projects from the command line. Use for Vercel deployments, Vercel Toolbar comments, build failures, projects and teams, environment variables, domains and DNS, logs, metrics, Speed Insights, Core Web Vitals, request traces, usage, activity, alerts, firewall rules, cache, cron jobs, deploy hooks, Edge Config, feature flags (`vercel flags`), integrations, connectors, Blob storage, Container Registry (VCR), microfrontends, rolling releases, custom environments, Sandbox, agent/MCP setup, preview access, local development, or `vercel api` fallback.
+description: Guides deployment, configuration, and troubleshooting with the Vercel CLI. Use when operating Vercel projects or resources through the CLI, especially for workflows spanning multiple commands, including deployments, CI, build failures, logs, metrics, Speed Insights, traces, environment variables, domains and DNS, firewall and WAF rules, Global Config (Edge Config), feature flags, storage and Blob, Container Registry (VCR), microfrontends, Sandbox, and `vercel api` fallback.
 ---
 
 # Vercel CLI Skill
 
-The Vercel CLI (`vercel` or `vc`) deploys, manages, and develops projects on the Vercel platform from the command line. Use `vercel <command> --help` for full flag details on any command.
+Use the installed CLI's help for command discovery, arguments, flags, defaults, and examples. When you know the task but not the command, run `vercel help search "<task>" --with-help`: it lists up to 10 matching commands with their summaries, then prints the help page of the first one. If the first one is a group, its page lists the commands in the group. After the commands, the list has up to 5 API endpoints, each as a `vercel api` command with a `<PLACEHOLDER>` for each required input. Use one when no command in the list does the task. It works offline and prints JSON with `--json`. Otherwise start with `vercel --help`, then narrow to the command or subcommand. Reuse help already read for that version. These references cover decisions, dependencies, and recovery across operations.
 
-The installed CLI help is the source of truth for obscure or newly added flags. If a command example here is not enough, check `vercel <command> --help` before acting instead of guessing.
+If an older installation lacks a command or needed guidance, retain the workflow caveats and consult the matching documentation. Preserve the project's chosen CLI version; do not upgrade it merely to make a remembered command work.
 
-Parse only stdout for URLs and JSON. Warnings, progress, and `--help` print to stderr; merge streams only when searching help text. Some help commands exit 2 after printing usage, so treat printed usage as a successful help read.
+## Setup
 
-In agent/non-interactive mode, many commands report errors and required confirmations as a single JSON object on stdout with `status`, `reason`, `hint`, and `next` (runnable follow-up commands). Prefer a suggested `next` command over composing a retry only after confirming that it preserves the user's intended target and authorization; do not automatically run linking, authentication, or mutation follow-ups. Read commands such as `list`, `logs`, `inspect`, and `api` keep their normal output shape.
-
-## Critical: Project Linking
-
-Project context depends on the command's working directory. Before a consequential read or mutation, run `vercel project inspect --non-interactive` from the intended directory and confirm the reported owner and project. This command resolves only existing context in non-interactive mode; stop on `link_required` or a target mismatch instead of linking automatically.
-
-Many project-aware commands also accept `--project <name-or-id>` with `--scope <team>` for an explicit, one-command target. Confirm that target and scope preserve the user's intent before using them.
-
-- **`<cwd>/.vercel/project.json`**: Created by `vercel link`. This exact working-directory link wins over a repository link. The CLI does not generally inherit a root `project.json` when run from an arbitrary subdirectory.
-- **`<repo-root>/.vercel/repo.json`**: Created by `vercel link --repo`. The CLI selects the deepest project directory that contains the working directory.
-- **Unmatched repository path**: If no repo mapping contains the working directory, interactive repo resolution prompts among the configured projects. Non-interactive repo resolution currently selects the only configured project or remains unresolved when multiple choices exist. Commands that set up projects may then enter a linking flow, so non-interactive mode is not generally fail-closed.
-
-Being inside an app directory is not proof that the intended project was selected. Check the resolved project explicitly, especially when a repo mapping does not cover that directory.
-
-`vercel whoami --format json` identifies the authenticated user and effective team; plain non-TTY `vercel whoami` prints only the username. Neither verifies the linked project. Read-only project commands can still require login or team SAML re-authentication and open a browser/device flow. Ask the user to complete that flow deliberately before continuing.
-
-## Install Vercel CLI
-
-Keep project and CI version pins. For routine upgrades, keep the current installation method. On macOS or Linux (x64 or arm64), recommend `curl -fsSL https://vercel.com/setup.sh | bash` if the CLI is missing or the user explicitly asks to switch from a package manager to the standalone CLI. For a new installation on Windows or without Bash, curl, or tar, use `npm i -g vercel@latest` with Node.js 22 or later. After installation, open a new login shell and check `vercel --version`.
-
-## Quick Start
-
-Run `vercel upgrade --dry-run --json` to check which installation runs. If `installationType` is `"installer"`, use `vercel upgrade` for future updates. If you see `unsupported_install` or another copy runs, follow [the installation checks](references/getting-started.md#install).
+Reuse the project's CLI and authenticated context. Keep project and CI version pins. For a new installation or a requested switch on macOS or Linux (x64 or arm64), recommend the standalone installer. It needs Bash, curl, and tar. On Windows or for an npm-managed installation, use `npm install --global vercel@latest` with Node.js 22 or later.
 
 ```bash
-vercel login
-vercel link              # single project
-# OR
-vercel link --repo       # monorepo
-vercel pull
-vercel dev        # local development
-vercel deploy     # preview deployment
-vercel --prod     # production deployment
+curl -fsSL https://vercel.com/setup.sh | bash
 ```
 
-## Decision Tree
+In a new login shell, run `vercel --version` and `vercel upgrade --dry-run --json`. For the standalone CLI, check that `installationType` is `"installer"`. If another copy runs or you see `unsupported_install`, run `vercel doctor` and check the order of directories on `PATH`. Use `vercel upgrade` to update the standalone CLI.
 
-Use this to route to the correct reference file:
+If authentication is missing, run `vercel login` and wait for the user to complete the login or SAML flow. In automation, use an existing `VERCEL_TOKEN` through the environment rather than command-line arguments.
 
-- **Deploy, redeploy, forced builds, no-cache builds, or deployment source/provenance** → `references/deployment.md`
-- **Rolling releases, deploy hooks, cron jobs, cache, git connection, Edge Config, redirects, custom environments** → `references/project-infra.md`
-- **Local development** → `references/local-development.md`
-- **Environment variables** → `references/environment-variables.md`
-- **CI/CD automation** → `references/ci-automation.md`
-- **Domains or DNS** → `references/domains-and-dns.md`
-- **Projects or teams** → `references/projects-and-teams.md`
-- **Vercel Toolbar comments (`vercel comments`)** → `references/comments.md`
-- **Build failures, deployment errors, logs, metrics, Speed Insights, Core Web Vitals, activity, performance, preview access, or production debugging** → `references/monitoring-and-debugging.md`
-- **Alerts, usage, contracts, billing purchases, tokens, telemetry, or CLI upgrades** → `references/platform-ops.md`
-- **Blob storage** → `references/storage.md`
-- **Container Registry (`vercel vcr`: repositories, images, tags, docker/podman/buildah login, push/pull)** → `references/container-registry.md`
-- **Integrations (databases, storage, etc.)** → `references/integrations.md`
-- **Connectors (`vercel connect`)** → `references/connectors.md`
-- **Routing rules** → `references/routing.md`
-- **Firewall (WAF rules, IP blocks, rate limiting)** → `references/firewall.md`
-- **Security Review vulnerabilities or security checks (`vercel security`)** → `references/security.md`
-- **Access a preview deployment** → use `vercel curl` (see `references/monitoring-and-debugging.md`)
-- **CLI command is unavailable or output is missing required fields** → use `vercel api` after first-class CLI paths are unavailable or insufficient (see `references/advanced.md`)
-- **Node.js backends (Express, Hono, etc.)** → `references/node-backends.md`
-- **Monorepos (Turborepo, Nx, workspaces)** → `references/monorepos.md`
-- **Bun runtime** → `references/bun.md`
-- **Feature flags (`vercel flags`: create, inspect, set, split, rollout, rules, segments, sdk-keys)** → `references/flags.md`
-- **Microfrontends** → `references/microfrontends.md`
-- **Sandbox** → `references/sandbox.md`
-- **Agent, MCP, skills discovery, or AI Gateway** → `references/agent-and-ai.md`
-- **Captured request traces (`vercel traces`, including `--open` / `--view`)** → `references/advanced.md`
-- **Advanced (`vercel api` fallback, webhooks)** → `references/advanced.md`
-- **Global flags** → `references/global-options.md`
-- **First-time setup** → `references/getting-started.md`
+## Execution Context
 
-## Anti-Patterns
+- Parse stdout for URLs, structured results, and help. Recognized help exits 0; warnings and progress use stderr. JSON and streaming support vary by command.
+- Non-interactive mode suppresses prompts but does not imply consent. Detected agents without a TTY can receive it automatically; plain CI may need it explicitly. Confirmation flags are command-specific. Preserve interactive-only handoffs.
+- Structured errors can contain `status`, `reason`, `hint`, and suggested `next` commands. Follow a suggestion only when its target and action fit the task; it does not independently authorize linking, authentication, purchases, or mutations.
+- Prefer first-class CLI operations when they expose the required data or mutation. For gaps, use [API fallback](references/advanced.md) to discover the endpoint and preserve request/response types.
 
-- **Wrong link type in monorepos with multiple projects**: `vercel link` creates `project.json`, which only tracks one project. Use `vercel link --repo` instead. When things break, check `.vercel/` first.
-- **Letting commands auto-link in monorepos**: Many commands implicitly run `vercel link` if `.vercel/` doesn't exist. This creates `project.json`, which may be wrong. Run `vercel link` (or `--repo`) explicitly first.
-- **Assuming an app subdirectory determines the project**: Verify with `vercel project inspect --non-interactive`; an unmatched repo path can currently fall back to the sole configured project in non-interactive mode.
-- **Using `vercel whoami` as linked-project verification**: `vercel whoami --format json` reports authentication and team context, not the selected project.
-- **Forgetting non-interactive flags in plain CI runs**: detected agents get `--non-interactive` by default, but plain CI does not — pass it explicitly there, and add `--yes` only for commands that require confirmation.
-- **Using `vercel deploy` after `vercel build` without `--prebuilt`**: The build output is ignored.
-- **Using `vercel redeploy` for no-cache rebuilds**: `vercel redeploy` does not expose a no-cache flag; use `vercel deploy --force` without `--with-cache` when you need a fresh deployment that does not retain build cache.
-- **Hardcoding tokens in flags**: Use `VERCEL_TOKEN` env var instead of `--token`.
-- **Disabling deployment protection**: Use `vercel curl` instead to access preview deploys.
-- **Using `vercel api` too early**: Prefer first-class CLI commands when they expose the needed data or mutation.
+## Project Targeting
+
+`vercel ci` is repository/team-scoped and does not require a project link; follow [Vercel CI](references/ci.md) for its target resolution instead of the project-link checks below.
+
+When relying on a local link, inspect the resolved owner/project from the directory where subsequent commands will run, for example with `vercel project inspect --non-interactive`. Stop on `link_required` or a mismatch. A supported explicit project/team selector can target one operation without changing local links.
+
+- `<cwd>/.vercel/project.json` takes precedence over repository mappings; a root single-project link is not generally inherited by arbitrary subdirectories.
+- `<repo-root>/.vercel/repo.json` selects the deepest mapped directory containing the working directory. Use repository mappings for multiple apps when that matches the repository's setup; a single-app working-directory link remains valid.
+- An unmatched repository path may select the sole mapped project non-interactively. Multiple candidates may remain unresolved, and commands that perform setup can enter a linking flow.
+
+An app directory or successful authentication check is not proof of the project target. Use the resolved identity before consequential operations, without imposing relinking or unrelated account discovery on a task that already has an explicit target.
+
+## Workflow References
+
+Read only the references needed for the user's task. A syntax-only question can be answered from help without loading a workflow reference.
+
+| Task                                                                   | References                                                                                                                                          |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ship, validate, or share a protected deployment; transfer CI artifacts | [Deployment](references/deployment.md), [project infrastructure](references/project-infra.md) for rolling releases and related effects              |
+| Inspect, diagnose, search, or rerun Vercel CI runs                     | [Vercel CI](references/ci.md)                                                                                                                       |
+| Diagnose a failed build, regression, or live request                   | [Monitoring and debugging](references/monitoring-and-debugging.md), [API fallback and traces](references/advanced.md)                               |
+| Prepare local development or application credentials                   | [Environment variables](references/environment-variables.md), [project/team discovery](references/projects-and-teams.md) when the target is unclear |
+| Assign domains; configure or troubleshoot DNS in any environment       | [Domains and DNS](references/domains-and-dns.md)                                                                                                    |
+| Change production routing or protections                               | [Routing](references/routing.md), [Firewall](references/firewall.md)                                                                                |
+| Provision or connect application resources                             | [Integrations](references/integrations.md), [storage](references/storage.md), [connectors](references/connectors.md)                                |
+| Ship container images or coordinate multiple apps                      | [Container registry](references/container-registry.md), [monorepos](references/monorepos.md), [microfrontends](references/microfrontends.md)        |
+| Change feature behavior or review application feedback                 | [Feature flags](references/flags.md), [Toolbar comments](references/comments.md)                                                                    |
+| Configure framework/runtime behavior                                   | [Node backends](references/node-backends.md), [Bun](references/bun.md)                                                                              |
+| Set up development tooling or external compute                         | [Agent/MCP/Gateway setup](references/agent-and-ai.md), [Sandbox](references/sandbox.md)                                                             |
+| Inspect alerts, usage, billing, budgets, or CLI maintenance            | [Platform operations](references/platform-ops.md)                                                                                                   |

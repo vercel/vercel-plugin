@@ -13,7 +13,19 @@ Comprehensive project health check. Diagnoses deployment state, environment conf
    - **If not found**: print a clear message:
      > This project is not linked to Vercel. Run `vercel link` to connect it, then re-run `/status`.
      Stop here — remaining steps require a linked project. **Do NOT fall back to GitHub Actions (`gh run list`) or any other CI system.** The Vercel CLI is the only authoritative source for this command.
-2. Verify `vercel` CLI is available on PATH. Keep project and CI version pins. For routine upgrades, keep the current installation method. On macOS or Linux (x64 or arm64), recommend `curl -fsSL https://vercel.com/setup.sh | bash` if the CLI is missing or the user explicitly asks to switch from a package manager to the standalone CLI. For a new installation on Windows or without Bash, curl, or tar, use `npm i -g vercel@latest` with Node.js 22 or later. After installation, open a new login shell and check `vercel --version`.
+2. Verify `vercel` CLI is available on PATH. If it is missing:
+
+<!-- Sourced from vercel-cli skill: Setup -->
+Reuse the project's CLI and authenticated context. Keep project and CI version pins. For a new installation or a requested switch on macOS or Linux (x64 or arm64), recommend the standalone installer. It needs Bash, curl, and tar. On Windows or for an npm-managed installation, use `npm install --global vercel@latest` with Node.js 22 or later.
+
+```bash
+curl -fsSL https://vercel.com/setup.sh | bash
+```
+
+In a new login shell, run `vercel --version` and `vercel upgrade --dry-run --json`. For the standalone CLI, check that `installationType` is `"installer"`. If another copy runs or you see `unsupported_install`, run `vercel doctor` and check the order of directories on `PATH`. Use `vercel upgrade` to update the standalone CLI.
+
+If authentication is missing, run `vercel login` and wait for the user to complete the login or SAML flow. In automation, use an existing `VERCEL_TOKEN` through the environment rather than command-line arguments.
+
 3. Detect monorepo markers (`turbo.json`, `pnpm-workspace.yaml`). If present, note which package scope is active.
 
 ## Plan

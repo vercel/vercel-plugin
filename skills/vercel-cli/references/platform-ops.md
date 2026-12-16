@@ -1,57 +1,23 @@
 # Platform Operations
 
-Use these commands for account, billing, alerting, and CLI-level operations. Prefer `--format json` where supported for automation.
-
 ## Alerts
 
-```bash
-vercel alerts                                      # linked-project alerts
-vercel alerts --all --format json                  # team-wide alerts
-vercel alerts --type usage_anomaly --type error_anomaly
-vercel alerts inspect <group-id> --format json
-```
+An alert is an observed event; an alert rule (managed with `vercel monitors`) is a configured trigger with notification routing. Inspect the API-owned rule schema (`vercel monitors schema`) before authoring a rule, and discover metric IDs and dimensions from the metrics schema. Built-in and custom rules have different scope requirements; do not copy a body between them without checking the schema.
 
-Alert rules live under `vercel alerts rules`; inspect `vercel alerts rules --help` before creating or changing rules.
+An alert group's summary and key findings, shown by `--ai` and in the JSON `ai` field, are generated analysis rather than observed evidence. Confirm them with logs, metrics, or deployment data before reporting them as the cause.
 
-## Usage, Contracts, and Purchases
+## Usage and Account Changes
 
-```bash
-vercel usage --help
-vercel usage --from 2026-05-01 --to 2026-05-08 --breakdown daily
-vercel usage --group-by project --format json
-vercel contract
-vercel buy --help
-```
+Bound usage queries to the requested window and grouping. Missing plan or permission data is not zero usage. `vercel billing usage` costs are gross accruals before credits and discounts: an upper bound, not an invoice amount, a payment, or overage after credit drawdown. Table output states this; JSON output does not. The credit balance is omitted for custom date ranges, so its absence does not mean the team has no credit. Billing and purchase operations can change paid account state; keep them within the user's authorized purchase and target.
 
-Billing and purchase commands can change paid account state. Get explicit user confirmation before running mutations such as `vercel buy ...`.
+Token values are credentials, not ordinary account metadata. Avoid exposing them when listing or describing account state.
 
-## Tokens
+## CLI upgrades
 
-```bash
-vercel tokens ls --format json
-vercel tokens add "CI deploy" --format json
-vercel tokens rm <token-id>
-```
+Preserve project and CI version pins. For a requested update, check `vercel upgrade --dry-run --json`. If `installationType` is `"installer"`, run `vercel upgrade`. For a global install, use the owning package manager or [switch to the standalone installer](../SKILL.md#setup) if the user wants to switch. If detection fails, run `vercel doctor` before changing any installation.
 
-Prefer `VERCEL_TOKEN` for automation. Do not print token values unless the user explicitly needs them and understands the exposure.
+## Spend Management Budgets
 
-## Telemetry and CLI Maintenance
+`vercel billing budgets` manages budgets on on-demand spend after included credit. Without `--organization`, `--project`, or `--product`, `set`, `inspect`, and `remove` act on the team budget, and `list` and `alerts` show every scope; pass one of them to target or narrow to another budget. `--organization` takes the organization slug or ID from any team; reading that budget needs the organization admin or viewer role, and changing it needs admin. `inspect` compares this cycle's spend with the budget; a missing spend value is unknown, not zero. Budget alerts (`vercel billing budgets alerts`) are thresholds reached, not the observability alerts that `vercel alerts` shows.
 
-```bash
-vercel telemetry status
-vercel telemetry enable
-vercel telemetry disable
-vercel upgrade --dry-run --json
-vercel whoami --format json
-```
-
-Keep project and CI version pins. If the user asks for an upgrade, check `installationType`. For `"installer"`, run `vercel upgrade`. For a global package, use the package manager that installed it. Only [switch to the standalone CLI](getting-started.md#install) if the user explicitly asks to change the installation method. If detection fails, use `vercel doctor` to locate other copies.
-
-## Other Account Commands
-
-```bash
-vercel activity --help
-vercel teams --help
-```
-
-If an account operation is not available through a first-class command, use `vercel api` as a fallback.
+`set` creates or updates a budget; an update keeps the existing pause and webhook settings unless those options are passed. `--pause` stops usage when spend reaches the budget: every project and production deployment for a team budget, or that project for a project budget. Check `vercel billing budgets set --help` for what other budgets support. Pausing takes sites offline, so set `--pause` or a webhook only when the user asked for it, for the budget they named. `remove` needs `--yes` when it can't prompt; pass it only after the user confirmed the removal.
