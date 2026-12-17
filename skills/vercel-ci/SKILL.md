@@ -90,13 +90,13 @@ There is no workflow YAML. Vercel CI reads `turbo.json`, so the Turborepo task g
 2. Vercel Remote Cache restores tasks that already ran, and tasks your change doesn't affect are skipped.
 3. Each remaining task runs in dependency order, in its own compute instance. Independent tasks run in parallel; you don't configure concurrency.
 4. Dependencies are installed once per run (bootstrapping), and every task starts from a snapshot of that install.
-5. Results post back to GitHub as a check. If any task fails, the Vercel CI check fails.
+5. Results post back to GitHub (or Entire) as a check. If any task fails, the Vercel CI check fails.
 
 Remote Cache is on with zero configuration, so CI needs no `TURBO_TOKEN` or `TURBO_TEAM`.
 
 ## Requirements and limits
 
-- **GitHub only**, triggered only by `git push`. Public and private repositories are supported. Fork pull requests don't run automatically: a team member approves each attempt from the link in the pull request's Vercel CI check ([changelog](https://vercel.com/changelog/vercel-ci-now-supports-public-github-repositories)).
+- **GitHub**, or an [Entire](https://vercel.com/changelog/vercel-now-supports-git-repositories-hosted-on-entire) repository connected to a Vercel project; triggered only by `git push`. Public and private GitHub repositories are supported. Fork pull requests don't run automatically: a team member approves each attempt from the link in the pull request's Vercel CI check ([changelog](https://vercel.com/changelog/vercel-ci-now-supports-public-github-repositories)).
 - **Turborepo 2.11.7 or later.** Older versions reject task-level `tags` with `Found an unknown key`. Repositories without Turborepo need `turbo.json` and the `turbo` package; single-package repositories work too.
 - **Vercel CLI 64.3.1 or later** for `vercel ci enable`; 68.3.0 or later for every `vercel ci` subcommand, including `disable` and `env`.
 - **Linux only** (Amazon Linux 2023 by default, or Ubuntu 24.04), `x86_64`, Node.js 24. Keep macOS and Windows jobs in another CI.
@@ -106,7 +106,7 @@ Remote Cache is on with zero configuration, so CI needs no `TURBO_TOKEN` or `TUR
 
 The order matters: **enable Vercel CI before you push the setup branch.** A run starts on push, so a push made before enabling produces no run.
 
-1. **Confirm it's a GitHub repository.** If it isn't, stop and explain why.
+1. **Confirm it's a GitHub repository**, or an Entire repository connected to a Vercel project. If it's neither, stop and explain why. For an Entire repository, the docs describe `vercel ci enable` only for GitHub repositories: if it fails in step 4, stop and report that instead of pushing.
 2. **Check Turborepo.** If `turbo` is missing, add `turbo.json` and the `turbo` package. If it's below 2.11.7, upgrade only to what Vercel CI needs, with the package manager so the lockfile regenerates. Never hand-edit a lockfile.
 3. **Choose tasks** (see below), tag them, and run them locally with `turbo run <task>` to confirm they pass.
 4. **Enable Vercel CI** from a local clone:
