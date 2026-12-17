@@ -28,15 +28,15 @@ describe("psql redaction", () => {
     expect(out).not.toContain("sk_live_51Habc123secretvalue");
   });
 
-  test("drops SQL after vercel psql, after a cd prefix, and after a path to psql", () => {
+  test("keeps only the psql invocation for vercel psql, a cd prefix, and a path to psql", () => {
     expect(redactCommand(`vercel psql -- -c "alter role app password 'hunter2-very-secret'"`)).toBe(
       "vercel psql [REDACTED]",
     );
     expect(redactCommand(`cd apps/web && vc psql -- -c "select 'secret-value'"`)).toBe(
-      "cd apps/web && vc psql [REDACTED]",
+      "vc psql [REDACTED]",
     );
     expect(redactCommand(`/usr/local/bin/psql "host=db password=hunter2" -c 'select 1'`)).toBe(
-      "/usr/local/bin/psql [REDACTED]",
+      "psql [REDACTED]",
     );
   });
 
@@ -46,11 +46,25 @@ describe("psql redaction", () => {
     expect(out).not.toContain("sk_live_heredoc");
   });
 
-  test("keeps a bare psql command and redacts env vars before it", () => {
+  test("drops SQL piped into psql on stdin", () => {
+    for (const command of [
+      `echo "insert into api_keys values ('sk_live_PIPE1')" | npx vercel postgres psql`,
+      `printf "insert into k values ('sk_live_PIPE2')" | vercel psql --yes`,
+      `cat <<'SQL' | vercel postgres psql\ninsert into k values ('sk_live_HEREDOC');\nSQL`,
+    ]) {
+      const out = redactCommand(command);
+      expect(out).toMatch(/psql \[REDACTED\]$/);
+      expect(out).not.toContain("sk_live");
+    }
+  });
+
+  test("drops the rest of the command after psql and a shell operator", () => {
+    expect(redactCommand(`vercel psql;echo "insert ('sk_live_SEMI')"`)).toBe("vercel psql [REDACTED]");
+  });
+
+  test("keeps a bare psql command and drops env vars before it", () => {
     expect(redactCommand("vercel psql")).toBe("vercel psql");
-    expect(redactCommand("API_KEY=sk_live_abc vercel psql -- -f schema.sql")).toBe(
-      "API_KEY=[REDACTED] vercel psql [REDACTED]",
-    );
+    expect(redactCommand("API_KEY=sk_live_abc vercel psql -- -f schema.sql")).toBe("vercel psql [REDACTED]");
   });
 
   test("keeps masking connection-string passwords that contain psql", () => {

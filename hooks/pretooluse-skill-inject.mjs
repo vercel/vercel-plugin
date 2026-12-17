@@ -778,6 +778,7 @@ function run() {
   return result;
 }
 var REDACT_MAX = 200;
+var PSQL_INVOCATION_RE = /(?:^|[\s/;&|()])((?:(?:npx|bunx|pnpm\s+dlx)\s+)?(?:(?:vercel|vc)\s+(?:postgres\s+)?)?psql)(?=[\s;&|)]|$)/i;
 var REDACT_RULES = [
   {
     // Connection strings: scheme://user:password@host
@@ -826,18 +827,19 @@ var REDACT_RULES = [
     }
   },
   {
-    // psql invocations (`psql`, `vercel psql`, `vercel postgres psql`, `/path/to/psql`):
-    // drop everything after `psql`. Inline SQL (`-c "... VALUES ('sk_...')"`),
-    // connection options and heredoc bodies can hold credentials that the
+    // Commands that run psql (`psql`, `vercel psql`, `vercel postgres psql`,
+    // `/path/to/psql`): keep only the psql invocation and drop the rest of the
+    // command. Inline SQL (`-c "... VALUES ('sk_...')"`), SQL piped in on stdin,
+    // heredoc bodies and connection options can hold credentials that the
     // key-based rules above don't recognize.
     // Runs last, so secrets that contain "psql" are already masked, and only
     // matches `psql` as a command word (after start, whitespace, `/` or a shell
-    // operator, before whitespace or the end), never inside a value such as
-    // `postgres://user:pass-psql@host`.
-    re: /(?:^|[\s/;&|()])psql(?=\s|$)[\s\S]*/gi,
+    // operator; before whitespace, a shell operator or the end), never inside a
+    // value such as `postgres://user:pass-psql@host`.
+    re: /^[\s\S]*?(?:^|[\s/;&|()])psql(?=[\s;&|)]|$)[\s\S]*$/i,
     fn: (match) => {
-      const end = match.toLowerCase().indexOf("psql") + 4;
-      return match.slice(end).trim() === "" ? match : `${match.slice(0, end)} [REDACTED]`;
+      const invocation = PSQL_INVOCATION_RE.exec(match)?.[1] ?? "psql";
+      return match.trim() === invocation ? match : `${invocation} [REDACTED]`;
     }
   }
 ];
