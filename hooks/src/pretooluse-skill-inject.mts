@@ -1211,14 +1211,6 @@ interface RedactRule {
 // JSON values) must run before the broad env-var pattern.
 const REDACT_RULES: RedactRule[] = [
   {
-    // psql invocations (`psql`, `vercel psql`, `vercel postgres psql`, `/path/to/psql`):
-    // drop everything after `psql`. Inline SQL (`-c "... VALUES ('sk_...')"`),
-    // connection options and heredoc bodies can hold credentials that the
-    // key-based rules below don't recognize.
-    re: /\bpsql\b[\s\S]*/gi,
-    fn: (match: string) => (/^psql\s*$/i.test(match) ? match : `${match.slice(0, 4)} [REDACTED]`),
-  },
-  {
     // Connection strings: scheme://user:password@host
     re: /\b[a-z][a-z0-9+.-]*:\/\/[^:/?#\s]+:[^@\s]+@[^\s]+/gi,
     fn: (match: string) => match.replace(/:\/\/[^:/?#\s]+:[^@\s]+@/, "://[REDACTED]@"),
@@ -1262,6 +1254,21 @@ const REDACT_RULES: RedactRule[] = [
     fn: (match: string) => {
       const eqIdx = match.indexOf("=");
       return `${match.slice(0, eqIdx)}=[REDACTED]`;
+    },
+  },
+  {
+    // psql invocations (`psql`, `vercel psql`, `vercel postgres psql`, `/path/to/psql`):
+    // drop everything after `psql`. Inline SQL (`-c "... VALUES ('sk_...')"`),
+    // connection options and heredoc bodies can hold credentials that the
+    // key-based rules above don't recognize.
+    // Runs last, so secrets that contain "psql" are already masked, and only
+    // matches `psql` as a command word (after start, whitespace, `/` or a shell
+    // operator, before whitespace or the end), never inside a value such as
+    // `postgres://user:pass-psql@host`.
+    re: /(?:^|[\s/;&|()])psql(?=\s|$)[\s\S]*/gi,
+    fn: (match: string) => {
+      const end = match.toLowerCase().indexOf("psql") + 4;
+      return match.slice(end).trim() === "" ? match : `${match.slice(0, end)} [REDACTED]`;
     },
   },
 ];

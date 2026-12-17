@@ -53,6 +53,29 @@ describe("psql redaction", () => {
     );
   });
 
+  test("keeps masking connection-string passwords that contain psql", () => {
+    // Regression: the psql rule used to cut `@host` off before the connection-string rule ran.
+    const out = redactCommand(
+      "vercel env add DATABASE_URL production --value postgres://admin:hunter2-psql@db.example.com:5432/app",
+    );
+    expect(out).toBe("vercel env add DATABASE_URL production --value postgres://[REDACTED]@db.example.com:5432/app");
+    expect(out).not.toContain("hunter2");
+  });
+
+  test("keeps masking JSON secrets that contain psql", () => {
+    for (const body of [`{"password": "my psql pass"}`, `{"password":"secret-psql"}`]) {
+      const out = redactCommand(`curl -d '${body}' https://api.example.com`);
+      expect(out).toContain(`"password": "[REDACTED]"`);
+      expect(out).not.toContain("secret-psql");
+      expect(out).not.toContain("my psql");
+    }
+  });
+
+  test("does not treat psql inside a value as a command", () => {
+    expect(redactCommand("ping psql.example.com")).toBe("ping psql.example.com");
+    expect(redactCommand("cat notes-psql.txt")).toBe("cat notes-psql.txt");
+  });
+
   test("leaves commands without psql alone", () => {
     expect(redactCommand("vercel postgres list --json")).toBe("vercel postgres list --json");
     expect(redactCommand("npx drizzle-kit migrate")).toBe("npx drizzle-kit migrate");
