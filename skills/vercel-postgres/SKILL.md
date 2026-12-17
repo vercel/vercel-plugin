@@ -71,7 +71,7 @@ The environment of the OIDC token picks the database, so the same code reaches t
 
 Creation is optional: Vercel creates each database the first time code connects to it. To create them ahead of time, use one of:
 
-- **CLI** (Vercel CLI `<CLI_VERSION>` or later): `vercel postgres create` creates the Preview database, and the Production database when you can deploy to Production. It waits until they are ready (`--timeout`, default `2m`), or returns at once with `--no-wait`. Databases that already exist are left as they are, so it is safe to run again. The result is `created`, `unchanged` or `accepted`, and it warns when Production wasn't created.
+- **CLI** (Vercel CLI `<CLI_VERSION>` or later): `vercel postgres create` creates the Preview database, and the Production database when you can deploy to Production. It waits until they are ready (`--timeout`, default `2m`; `--no-wait` to skip) and is safe to run again.
 - **Dashboard**: `https://vercel.com/<team-slug>/<project-slug>/stores/postgres`.
 - **Vercel MCP**: `create_postgres_database` (see [Vercel MCP](#vercel-mcp)).
 
@@ -121,8 +121,7 @@ Drizzle (`drizzle-orm/node-postgres`) and Kysely (`PostgresDialect`) take the sa
 
 Rules:
 
-- Never hardcode the token or log it. In runtime code, pass `getVercelOidcToken` as the password callback instead of a fixed string: each new connection then gets a valid token, so a long-running pool keeps connecting.
-- `getVercelOidcToken()` returns a token from the environment or request, so can be used at module load, build time, or during a request.
+- Never hardcode or log the token. Pass `getVercelOidcToken` as the password callback, not a fixed string, so each new connection gets a valid token. It works at module load, at build time, or during a request.
 - Vercel closes each connection after **30 minutes**, and connections idle in a transaction after **5 minutes**. Let the pool reconnect, and keep transactions short.
 - If a query fails with `database is being created; retry the connection`, the database is still being created on first use. Retry after a few seconds.
 
@@ -151,8 +150,11 @@ Use `prisma migrate deploy && next build` for Prisma. Preview deployments run th
 
 **drizzle-kit 1.0 (RC) or later** supports top-level await in `drizzle.config.ts`. It does not read `PG*` on its own: pass `host` and `database`.
 
+An unversioned `npm install drizzle-kit` still installs 0.31, so install the RC with its matching `drizzle-orm`:
+
 ```bash
-npm install -D drizzle-kit dotenv
+npm install drizzle-orm@rc
+npm install -D drizzle-kit@rc dotenv
 ```
 
 ```ts
@@ -229,13 +231,11 @@ vercel postgres psql --project my-app -- -f schema.sql
 
 ```bash
 vercel postgres list                      # Production and Preview databases
-vercel postgres list -e preview --json
 vercel postgres inspect                   # the Preview database
-vercel postgres inspect -e production
-vercel postgres inspect vdb_XXXXXXXXXXXXXXXX
+vercel postgres inspect -e production --json
 ```
 
-`list` (`ls`) is the default subcommand and supports `--limit` (`-n`) and `--next`. `inspect` picks a database by `vdb_…` ID or `--environment` (default `preview`; don't pass both), and ends with the `psql` command that connects to it. Every command except `psql` supports `--json`, and agents get JSON automatically in non-interactive runs. Errors in JSON carry a `reason` and a `next` command to run.
+`inspect` picks a database by `vdb_…` ID or `--environment` (default `preview`). Every command except `psql` supports `--json`, which non-interactive runs get automatically.
 
 Database statuses: `creating` (wait), `ready` (connect), and `error`, `freezing`, `frozen` and `restoring` (not ready). `psql` can only connect to a `ready` database.
 
