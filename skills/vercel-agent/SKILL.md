@@ -82,6 +82,11 @@ Dashboard chat, Slack chat, Investigations, Code Review, and Security Review are
 - Creates PRs with the changes
 - **Free** (no credit cost)
 
+### Flag cleanup
+- Removes a Vercel Flags feature flag from code by opening a pull request; never merges it, deploys, or changes the flag in Vercel
+- Start from **Remove from Code** on the flag page once production has served one value for 3 days, or run `vercel flags cleanup <flag> --vercel-agent` (beta; listed in `vercel flags --help` since Vercel CLI 69.1)
+- Public beta on Pro and Enterprise; needs a connected GitHub repository; billed as Vercel Agent usage with no free allowance
+
 ## Pricing
 
 - Paid Vercel Agent work uses the underlying provider inference rate with no markup, plus a Vercel Token Rate of $0.25 per million input, output, and cached tokens.
