@@ -780,6 +780,14 @@ function run() {
 var REDACT_MAX = 200;
 var REDACT_RULES = [
   {
+    // psql invocations (`psql`, `vercel psql`, `vercel postgres psql`, `/path/to/psql`):
+    // drop everything after `psql`. Inline SQL (`-c "... VALUES ('sk_...')"`),
+    // connection options and heredoc bodies can hold credentials that the
+    // key-based rules below don't recognize.
+    re: /\bpsql\b[\s\S]*/gi,
+    fn: (match) => /^psql\s*$/i.test(match) ? match : `${match.slice(0, 4)} [REDACTED]`
+  },
+  {
     // Connection strings: scheme://user:password@host
     re: /\b[a-z][a-z0-9+.-]*:\/\/[^:/?#\s]+:[^@\s]+@[^\s]+/gi,
     fn: (match) => match.replace(/:\/\/[^:/?#\s]+:[^@\s]+@/, "://[REDACTED]@")

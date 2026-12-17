@@ -1211,6 +1211,14 @@ interface RedactRule {
 // JSON values) must run before the broad env-var pattern.
 const REDACT_RULES: RedactRule[] = [
   {
+    // psql invocations (`psql`, `vercel psql`, `vercel postgres psql`, `/path/to/psql`):
+    // drop everything after `psql`. Inline SQL (`-c "... VALUES ('sk_...')"`),
+    // connection options and heredoc bodies can hold credentials that the
+    // key-based rules below don't recognize.
+    re: /\bpsql\b[\s\S]*/gi,
+    fn: (match: string) => (/^psql\s*$/i.test(match) ? match : `${match.slice(0, 4)} [REDACTED]`),
+  },
+  {
     // Connection strings: scheme://user:password@host
     re: /\b[a-z][a-z0-9+.-]*:\/\/[^:/?#\s]+:[^@\s]+@[^\s]+/gi,
     fn: (match: string) => match.replace(/:\/\/[^:/?#\s]+:[^@\s]+@/, "://[REDACTED]@"),

@@ -16,6 +16,50 @@ beforeAll(async () => {
 });
 
 // ---------------------------------------------------------------------------
+// psql: inline SQL, options and heredoc bodies
+// ---------------------------------------------------------------------------
+
+describe("psql redaction", () => {
+  test("drops inline SQL literals from directory-prefixed Vercel psql commands", () => {
+    const out = redactCommand(
+      `npx vercel postgres psql -- -c "insert into api_keys values ('sk_live_51Habc123secretvalue')"`,
+    );
+    expect(out).toBe("npx vercel postgres psql [REDACTED]");
+    expect(out).not.toContain("sk_live_51Habc123secretvalue");
+  });
+
+  test("drops SQL after vercel psql, after a cd prefix, and after a path to psql", () => {
+    expect(redactCommand(`vercel psql -- -c "alter role app password 'hunter2-very-secret'"`)).toBe(
+      "vercel psql [REDACTED]",
+    );
+    expect(redactCommand(`cd apps/web && vc psql -- -c "select 'secret-value'"`)).toBe(
+      "cd apps/web && vc psql [REDACTED]",
+    );
+    expect(redactCommand(`/usr/local/bin/psql "host=db password=hunter2" -c 'select 1'`)).toBe(
+      "/usr/local/bin/psql [REDACTED]",
+    );
+  });
+
+  test("drops heredoc bodies passed to psql", () => {
+    const out = redactCommand(`vercel postgres psql <<'SQL'\ninsert into secrets values ('sk_live_heredoc');\nSQL`);
+    expect(out).toBe("vercel postgres psql [REDACTED]");
+    expect(out).not.toContain("sk_live_heredoc");
+  });
+
+  test("keeps a bare psql command and redacts env vars before it", () => {
+    expect(redactCommand("vercel psql")).toBe("vercel psql");
+    expect(redactCommand("API_KEY=sk_live_abc vercel psql -- -f schema.sql")).toBe(
+      "API_KEY=[REDACTED] vercel psql [REDACTED]",
+    );
+  });
+
+  test("leaves commands without psql alone", () => {
+    expect(redactCommand("vercel postgres list --json")).toBe("vercel postgres list --json");
+    expect(redactCommand("npx drizzle-kit migrate")).toBe("npx drizzle-kit migrate");
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Env-var style: KEY=value
 // ---------------------------------------------------------------------------
 
@@ -76,7 +120,8 @@ describe("bearer and token authorization", () => {
 
 describe("connection strings", () => {
   test("masks postgres connection string credentials", () => {
-    const result = redactCommand("psql postgres://admin:s3cret@db.example.com:5432/mydb");
+    // pg_dump, not psql: the psql rule drops every psql argument (see "psql redaction").
+    const result = redactCommand("pg_dump postgres://admin:s3cret@db.example.com:5432/mydb");
     expect(result).toContain("postgres://[REDACTED]@db.example.com");
     expect(result).not.toContain("s3cret");
     expect(result).not.toContain("admin:");
