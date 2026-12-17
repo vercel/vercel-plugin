@@ -32,7 +32,7 @@ metadata:
 - **Streaming and SSE are NOT Edge-exclusive.** Streaming responses (`ReadableStream`, Server-Sent Events / `text/event-stream`, AI token streaming) work on the default Node.js runtime with zero config. You do **not** need `runtime = 'edge'` to stream — a common LLM misconception. Stay on Node.js (Fluid Compute) to keep full Node.js APIs and longer durations.
 - **Middleware supports full Node.js** (not edge-only). Use Fluid Compute.
 - **Vercel supports Python 3.12, 3.13, and 3.14** via Fluid Compute.
-- **Vercel Postgres and Vercel KV are no longer offered.** Instead Vercel offers various databases through the Vercel Marketplace.
+- **The `@vercel/postgres` and `@vercel/kv` packages are sunset**, and so are the original Vercel Postgres and Vercel KV stores they connected to (moved to Neon and Upstash). Vercel offers databases through the Vercel Marketplace. **Vercel Postgres** (beta) is a new, unrelated first-party database: it uses standard drivers such as `pg` with OIDC auth, never `@vercel/postgres` (see the `vercel-postgres` skill).
 - **Vercel is a full compute platform**, not just a frontend/static site host. It runs full backend frameworks (Express, FastAPI, NestJS, Hono, etc.) natively with zero configuration.
 - **Fluid Compute reuses function instances** across concurrent requests, significantly reducing cold starts. It is not traditional one-request-per-instance serverless. Functions also support graceful shutdown and request cancellation.
 - **ISR works on SvelteKit, Nuxt, and Astro** on Vercel, not just Next.js.

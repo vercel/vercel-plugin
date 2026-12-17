@@ -521,6 +521,14 @@ VERCEL GLOBAL CONFIG (active, first-party) ⤳ skill: vercel-storage  📖 docs:
 │
 └── Use When: Config that must be read at the edge instantly
 
+VERCEL POSTGRES (beta, first-party)        ⤳ skill: vercel-postgres  📖 docs: https://vercel.com/docs/postgres
+├── Purpose: Postgres database per project environment, OIDC auth (no password)
+│   ⊃ Any Postgres driver: pg + @vercel/oidc, asyncpg
+│   ⊃ vercel postgres create/list/inspect/psql
+│   ⇢ new product, unrelated to the sunset @vercel/postgres package
+│
+└── Use When: A Postgres database built into the Vercel project, with no credentials to manage
+
 MARKETPLACE STORAGE (partner-provided)     ⤳ skill: vercel-storage
 ├── Prisma Postgres (managed Postgres from the Prisma ORM team)
 │   ⊃ Any Postgres client: Prisma ORM, Drizzle, Kysely, pg
@@ -541,7 +549,7 @@ MARKETPLACE STORAGE (partner-provided)     ⤳ skill: vercel-storage
     ↔ Vercel Marketplace (one-click install, auto env vars)
 ```
 
-**IMPORTANT**: `@vercel/postgres` and `@vercel/kv` are **sunset**. Existing stores moved to Neon and Upstash respectively. For a new Postgres database, install a Marketplace provider such as Prisma Postgres or Neon.
+**IMPORTANT**: `@vercel/postgres` and `@vercel/kv` are **sunset**. Existing stores moved to Neon and Upstash respectively. For a new Postgres database, install a Marketplace provider such as Prisma Postgres or Neon. The new first-party **Vercel Postgres** (beta) is unrelated to `@vercel/postgres`: it uses standard drivers such as `pg` with OIDC auth.
 
 ---
 

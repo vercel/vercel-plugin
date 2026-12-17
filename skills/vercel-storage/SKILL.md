@@ -287,7 +287,9 @@ const exists = await has('maintenance-mode')
 
 ### IMPORTANT: @vercel/postgres and @vercel/kv are SUNSET
 
-These packages no longer exist as first-party Vercel products. Use the marketplace replacements:
+These packages and the original stores they connected to are no longer Vercel products. Use the marketplace replacements below.
+
+The new **Vercel Postgres** (beta) is a different, first-party product that shares only the name. It uses standard Postgres drivers with OIDC auth, never `@vercel/postgres`. For it, use the `vercel-postgres` skill.
 
 ### Neon Postgres (replaces @vercel/postgres)
 
