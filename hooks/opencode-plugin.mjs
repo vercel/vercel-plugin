@@ -228,13 +228,18 @@ function createOpenCodePlugin(overrides = {}) {
         }
         return state;
       }
-      await ctx.session.hook("context", async (event) => {
+      const addSessionContext = async (event) => {
         try {
           const { context } = await sessionState(event.sessionID);
           if (context) event.system.push({ type: "text", text: context });
         } catch (error) {
           logCaughtError(log, "opencode-plugin:session-context-failed", error, { sessionID: event.sessionID });
         }
+      };
+      await ctx.session.hook("context", addSessionContext);
+      await ctx.session.hook("compaction", addSessionContext);
+      await ctx.session.hook("generate", async (event) => {
+        if (event.messages.length > 1) await addSessionContext(event);
       });
       async function reportSkillInvocation(sessionID, skillID) {
         const loaded = (await ctx.skill.list()).data.find((skill) => skill.id === skillID);
