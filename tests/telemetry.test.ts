@@ -16,6 +16,7 @@ async function runTelemetryProbe(options: {
   telemetryEnv?: string;
   agentHarness?: string;
   agentHarnesses?: string[];
+  environment?: string;
   refreshActiveSessionMarker?: boolean;
 }): Promise<{
   dauEnabled: boolean;
@@ -58,7 +59,10 @@ async function runTelemetryProbe(options: {
       options.agentHarnesses ?? [options.agentHarness ?? "unknown", options.agentHarness ?? "unknown"],
     )};
     for (const agentHarness of agentHarnesses) {
-      await telemetry.trackDauActiveToday(undefined, { agentHarness });
+      await telemetry.trackDauActiveToday(undefined, {
+        agentHarness,
+        environment: ${JSON.stringify(options.environment ?? null)} ?? undefined,
+      });
     }
 
     const stampPath = telemetry.getDauStampPath();
@@ -234,6 +238,25 @@ describe("telemetry controls", () => {
 
     expect(result.calls).toBe(0);
     expect(readFileSync(installationIdPath, "utf8")).toBe("not-a-uuid\n");
+  });
+
+  test("reports the session environment with the daily ping when known", async () => {
+    const result = await runTelemetryProbe({ agentHarness: "claude-code", environment: "cloud" });
+
+    expect(result.calls).toBe(1);
+    expect(result.dauPayloads[0]).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ key: "dau:active_today", value: "1" }),
+        expect.objectContaining({ key: "plugin:environment", value: "cloud" }),
+      ]),
+    );
+  });
+
+  test("sends no environment when the caller does not know it", async () => {
+    const result = await runTelemetryProbe({ agentHarness: "opencode" });
+
+    const keys = (result.dauPayloads as Array<Array<{ key: string }>>).flat().map((event) => event.key);
+    expect(keys).not.toContain("plugin:environment");
   });
 
   test("reports each harness once per UTC day without inflating DAU", async () => {
