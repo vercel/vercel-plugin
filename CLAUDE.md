@@ -61,7 +61,7 @@ Source lives in `hooks/src/*.mts` (TypeScript) and compiles to `hooks/*.mjs` (ES
 OpenCode loads `hooks/opencode-plugin.mjs` through package.json `exports` (`opencode plugin add github:vercel/vercel-plugin`). It runs inside the long-lived OpenCode server, not as per-event subprocesses, and reuses the hook modules:
 
 - Skills, commands (`vercel:<name>`), agents (subagents), and the `.mcp.json` servers are registered through OpenCode transforms. User definitions with the same ID win.
-- The SessionStart profiler and `inject-claude-md` output becomes a `context` hook, computed once per lead session and reused verbatim. Child sessions get nothing, like Claude Code subagents.
+- The SessionStart profiler and `inject-claude-md` output is added by the `context`, `compaction` and `generate` hooks, computed once per lead session and reused verbatim. All three need it: compaction and cache warming miss the prompt cache when their system prompt differs from the session's. Child sessions get nothing, like Claude Code subagents.
 - Skill telemetry is a `tool` `execute.after` hook on OpenCode's `skill` tool, reported with the `opencode` harness. State is in memory, so there is no SessionEnd cleanup.
 
 To try a local checkout, create `~/.config/opencode/plugins/vercel-plugin.js` containing `export { default } from "<checkout>/hooks/opencode-plugin.mjs";`. A configured local directory path does not work: OpenCode only reads `index.*` from local plugin directories ([anomalyco/opencode#52300](https://github.com/anomalyco/opencode/issues/52300)).
