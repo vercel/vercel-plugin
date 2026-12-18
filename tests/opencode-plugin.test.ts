@@ -207,6 +207,21 @@ describe("commands", () => {
     expect(sent.text.startsWith("---")).toBe(false);
   });
 
+  test.each(["$$", "$&", "$`", "$'"])("preserves %s in vercel:env command arguments", async (sequence) => {
+    const fake = createFakeContext();
+    await plugin.createOpenCodePlugin(createDeps().deps).setup(fake.ctx);
+
+    const args = `add EXAMPLE_VAR before${sequence}after`;
+    await fake.commands.get("vercel:env").execute({
+      sessionID: "ses_1",
+      prompt: { text: ` ${args} ` },
+      delivery: "queue",
+    });
+
+    expect(fake.prompts).toHaveLength(1);
+    expect(fake.prompts[0].text).toContain(`Based on "${args}", determine the action:`);
+  });
+
   test("a command without $ARGUMENTS gets its arguments appended, like OpenCode markdown commands", async () => {
     const fake = createFakeContext();
     await plugin.createOpenCodePlugin(createDeps().deps).setup(fake.ctx);

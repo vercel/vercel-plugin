@@ -199,7 +199,7 @@ function loadMcpServers(root: string): Array<[string, McpServerConfig]> {
 /** Same argument rules as OpenCode markdown commands: fill `$ARGUMENTS`, else append. */
 function renderCommand(template: string, args: string): string {
   const trimmed = args.trim();
-  if (template.includes("$ARGUMENTS")) return template.replaceAll("$ARGUMENTS", trimmed);
+  if (template.includes("$ARGUMENTS")) return template.replaceAll("$ARGUMENTS", () => trimmed);
   return trimmed ? `${template}\n\n${trimmed}` : template;
 }
 
