@@ -348,6 +348,17 @@ describe("session-start context", () => {
     expect(text).toContain("Greenfield execution mode");
   });
 
+  test("a workspace parent gets the session context without greenfield mode", async () => {
+    const directory = makeDir("projects", { ".DS_Store": "", "api/go.mod": "module api", "site/package.json": "{}" });
+    const fake = await setupWithSession(directory);
+
+    const [text] = await fake.contextFor("ses_root");
+    const profilerMessages = buildSessionStartProfilerUserMessages(null, { installed: true, needsUpdate: false });
+    expect(text).toBe([...profilerMessages, await runInjectClaudeMdHook(directory)].join("\n\n"));
+    expect(text).toContain("# Vercel Plugin Session Context");
+    expect(text).not.toContain("Greenfield execution mode");
+  });
+
   test("VERCEL_PLUGIN_GREENFIELD=true activates like the Claude Code hook", async () => {
     const directory = makeDir("express-app", { "README.md": "hi" });
     const { deps } = createDeps({ env: { VERCEL_PLUGIN_GREENFIELD: "true" } });

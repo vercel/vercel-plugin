@@ -17,7 +17,7 @@ import { promisify } from "node:util";
 import { pluginRoot, safeReadFile, safeReadJson } from "./hook-env.mjs";
 import { buildInjectClaudeMdOutputs } from "./inject-claude-md.mjs";
 import { createLogger, logCaughtError } from "./logger.mjs";
-import { hasSessionStartActivationMarkers } from "./session-start-activation.mjs";
+import { shouldActivateSessionStart } from "./session-start-activation.mjs";
 import {
   NPM_VIEW_ARGS,
   VERCEL_VERSION_ARGS,
@@ -266,7 +266,7 @@ async function buildSessionContext(
 ): Promise<string | null> {
   const greenfield = checkGreenfield(directory);
   const greenfieldOverride = env.VERCEL_PLUGIN_GREENFIELD === "true";
-  const profilerActive = greenfield !== null || !existsSync(directory) || hasSessionStartActivationMarkers(directory);
+  const profilerActive = greenfield !== null || shouldActivateSessionStart(directory);
   if (!profilerActive && !greenfieldOverride) return null;
 
   const profilerMessages = profilerActive ? buildSessionStartProfilerUserMessages(greenfield, await cliStatus()) : [];
