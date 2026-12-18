@@ -421,6 +421,8 @@ Connecting a database sets `DATABASE_URL`, `POSTGRES_URL`, `PRISMA_DATABASE_URL`
 
 Use `DATABASE_URL_POOLED` for application traffic from Vercel Functions to stay within the database's [connection limits](https://www.prisma.io/docs/postgres/database/connection-pooling#connection-limits). Follow these steps only if a resource created before October 29, 2026 lacks `DATABASE_URL_POOLED`.
 
+If the app uses pooling and preview databases are off, check branch-specific `DATABASE_URL` and `DATABASE_URL_POOLED` overrides before recommending a shared Preview URL. A branch with only a direct URL inherits the shared pooled URL, which the app uses first. If that would switch databases, ask the user to set a matching pooled URL for the branch first. Stop if the app and migration targets differ or you can't verify them.
+
 1. Run `vercel integration open prisma` to open Prisma Console, select the database, and create a connection string. Console shows a pooled and a direct string.
 2. Add the pooled string only to environments that use this database, for example `vercel env add DATABASE_URL_POOLED production`. Skip Preview when using preview databases. Don't overwrite the integration's variables.
 3. Keep the direct `DATABASE_URL` for migrations and Prisma CLI commands, then redeploy.
@@ -428,9 +430,12 @@ Use `DATABASE_URL_POOLED` for application traffic from Vercel Functions to stay 
 [Preview databases](https://www.prisma.io/docs/guides/postgres/vercel#preview-databases) are off by default. To enable them, select **Create Preview Database** on the project's connection to the Prisma Postgres resource in Vercel. The first preview of each Git branch gets a new, empty database with no production data. Later previews of that branch reuse it.
 
 - The integration sets the URLs. Don't add preview variables by hand. Ask the user to remove any manually added Preview `DATABASE_URL_POOLED` and any branch-specific Preview overrides that point to production. Leave integration-managed values alone.
-- Before adding migrations to the build, confirm that the preview uses the branch database. Otherwise the build can migrate a shared production database. Check that **Automatically expose System Environment Variables** is on so the build receives `VERCEL_ENV`.
+- Before adding migrations, confirm that both the app and migrations use the branch database. In Vercel, find the project's Prisma resource connection. Trace the variable names in both configurations to that connection, including any prefix. Check their scopes and branch overrides under **Environment Variables** without displaying their values. Stop if either target is unclear. A preview build could migrate a shared production database.
+- After changing Preview variables, ask the user to redeploy each affected branch and verify the replacement. Older deployments keep their old values. Ask the user to retire older previews that should no longer reach production. Keep the replacement in place when you remove old deployments.
+- Check that **Automatically expose System Environment Variables** is on so the build receives `VERCEL_ENV`.
 - For Next.js, run committed migrations only on preview builds with `if [ "$VERCEL_ENV" = "preview" ]; then prisma db migrate; fi && next build`. For Prisma ORM 7, replace `prisma db migrate` with `prisma migrate deploy`. Keep production migrations outside the Vercel build. A failed build doesn't roll back migrations already applied to the branch database.
-- The integration deletes the preview database and its data when you delete the branch's last preview deployment or the resource, or after 7 days without a deployment on that branch. Normal usage pricing and workspace database limits apply on every plan, including Free (50 databases).
+- Custom environments can also set `VERCEL_ENV` to `preview`. Use `[ "$VERCEL_ENV" = "preview" ] && [ "$VERCEL_TARGET_ENV" = "preview" ]` as the build condition so only standard previews run migrations.
+- The integration deletes the preview database and its data when you delete the only remaining preview deployment for that branch or the resource, or after 7 days without a deployment on that branch. Normal usage pricing and workspace database limits apply on every plan, including Free (50 databases).
 
 ```bash
 npm install pg @vercel/functions
