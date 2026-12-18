@@ -1,5 +1,5 @@
 ---
-description: Manage Vercel environment variables. Commands include list, pull, add, remove, and diff. Use to sync environment variables between Vercel and your local development environment.
+description: Manage Vercel environment variables. Commands include list, pull, add, update, remove, and diff. Use to sync environment variables between Vercel and your local development environment.
 ---
 
 # Vercel Environment Variables
@@ -25,10 +25,11 @@ Based on "$ARGUMENTS", determine the action:
 | `list` / `ls` / _(none)_ | List env var names per environment | No |
 | `pull` | Download env vars to local `.env.local` | No (merges into local file; pulled values replace matching keys) |
 | `add <NAME>` | Add a new env var | Yes (if production) |
+| `update <NAME>` | Replace an existing value in place | Yes (if production) |
 | `rm <NAME>` / `remove <NAME>` | Remove an env var | **Yes** |
 | `diff` | Compare local vs Vercel key names | No |
 
-For any operation that mutates **production** environment variables (`add` or `rm` targeting production):
+For any operation that mutates **production** environment variables (`add`, `update`, or `rm` affecting production):
 
 > ⚠️ **Production environment mutation requested.**
 > This will change the environment variables that new production deployments use. The live production deployment keeps its current values until you redeploy with `/deploy prod`.
@@ -110,9 +111,6 @@ vercel env add SITE_REGION --environment production --type config < ./region.txt
 
 # Add development in its own command; development-only adds default to Config
 vercel env add MY_SECRET --environment development < ./dev-secret.txt
-
-# Update an existing value (--yes: piped input can't answer the confirmation)
-vercel env update MY_SECRET --environment production --yes < ./secret.txt
 ```
 
 - **Defaults**: a non-interactive add to production, preview, or a custom environment is stored as Secret.
@@ -122,6 +120,18 @@ vercel env update MY_SECRET --environment production --yes < ./secret.txt
 - **Team policy**: **Separate Production Secret Values** requires a Production Secret to differ from the Preview, Development, and custom environment values of the same key. Under it, create separate Production and non-Production values instead of adding one value to all targets. It replaces the deprecated **Enforce Sensitive Environment Variables** policy.
 
 The CLI will prompt for the value interactively — **do not pass the value as a CLI argument or echo it**.
+
+### "update \<NAME\>"
+
+<!-- Sourced from env-vars skill: vercel env CLI > Update Environment Variables -->
+**Replacing a value or rotating a secret?** Run `vercel env ls` first. Check the project, all environments on the record, and any Git branch. If they match the requested scope exactly, use `vercel env update` in place. Avoid `env rm` followed by `env add`, which leaves the variable missing between commands. If the scope differs or is unclear, pause and ask before writing.
+
+`--environment` selects a record. An update changes every environment on that record. For example, if Production and Preview share a record, `--environment production` changes both.
+
+```bash
+# After approval, update a Production-only record from stdin
+vercel env update MY_SECRET --environment production --yes < ./secret.txt
+```
 
 ### "rm \<NAME\>" or "remove \<NAME\>"
 
@@ -245,7 +255,7 @@ source <(grep -v '^#' .env.local | sed 's/^/export /') && node scripts/migrate.j
 
 ## Verification
 
-After any mutation (`add` or `rm`), verify the change took effect:
+After any mutation (`add`, `update`, or `rm`), verify the change took effect:
 
 ```bash
 vercel env ls
@@ -254,6 +264,7 @@ vercel env ls
 Re-list environment variables and confirm:
 
 - For `add`: the new variable name appears in the expected environment(s).
+- For `update`, check the CLI success message and verify the expected environments. Listing alone cannot verify the new value.
 - For `rm`: the variable name no longer appears in the target environment(s).
 
 If verification fails (variable still present after remove, or missing after add), report the discrepancy and suggest retrying.
@@ -264,9 +275,9 @@ Present a structured result block:
 
 ```
 ## Env Result
-- **Action**: list | pull | add | remove | diff
+- **Action**: list | pull | add | update | remove | diff
 - **Status**: success | failed
-- **Variable**: <NAME> (for add/remove)
+- **Variable**: <NAME> (for add/update/remove)
 - **Environments**: production, preview, development (as applicable)
 - **Details**: <key outcome>
 ```
