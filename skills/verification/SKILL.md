@@ -112,7 +112,7 @@ Before checking anything, determine **what is being built**:
 
 1. Read recently edited files (check git diff or recent Write/Edit tool calls)
 2. Identify the feature boundary: which routes, components, API endpoints, and data sources are involved
-3. Scan `package.json` scripts, route structure (`app/` or `pages/`), and environment files (`.env*`)
+3. Scan `package.json` scripts, route structure (`app/` or `pages/`), and which environment files exist (`ls -a`), without opening them
 4. State the story in one sentence: _"The user is building [X] which flows from [UI entry point] → [API route] → [data source] → [response rendering]"_
 
 **Do not skip this step.** Every subsequent check must be anchored to the inferred story.
@@ -126,7 +126,9 @@ Gather the current state across all layers:
 | **Browser** | Open the relevant page, check console, take screenshots | Visual state, console errors, network failures |
 | **Server terminal** | Read the terminal output from the dev server process | Startup errors, request logs, compilation warnings |
 | **Runtime logs** | Run `vercel logs` (if deployed) or check server stdout | API response codes, error traces, timing |
-| **Environment** | Check `.env.local`, `vercel env ls`, compare expected vs actual | Missing vars, wrong values, production vs development mismatch |
+| **Environment** | Run `vercel env ls` for names and targets, list local key names only (below), compare names | Missing vars, production vs development mismatch |
+
+To list the key names in a local env file without its values, run `node -p "Object.keys(require('node:util').parseEnv(require('node:fs').readFileSync('.env.local','utf8'))).join('\n')"`. Never read `.env*` contents into context and never print their values to the terminal, logs, or chat. If a value seems wrong, confirm it by running the app and checking the behavior, not by reading it.
 
 Report what you find at each layer before proceeding. Use this reporting contract:
 
