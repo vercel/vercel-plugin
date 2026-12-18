@@ -311,7 +311,7 @@ There is no rollback story to plan for: Node.js is a superset of what the functi
 Add `"bunVersion": "1.x"` to `vercel.json` to run functions on Bun instead of Node.js. ~28% lower latency for CPU-bound workloads. Supports Next.js, Express, Hono, Nitro, and `Bun.serve` as an entrypoint. Bun supports both large functions and extended max duration.
 
 ### Python
-Python 3.12 / 3.13 / 3.14 on Fluid Compute. FastAPI, Flask, and Django build into a **single** function from the resolved entrypoint — key `vercel.json` config on that entrypoint file (`app/main.py`, `myproject/wsgi.py`), not on `/api` routes. Python gets a **500 MB** standard bundle limit (vs. 250 MB) and supports large functions and extended duration.
+Python 3.12 / 3.13 / 3.14 / 3.15 on Fluid Compute. FastAPI, Flask, and Django build into a **single** function from the resolved entrypoint — key `vercel.json` config on that entrypoint file (`app/main.py`, `myproject/wsgi.py`), not on `/api` routes. Python gets a **500 MB** standard bundle limit (vs. 250 MB) and supports large functions and extended duration.
 
 ### Rust
 Rust functions run on Fluid Compute with HTTP streaming and Active CPU pricing. Official runtime (Beta) built on the `vercel_runtime` crate. Supports environment variables up to 64 KB.
@@ -480,7 +480,7 @@ To change the project-wide default: Settings → Functions → **Function Max Du
 Pro and Enterprise teams can run individual functions for up to **1800s**. Requirements, all of which are load-bearing:
 
 - **Per-function configuration only.** Durations above 800s must be set in code or in `vercel.json` for that function. **Project-level defaults above 800s are not supported** during the beta — raising the dashboard default will not get you to 1800s.
-- **Supported runtimes only**: `nodejs22.x`, `nodejs24.x`, `nodejs26.x`, Bun `1.x` and `1.4.x`, `python3.12`, `python3.13`, `python3.14`.
+- **Supported runtimes only**: `nodejs22.x`, `nodejs24.x`, `nodejs26.x`, Bun `1.x` and `1.4.x`, `python3.12`, `python3.13`, `python3.14`, `python3.15`.
 - **Fluid Compute must be enabled** (default for new projects).
 - **Secure Compute and Static IPs support durations above 800s**; BYOC does not during the beta. If the project uses BYOC, you are capped at 800s.
 
@@ -669,7 +669,7 @@ If your framework is already auto-detected and you have no system-library needs,
 | Memory / CPU | 2 GB / 1 vCPU, not configurable | Standard or Performance (4 GB / 2 vCPU) | Standard or Performance |
 | Bundle size | 250 MB (500 MB Python), 5 GB with large functions beta | same | same |
 | Concurrency | auto-scales to 30,000 | 30,000 | 100,000+ |
-| Regions | single region | up to 5 | all |
+| Regions | single region | up to 3 | all |
 | Edge code size (gzipped) | 1 MB | 2 MB | 4 MB |
 | VCR repos per project | 10 | 1,000 | 5,000 |
 | Request/response body | 4.5 MB | 4.5 MB (20 MiB request beta) | 4.5 MB (20 MiB request beta) |
@@ -927,7 +927,7 @@ What you **cannot** put here:
 │  ├─ 300–800s → Pro/Enterprise: set `maxDuration` in code or vercel.json
 │  ├─ 800–1800s → Pro/Enterprise extended-duration beta (30 min)
 │  │   ├─ Must be set PER FUNCTION — project defaults above 800s are ignored
-│  │   ├─ Runtimes: nodejs22/24/26.x, Bun 1.x/1.4.x, python3.12/3.13/3.14
+│  │   ├─ Runtimes: nodejs22/24/26.x, Bun 1.x/1.4.x, python3.12/3.13/3.14/3.15
 │  │   └─ Blocked if the project uses BYOC (Secure Compute and Static IPs are fine)
 │  └─ > 30 min, or must survive crashes/deploys → Vercel Workflow
 ├─ On Hobby? → 300s is both default AND max; no extension exists, upgrade to Pro
