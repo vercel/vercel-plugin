@@ -364,16 +364,15 @@ import {
   readFileSync,
   readdirSync
 } from "fs";
-import { delimiter, join, resolve } from "path";
+import { delimiter, join } from "path";
 import { execFileSync, execSync } from "child_process";
 import { createRequire } from "module";
-import { fileURLToPath } from "url";
 import {
   formatOutput,
   normalizeInput,
   setSessionEnv
 } from "./compat.mjs";
-import { pluginRoot, safeReadJson, writeSessionFile } from "./hook-env.mjs";
+import { isMainModule, pluginRoot, safeReadJson, writeSessionFile } from "./hook-env.mjs";
 import { createLogger, logCaughtError } from "./logger.mjs";
 import { hasSessionStartActivationMarkers } from "./session-start-activation.mjs";
 import { buildSkillMap } from "./skill-map-frontmatter.mjs";
@@ -917,9 +916,7 @@ async function main() {
   }
   process.exit(0);
 }
-var SESSION_START_PROFILER_ENTRYPOINT = fileURLToPath(import.meta.url);
-var isSessionStartProfilerEntrypoint = process.argv[1] ? resolve(process.argv[1]) === SESSION_START_PROFILER_ENTRYPOINT : false;
-if (isSessionStartProfilerEntrypoint) {
+if (isMainModule(import.meta.url)) {
   main();
 }
 export {

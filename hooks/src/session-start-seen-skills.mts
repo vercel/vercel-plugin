@@ -12,13 +12,12 @@
  */
 
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   formatOutput,
   type HookPlatform,
 } from "./compat.mjs";
 import {
+  isMainModule,
   removeAllSessionDedupArtifacts,
   type RemoveArtifactsResult,
 } from "./hook-env.mjs";
@@ -107,11 +106,6 @@ function main(): void {
   });
 }
 
-const SESSION_START_SEEN_SKILLS_ENTRYPOINT = fileURLToPath(import.meta.url);
-const isSessionStartSeenSkillsEntrypoint = process.argv[1]
-  ? resolve(process.argv[1]) === SESSION_START_SEEN_SKILLS_ENTRYPOINT
-  : false;
-
-if (isSessionStartSeenSkillsEntrypoint) {
+if (isMainModule(import.meta.url)) {
   main();
 }
