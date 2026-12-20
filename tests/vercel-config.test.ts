@@ -122,6 +122,13 @@ describe("vercel-config.mjs", () => {
     expect(result!.relevantSkills.has("vercel-schedules")).toBe(true);
   });
 
+  test("resolveVercelJsonSkills maps the legacy crons key to vercel-schedules", () => {
+    const p = join(tempDir, "vercel-crons.json");
+    writeFileSync(p, JSON.stringify({ crons: [{ path: "/api/cron", schedule: "0 5 * * *" }] }), "utf-8");
+    const result = resolveVercelJsonSkills(p);
+    expect(result!.relevantSkills.has("vercel-schedules")).toBe(true);
+  });
+
   test("resolveVercelJsonSkills maps the ci key", () => {
     const p = join(tempDir, "vercel-ci.json");
     writeFileSync(p, JSON.stringify({ ci: { bootstrapping: { installEnv: {} } } }), "utf-8");
@@ -150,6 +157,7 @@ describe("vercel-config.mjs", () => {
       "services",
       "daemons",
       "schedules",
+      "crons",
       "ci",
     ];
     for (const key of expectedKeys) {
@@ -225,6 +233,17 @@ describe("vercel.json key-aware routing (collision scenarios)", () => {
       tool_input: { file_path: filePath },
     });
     expect(injectedSkills[0]).toBe("vercel-services");
+  });
+
+  test("vercel.json with only crons → vercel-schedules comes first", async () => {
+    const filePath = writeVercelJson({
+      crons: [{ path: "/api/cron", schedule: "0 5 * * *" }],
+    });
+    const { injectedSkills } = await runHook({
+      tool_name: "Edit",
+      tool_input: { file_path: filePath },
+    });
+    expect(injectedSkills[0]).toBe("vercel-schedules");
   });
 
   test("Scenario 5: vercel.json with all key types → no duplicates, cap respected", async () => {
