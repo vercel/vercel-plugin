@@ -78,7 +78,7 @@ Content Security Policy is recommended for all web pages. Set the CSP as an HTTP
 
 Choose a location in code to set the CSP header:
 
-- **Next.js** → `headers()` in `next.config.js`, or SRI (`experimental.sri`) for hashed scripts. For nonces on CDN-cached HTML, see [CSP nonces with CDN cache](https://vercel.com/kb/guide/csp-nonces-with-cdn-cache)
+- **Next.js** → `headers()` in `next.config.js`, or SRI (`experimental.sri`) for hashed scripts. For nonces on CDN-cached HTML, see [CSP nonces with CDN cache](https://vercel.com/docs/cdn-security/security-headers#use-csp-nonces-with-cdn-cached-html)
 - **Next.js with nonces** → [Next.js CSP guide](https://nextjs.org/docs/app/guides/content-security-policy). Nonces cause every page to become dynamically rendered: no static pages, no ISR, no PPR, no CDN cache for HTML.
 - **Any framework** → [`headers` in vercel.json](https://vercel.com/docs/project-configuration/vercel-json#headers)
 - **Change or roll back without a redeploy** → [Project Routes](https://vercel.com/docs/routing/project-routing-rules):
@@ -126,7 +126,7 @@ See [Toolbar with a CSP](https://vercel.com/docs/vercel-toolbar/managing-toolbar
 - Page Integrity: https://vercel.com/docs/vercel-firewall/page-integrity
 - Content Security Policy: https://vercel.com/docs/cdn-security/security-headers
 - Next.js CSP guide: https://nextjs.org/docs/app/guides/content-security-policy
-- CSP nonces with CDN cache: https://vercel.com/kb/guide/csp-nonces-with-cdn-cache
+- CSP nonces with CDN cache: https://vercel.com/docs/cdn-security/security-headers#use-csp-nonces-with-cdn-cached-html
 - vercel.json headers: https://vercel.com/docs/project-configuration/vercel-json#headers
 - Project Routes: https://vercel.com/docs/routing/project-routing-rules
 - `vercel routes` CLI: https://vercel.com/docs/cli/routes
