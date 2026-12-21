@@ -426,7 +426,7 @@ The firewall sits in front of every request. A misconfigured rule can block real
 
 ## External reverse proxies
 
-External proxies in front of Vercel reduce firewall and Bot Protection accuracy: real client IPs become opaque, signal reliability drops, legitimate users may be repeatedly challenged. Avoid when you can. If required, use **Verified Proxy** so Vercel trusts your proxy's headers from a known egress range. https://vercel.com/docs/security/reverse-proxy
+External proxies in front of Vercel reduce firewall accuracy: real client IPs become opaque, signal reliability drops, legitimate users may be repeatedly challenged. Bot Protection doesn't work behind a reverse proxy, even with Verified Proxy. Avoid when you can. If required, use **Verified Proxy** so Vercel trusts your proxy's headers from a known egress range. https://vercel.com/docs/security/reverse-proxy
 
 ## Official Documentation
 
