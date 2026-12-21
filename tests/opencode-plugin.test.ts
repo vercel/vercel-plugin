@@ -35,7 +35,8 @@ function createFakeContext(options: {
   const sessions = new Map((options.sessions ?? []).map((s) => [s.id, s]));
   const prompts: Array<Record<string, unknown>> = [];
   const sessionGets: string[] = [];
-  const hooks: { context?: (event: any) => Promise<void>; toolAfter?: (event: any) => void } = {};
+  const sessionHooks = new Map<string, (event: any) => Promise<void>>();
+  const hooks: { toolAfter?: (event: any) => void } = {};
 
   const ctx = {
     location: { directory: options.directory ?? ROOT },
@@ -69,7 +70,7 @@ function createFakeContext(options: {
         prompts.push(input);
       },
       hook: async (name: string, cb: any) => {
-        if (name === "context") hooks.context = cb;
+        sessionHooks.set(name, cb);
       },
     },
     tool: {
@@ -79,9 +80,9 @@ function createFakeContext(options: {
     },
   };
 
-  async function contextFor(sessionID: string): Promise<string[]> {
-    const event = { sessionID, system: [] as Array<{ type: string; text: string }> };
-    await hooks.context!(event);
+  async function contextFor(sessionID: string, hook = "context", messages: unknown[] = [{}, {}]): Promise<string[]> {
+    const event = { sessionID, system: [] as Array<{ type: string; text: string }>, messages };
+    await sessionHooks.get(hook)!(event);
     return event.system.map((part) => part.text);
   }
 
@@ -389,6 +390,23 @@ describe("session-start context", () => {
     expect(second).toEqual(first);
     expect(fake.sessionGets).toEqual(["ses_root"]);
     expect(calls.cliChecks).toBe(1);
+  });
+
+  test("compaction and generate requests get the same context, so they hit the session's prompt cache", async () => {
+    const directory = makeDir("next-app", { "package.json": nextPackageJson });
+    const fake = await setupWithSession(directory, createDeps().deps);
+
+    const context = await fake.contextFor("ses_root");
+    expect(context).toHaveLength(1);
+    expect(await fake.contextFor("ses_root", "compaction")).toEqual(context);
+    expect(await fake.contextFor("ses_root", "generate")).toEqual(context);
+  });
+
+  test("a generate request without history gets no context", async () => {
+    const directory = makeDir("next-app", { "package.json": nextPackageJson });
+    const fake = await setupWithSession(directory, createDeps().deps);
+
+    expect(await fake.contextFor("ses_root", "generate", [{}])).toEqual([]);
   });
 
   test("child sessions get no context, like Claude Code subagents", async () => {

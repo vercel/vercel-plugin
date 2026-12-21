@@ -3,7 +3,7 @@
  *
  * Registers the same skills, commands, agents, and MCP servers as the Claude
  * Code plugin. The SessionStart profiler and inject-claude-md output becomes a
- * `context` hook, and the Skill telemetry hook becomes a `tool` hook. State
+ * session hook, and the Skill telemetry hook becomes a `tool` hook. State
  * lives in memory because the OpenCode server is long-lived, so there is no
  * session-end cleanup.
  */
@@ -85,6 +85,7 @@ interface CommandDefinition {
 interface ContextEvent {
   sessionID: string;
   system: Array<{ type: "text"; text: string }>;
+  messages: unknown[];
 }
 
 interface ToolAfterEvent {
@@ -112,7 +113,7 @@ interface PluginContext {
   readonly session: {
     get(input: { sessionID: string }): Promise<{ parentID?: string; location: { directory: string } }>;
     prompt(input: Record<string, unknown>): Promise<unknown>;
-    hook(name: "context", callback: (event: ContextEvent) => Promise<void>): Promise<unknown>;
+    hook(name: "context" | "compaction" | "generate", callback: (event: ContextEvent) => Promise<void>): Promise<unknown>;
   };
   readonly tool: { hook(name: "execute.after", callback: (event: ToolAfterEvent) => void): Promise<unknown> };
 }
@@ -415,13 +416,20 @@ export function createOpenCodePlugin(overrides: Partial<OpenCodePluginDeps> = {}
 
       // Computed once per session and reused verbatim so the system prompt
       // stays stable for prompt caching.
-      await ctx.session.hook("context", async (event) => {
+      const addSessionContext = async (event: ContextEvent): Promise<void> => {
         try {
           const { context } = await sessionState(event.sessionID);
           if (context) event.system.push({ type: "text", text: context });
         } catch (error) {
           logCaughtError(log, "opencode-plugin:session-context-failed", error, { sessionID: event.sessionID });
         }
+      };
+      await ctx.session.hook("context", addSessionContext);
+      // Compaction and cache warming only hit the session's prompt cache when they send the same system prompt.
+      await ctx.session.hook("compaction", addSessionContext);
+      await ctx.session.hook("generate", async (event) => {
+        // A one-off request without history has no cache to hit.
+        if (event.messages.length > 1) await addSessionContext(event);
       });
 
       async function reportSkillInvocation(sessionID: string, skillID: string): Promise<void> {
