@@ -274,7 +274,7 @@ await Schedules.create({
 await Schedules.create({
   name: `reminder-${reminderId}`,
   target: { topic: 'reminders' },
-  expression: { type: 'single', at: '2026-11-01T09:00' },
+  expression: { type: 'single', at: '2027-11-01T09:00' },
   timezone: 'America/New_York',
   payload: { userId },
 });
@@ -335,10 +335,10 @@ vercel schedules executions list cleanup --since 7d
 vercel schedules disable cleanup
 vercel schedules enable cleanup --for 2h
 vercel schedules invoke cleanup
-vercel schedules create send-reminder --at 2026-11-01T09:00 --timezone America/New_York --topic reminders
+vercel schedules create send-reminder --at 2027-11-01T09:00 --timezone America/New_York --topic reminders
 ```
 
-In the dashboard, open the project and select **Schedules** to see next run times, execution history, and **Run Schedule**.
+In the dashboard, open the project, select **Observability**, then **Schedules** to see next run times, execution history, and **Run Schedule**.
 
 Common SDK error codes: `invalid_cron_expression`, `invalid_jitter`, `jitter_exceeds_cadence`, `single_at_in_past`, `payload_too_large`, `static_schedule` (tried to update/delete a static one), `rate_limited` (wait `retryAfter` seconds).
 
