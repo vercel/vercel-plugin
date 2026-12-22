@@ -165,7 +165,7 @@ Tag a task in the root `turbo.json` to run it for every package:
 | --- | --- |
 | `ci` | Run the task, and its dependencies, in Vercel CI. Selectors are `package#task`, such as `web#test`. |
 | `!ci` | Exclude the task. Wins over `ci`. A `!ci` task still runs when a CI task depends on it. |
-| `ci:cpus:<n>` | Up to 32 CPUs, with 2 GB of memory per CPU. Default is 2 CPUs and 4 GB. |
+| `ci:cpus:<n>` | 1 CPU or an even number from 2 to 32, with 2 GB of memory per CPU. Default is 2 CPUs and 4 GB. |
 | `ci:os:ubuntu` / `ci:os:amazonlinux` | Task image. Default is Amazon Linux. Only one `ci:os` tag per task. |
 | `ci:oidc:deployments` | Authenticate requests to the task's own deployment (see below). |
 | `ci:oidc:project:<prj_id>` | Also send the token to that project's production deployment (up to five). |
@@ -228,7 +228,7 @@ The `ci` key in the repository's root `vercel.json` configures bootstrapping and
 }
 ```
 
-- `resources.vcpus` (1 to 32, 2 GB per CPU) sizes only dependency installation, which defaults to 4 CPUs and 8 GB.
+- `resources.vcpus` (1 or an even number from 2 to 32, 2 GB per CPU) sizes only dependency installation, which defaults to 4 CPUs and 8 GB.
 - `installCommand` **replaces** the default install, so it must install dependencies too. It runs on a separate Amazon Linux instance, and only files written inside the repository directory reach tasks. Tools installed with `dnf` or `apt-get`, or into the home directory, don't. Download extra tools into a gitignored directory such as `.bin`. Check the [pre-installed software](https://vercel.com/docs/ci/image) first: Node.js 24, Git, build tools, Docker, `jq`, and `curl` are already there.
 - `installEnv` values reach the install command directly. `ci.tasks[].env` applies to a task name or a `package#task` selector, and the task still needs the variable in its `turbo.json` `env`.
 
