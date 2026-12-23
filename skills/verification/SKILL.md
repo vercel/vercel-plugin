@@ -128,7 +128,25 @@ Gather the current state across all layers:
 | **Runtime logs** | Run `vercel logs` (if deployed) or check server stdout | API response codes, error traces, timing |
 | **Environment** | Run `vercel env ls` for names and targets, list local key names only (below), compare names | Missing vars, production vs development mismatch |
 
-To list the key names in a local env file without its values, run `node -p "Object.keys(require('node:util').parseEnv(require('node:fs').readFileSync('.env.local','utf8'))).join('\n')"`. Never read `.env*` contents into context and never print their values to the terminal, logs, or chat. If a value seems wrong, confirm it by running the app and checking the behavior, not by reading it.
+To list the key names in a local env file without its values, run:
+
+```bash
+node -e "
+const text = require('node:fs').readFileSync('.env.local', 'utf8');
+const entry = /\s*(?:#[^\r\n]*|(?:export[ \t]+)?([\w.-]+)[ \t]*=[ \t]*(?:(?:\x22(?:\x5c\x22|[^\x22])*\x22|\x27(?:\x5c\x27|[^\x27])*\x27|\x60(?:\x5c\x60|[^\x60])*\x60)?[ \t]*(?:#[^\r\n]*)?|[^\s\x22\x27\x60][^\r\n]*))(?:[\r\n]|$)/gy;
+let end = 0;
+for (const match of text.matchAll(entry)) {
+  end += match[0].length;
+  if (match[1]) console.log(match[1]);
+}
+if (text.slice(end).trim()) {
+  console.error('Stopped at a malformed entry, later names are not listed');
+  process.exitCode = 1;
+}
+"
+```
+
+It works on Node.js 18 and later. If it stops early, ask the user to fix the entry after the last printed name instead of opening the file. Never read `.env*` contents into context and never print their values to the terminal, logs, or chat. If a value seems wrong, confirm it by running the app and checking the behavior, not by reading it.
 
 Report what you find at each layer before proceeding. Use this reporting contract:
 
