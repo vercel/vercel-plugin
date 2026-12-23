@@ -9,6 +9,7 @@
 | Source | What it checks |
 | --- | --- |
 | Vercel ([native](https://vercel.com/docs/deployment-checks#native-deployment-checks)) | Runs the `lint` and `typecheck` (or `type-check`, `check-types`) scripts from `package.json`, skipping a check with no matching script, plus Vercel-provided checks such as Microfrontends Config Present and Flag Definitions Present. Each check can be limited to specific environments |
+| [Vercel CI](https://vercel.com/docs/deployment-checks#vercel-ci) | Vercel CI tasks for the deployment's package and its dependencies, or filtered tasks by name and package. Requires Vercel CI enabled for the repository |
 | GitHub | Commit statuses and GitHub Actions check runs on the deployed commit. Requires Vercel for GitHub |
 | Integrations | Marketplace integrations for testing, monitoring, and observability |
 

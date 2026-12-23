@@ -148,13 +148,15 @@ vercel firewall rules update "My Rule" \
 
 vercel firewall rules enable  "My Rule"
 vercel firewall rules disable "My Rule"
-vercel firewall rules remove  "My Rule" --yes                      # aliases: rm, delete
-vercel firewall rules move    "My Rule" --first  --yes             # move to highest priority; alias: reorder (deprecated)
-vercel firewall rules move    "My Rule" --last   --yes
-vercel firewall rules move    "My Rule" --position 3 --yes         # 1-based
+vercel firewall rules remove  "My Rule" --confirm-name <rule-id>   # aliases: rm, delete
+vercel firewall rules move    "My Rule" --first  --confirm-name <rule-id>  # move to highest priority; alias: reorder (deprecated)
+vercel firewall rules move    "My Rule" --last   --confirm-name <rule-id>
+vercel firewall rules move    "My Rule" --position 3 --confirm-name <rule-id>  # 1-based
 ```
 
 Rules are evaluated in priority order (top to bottom). Reorder to control which rule matches first.
+
+From CLI 68.0, `remove` and `move` are approved by naming the rule ID with `--confirm-name`; **agents can't approve with `--yes`** (see [Publishing](#publishing)). Older CLIs use `--yes`.
 
 NOTE: When using `update` with `--condition`, it will overwrite all conditions listed in the rule. Make sure to specify all conditions when editing a rule.
 
@@ -278,22 +280,22 @@ vercel firewall managed-rulesets update ai-bots --group ai-crawlers --action den
 - `--group` takes a rule group ID from `list`, such as `sqli` or `xss` for OWASP. Underscores in catalog IDs become hyphens (`ai_crawlers` → `ai-crawlers`).
 - `--action` takes the ruleset's actions plus `off`: `log`, `deny` or `off` for OWASP; `log`, `challenge`, `deny` or `off` for Traffic Sources groups (`traffic-source-tor`, `traffic-source-vpn`, `traffic-source-proxies`, `traffic-source-res-proxies`, `traffic-source-abuse`). Bot Protection takes `off`, `log` or `challenge` with no `--group`. AI Bots takes `off`, `log` or `deny` (`allow` also means `off`), per category with `--group` when the team has categories.
 - A rule group can only be changed while its ruleset is on, so enable the ruleset first. Bot Protection and AI Bots categories can be changed while off, which turns them on when published; the other AI Bots categories then run their saved action.
-- If OWASP isn't on the team's plan yet, turning it on is refused and the CLI asks the user to add it from the project's Firewall page in the dashboard first. Follow the error; the CLI can't buy it. On Pro, OWASP needs a priority project: `enable`, `update` and `publish` fail and suggest `vercel project priority enable`, a paid upgrade the user has to run.
+- If OWASP isn't on the team's plan yet, turning it on is refused and the CLI asks the user to add it from the project's Firewall page in the dashboard first. Follow the error; the CLI can't buy it. On Pro, OWASP needs a priority project: `enable`, `update` and `publish` fail and suggest `vercel project buy priority <name>`, a paid upgrade the user has to run.
 - As with new custom rules, start rule groups and Bot Protection on `log`, review traffic, then move to `deny` or `challenge`. OWASP groups can match legitimate requests (rich text, code snippets, unusual query strings).
 
 ## IP blocks
 
-[IP blocking](https://vercel.com/docs/vercel-firewall/vercel-waf/ip-blocking) blocks IPs or CIDRs entirely. Staged — requires `publish`.
+[IP blocking](https://vercel.com/docs/vercel-firewall/vercel-waf/ip-blocking) blocks IPs or CIDRs entirely. Staged — requires `publish`. From CLI 68.0, `block` and `unblock` are approved by naming the IP or CIDR with `--confirm-name`; agents can't approve with `--yes`. Older CLIs use `--yes`.
 
 ```bash
 vercel firewall ip-blocks list
 vercel firewall ip-blocks list --json
-vercel firewall ip-blocks block 1.2.3.4 --yes
-vercel firewall ip-blocks block 10.0.0.0/24 --hostname example.com --yes   # scoped to a host
-vercel firewall ip-blocks block 1.2.3.4 --notes "Abuse report #123" --yes
-vercel firewall ip-blocks unblock 1.2.3.4 --yes
-vercel firewall ip-blocks unblock 1.2.3.4 --hostname example.com --yes     # disambiguate when blocked on multiple hosts
-vercel firewall ip-blocks unblock ip_abc123 --yes                          # by rule ID
+vercel firewall ip-blocks block 1.2.3.4 --confirm-name 1.2.3.4
+vercel firewall ip-blocks block 10.0.0.0/24 --hostname example.com --confirm-name 10.0.0.0/24   # scoped to a host
+vercel firewall ip-blocks block 1.2.3.4 --notes "Abuse report #123" --confirm-name 1.2.3.4
+vercel firewall ip-blocks unblock 1.2.3.4 --confirm-name 1.2.3.4
+vercel firewall ip-blocks unblock 1.2.3.4 --hostname example.com --confirm-name 1.2.3.4     # disambiguate when blocked on multiple hosts
+vercel firewall ip-blocks unblock ip_abc123 --confirm-name <ip>             # by rule ID
 ```
 
 ## System bypass
@@ -308,7 +310,7 @@ vercel firewall system-bypass add 10.0.0.0/24 --yes
 vercel firewall system-bypass add 10.0.0.1 --domain example.com --yes
 vercel firewall system-bypass add 10.0.0.1 --domain "*.example.com" --yes  # wildcard domain
 vercel firewall system-bypass add 10.0.0.1 --notes "Office IP" --yes
-vercel firewall system-bypass remove 10.0.0.1 --yes
+vercel firewall system-bypass remove 10.0.0.1 --confirm-name 10.0.0.1   # CLI 69.1+; older CLIs use --yes
 ```
 
 System bypass does **not** override your own custom rules — for that, use a custom rule with `--action bypass`.
@@ -339,10 +341,10 @@ vercel firewall system-mitigations resume --yes
 vercel firewall diff                                       # review staged changes
 vercel firewall publish                                    # push drafts to production; prompts for approval
 vercel firewall publish --project my-app --confirm-name my-app  # approve by naming the project
-vercel firewall discard --yes                              # throw away drafts
+vercel firewall discard --project my-app --confirm-name my-app  # throw away drafts; CLI 69.1+, older CLIs use --yes
 ```
 
-From CLI 65.10, `publish` is approved by naming its target with `--confirm-name`. `--yes` still works for people and scripts, with a deprecation warning, but **agents can't approve with `--yes`**. Run without approval, an agent gets a `confirmation_required` error with a preview of what goes live and, in `next[]`, the command to run once the user approves. That command includes `--effects-digest`, so drafts added after the preview don't go live under the old approval. Older CLIs use `publish --yes`.
+From CLI 65.10, `publish` is approved by naming its target with `--confirm-name` (`discard` too, from CLI 69.1). `--yes` still works for people and scripts, with a deprecation warning, but **agents can't approve with `--yes`**. Run without approval, an agent gets a `confirmation_required` error with a preview of what goes live and, in `next[]`, the command to run once the user approves. That command includes `--effects-digest`, so drafts added after the preview don't go live under the old approval. Older CLIs use `publish --yes`.
 
 ## Querying firewall traffic from the CLI
 
@@ -403,13 +405,13 @@ The firewall sits in front of every request. A misconfigured rule can block real
 
   4. **Block in production.** Once the user is satisfied with the production log data, edit to `deny` / `challenge` and have them publish. Keep the dashboard URL handy for the first 24h in case you need to roll back with `--action log` or `rules disable`.
 
-- **Stage drafts; let the user publish.** Mutating commands (`rules add/update/enable/disable/remove/move`, `managed-rulesets enable/disable/update`, `ip-blocks block/unblock`) only stage. Run `vercel firewall diff` to show what will change, then **let the user approve the publish**. Don't push to production on their behalf. Either ask them to run `vercel firewall publish` themselves, or run it, show them the preview it returns and run the `next[]` command only after they approve. Use `discard --yes` only if the user asks to abandon staged changes.
+- **Stage drafts; let the user publish.** Mutating commands (`rules add/update/enable/disable/remove/move`, `managed-rulesets enable/disable/update`, `ip-blocks block/unblock`) only stage. Run `vercel firewall diff` to show what will change, then **let the user approve the publish**. Don't push to production on their behalf. Either ask them to run `vercel firewall publish` themselves, or run it, show them the preview it returns and run the `next[]` command only after they approve. Use `discard` only if the user asks to abandon staged changes.
 
 - **Don't run commands the CLI blocks for agents.** Surface what the user needs to do instead:
   - `vercel firewall rules add --ai "..."` and `vercel firewall rules add` (wizard) — TTY-only. Use `--condition` flags or `--data`.
   - `vercel firewall attack-mode enable` — requires explicit interactive confirmation; have the user run it.
   - `vercel firewall system-mitigations pause` — pauses platform DDoS protection across the project; have the user run it and resume ASAP.
-  - `vercel project priority enable` — when a rule is refused because the project isn't a Priority project, the CLI points here (`vercel buy pro` on Hobby). It's a paid upgrade agents can't confirm; have the user decide and run it.
+  - `vercel project buy priority <name>` — when a rule is refused because the project isn't a Priority project, the CLI points here (`vercel buy pro` on Hobby). Needs CLI 68.1+, where `project priority enable` no longer buys anything; older CLIs use it. It's a paid upgrade agents can't confirm; have the user decide and run it.
 
 - **Inspect before recommending publish.** A `deny` with a loose condition (e.g., `path` starts with `/`) blocks the entire site. Always `vercel firewall rules inspect "Name"` and `vercel firewall diff` before handing the publish step to the user.
 
@@ -424,7 +426,7 @@ The firewall sits in front of every request. A misconfigured rule can block real
 
 ## External reverse proxies
 
-External proxies in front of Vercel reduce firewall and Bot Protection accuracy: real client IPs become opaque, signal reliability drops, legitimate users may be repeatedly challenged. Avoid when you can. If required, use **Verified Proxy** so Vercel trusts your proxy's headers from a known egress range. https://vercel.com/docs/security/reverse-proxy
+External proxies in front of Vercel reduce firewall accuracy: real client IPs become opaque, signal reliability drops, legitimate users may be repeatedly challenged. Bot Protection doesn't work behind a reverse proxy, even with Verified Proxy. Avoid when you can. If required, use **Verified Proxy** so Vercel trusts your proxy's headers from a known egress range. https://vercel.com/docs/security/reverse-proxy
 
 ## Official Documentation
 

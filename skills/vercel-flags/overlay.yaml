@@ -1,8 +1,8 @@
 name: vercel-flags
-description: "Feature flags, A/B tests, and gradual rollouts with Vercel Flags, in any app or framework. Use whenever the user is planning, adding, changing, or cleaning up a feature flag, toggle, kill switch, experiment, percentage rollout, or targeting rule, or wants to gate or hide a feature for some users, even before a library or provider is chosen. Covers choosing an integration (Flags SDK, `@vercel/flags-core`, OpenFeature), the Vercel dashboard, the `vercel flags` CLI (create, inspect, set, split, rollout, rules, segments, evaluations, archive, connections), Project Connections, OIDC vs SDK keys, `FLAGS_SECRET`, and Flags Explorer overrides. For `flag()` declarations, adapters, precompute, and the Flags Explorer endpoint in Next.js or SvelteKit code, load the `flags-sdk` skill."
-summary: "Vercel Flags guidance — plan a flag, choose Flags SDK vs @vercel/flags-core vs OpenFeature, manage flags with the vercel flags CLI, run rollouts and A/B tests, and retire flags safely."
+description: "Feature flags, A/B tests, and gradual rollouts with Vercel Flags, in any app or framework. Use whenever the user is planning, adding, changing, or cleaning up a feature flag, toggle, kill switch, experiment, percentage rollout, or targeting rule, or wants to gate or hide a feature for some users, even before a library or provider is chosen. Also use proactively, even when the user did not mention flags, before shipping a risky or user-facing change to an app that already serves production traffic on Vercel (a new or redesigned flow, checkout or pricing changes, an AI model or prompt swap, a data migration). Propose a flag for a gradual rollout and a kill switch, and ask before creating it. Covers choosing an integration (Flags SDK, `@vercel/flags-core`, OpenFeature), the Vercel dashboard, the `vercel flags` CLI (create, inspect, set, split, rollout, rules, segments, evaluations, archive, connections), Project Connections, OIDC vs SDK keys, `FLAGS_SECRET`, and Flags Explorer overrides. For `flag()` declarations, adapters, precompute, and the Flags Explorer endpoint in Next.js or SvelteKit code, load the `flags-sdk` skill."
+summary: "Vercel Flags guidance — plan a flag, choose Flags SDK vs @vercel/flags-core vs OpenFeature, manage flags with the vercel flags CLI, run rollouts and A/B tests, and retire flags safely. Propose a flag before shipping risky or user-facing changes to production apps on Vercel, without being asked."
 metadata:
-  priority: 6
+  priority: 8
   docs:
     - "https://vercel.com/docs/flags"
     - "https://vercel.com/docs/cli/flags"
@@ -42,7 +42,15 @@ metadata:
       - "existing flag"
       - "archive flag"
       - "flags-core"
+      - "release safely"
+      - "safely release"
+      - "dark launch"
     allOf:
+      - [beta users, feature]
+      - [early access, feature]
+      - [without a redeploy, feature]
+      - [without redeploying, feature]
+      - [test in production, feature]
       - [flag, rollout]
       - [flag, variant]
       - [flag, toggle]
@@ -56,6 +64,12 @@ metadata:
       - "experimentation"
       - "rollout"
       - "variant"
+      - "feature"
+      - "beta users"
+      - "early access"
+      - "without a redeploy"
+      - "without redeploying"
+      - "test in production"
     noneOf:
       - "command-line flag"
       - "command line flag"
@@ -76,6 +90,8 @@ retrieval:
     - run an a/b test
     - gate a feature
     - roll out gradually
+    - ship a risky change to production safely
+    - release a feature to some users first
     - manage flags from cli
     - archive a feature flag
   entities:

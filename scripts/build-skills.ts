@@ -80,10 +80,10 @@ function buildSkill(skillName: string): BuildResult {
       result.copiedDirs.push(dir);
     }
 
-    const agentsMd = join(upstreamDir, "AGENTS.md");
-    if (existsSync(agentsMd)) {
-      cpSync(agentsMd, join(skillDir, "AGENTS.md"));
-      result.copiedDirs.push("AGENTS.md");
+    const referenceMd = join(upstreamDir, "REFERENCE.md");
+    if (existsSync(referenceMd)) {
+      cpSync(referenceMd, join(skillDir, "REFERENCE.md"));
+      result.copiedDirs.push("REFERENCE.md");
     }
 
     return result;

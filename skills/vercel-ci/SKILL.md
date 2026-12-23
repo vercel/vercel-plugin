@@ -90,15 +90,15 @@ There is no workflow YAML. Vercel CI reads `turbo.json`, so the Turborepo task g
 2. Vercel Remote Cache restores tasks that already ran, and tasks your change doesn't affect are skipped.
 3. Each remaining task runs in dependency order, in its own compute instance. Independent tasks run in parallel; you don't configure concurrency.
 4. Dependencies are installed once per run (bootstrapping), and every task starts from a snapshot of that install.
-5. Results post back to GitHub as a check. If any task fails, the Vercel CI check fails.
+5. Results post back to GitHub (or Entire) as a check. If any task fails, the Vercel CI check fails.
 
 Remote Cache is on with zero configuration, so CI needs no `TURBO_TOKEN` or `TURBO_TEAM`.
 
 ## Requirements and limits
 
-- **GitHub only**, triggered only by `git push`. Public and private repositories are supported. Fork pull requests don't run automatically: a team member approves each attempt from the link in the pull request's Vercel CI check ([changelog](https://vercel.com/changelog/vercel-ci-now-supports-public-github-repositories)).
+- **GitHub**, or an [Entire](https://vercel.com/changelog/vercel-now-supports-git-repositories-hosted-on-entire) repository connected to a Vercel project; triggered only by `git push`. Public and private GitHub repositories are supported. Fork pull requests don't run automatically: a team member approves each attempt from the link in the pull request's Vercel CI check ([changelog](https://vercel.com/changelog/vercel-ci-now-supports-public-github-repositories)).
 - **Turborepo 2.11.7 or later.** Older versions reject task-level `tags` with `Found an unknown key`. Repositories without Turborepo need `turbo.json` and the `turbo` package; single-package repositories work too.
-- **Vercel CLI 64.3.1 or later** for `vercel ci`.
+- **Vercel CLI 64.3.1 or later** for `vercel ci enable`; 68.3.0 or later for every `vercel ci` subcommand, including `disable` and `env`.
 - **Linux only** (Amazon Linux 2023 by default, or Ubuntu 24.04), `x86_64`, Node.js 24. Keep macOS and Windows jobs in another CI.
 - The repository must not be connected to projects on more than one Vercel team. A linked Vercel project is [no longer required](https://vercel.com/changelog/vercel-ci-no-longer-requires-a-linked-vercel-project) when the Vercel GitHub App can access the repository, your GitHub account is connected to Vercel, and you have write or admin permission on the repository. Tasks that test against a deployment still need a connected project.
 
@@ -106,7 +106,7 @@ Remote Cache is on with zero configuration, so CI needs no `TURBO_TOKEN` or `TUR
 
 The order matters: **enable Vercel CI before you push the setup branch.** A run starts on push, so a push made before enabling produces no run.
 
-1. **Confirm it's a GitHub repository.** If it isn't, stop and explain why.
+1. **Confirm it's a GitHub repository**, or an Entire repository connected to a Vercel project. If it's neither, stop and explain why. For an Entire repository, `vercel ci enable` needs Vercel CLI 69.1.0 or later.
 2. **Check Turborepo.** If `turbo` is missing, add `turbo.json` and the `turbo` package. If it's below 2.11.7, upgrade only to what Vercel CI needs, with the package manager so the lockfile regenerates. Never hand-edit a lockfile.
 3. **Choose tasks** (see below), tag them, and run them locally with `turbo run <task>` to confirm they pass.
 4. **Enable Vercel CI** from a local clone:
@@ -165,7 +165,7 @@ Tag a task in the root `turbo.json` to run it for every package:
 | --- | --- |
 | `ci` | Run the task, and its dependencies, in Vercel CI. Selectors are `package#task`, such as `web#test`. |
 | `!ci` | Exclude the task. Wins over `ci`. A `!ci` task still runs when a CI task depends on it. |
-| `ci:cpus:<n>` | Up to 32 CPUs, with 2 GB of memory per CPU. Default is 2 CPUs and 4 GB. |
+| `ci:cpus:<n>` | 1 CPU or an even number from 2 to 32, with 2 GB of memory per CPU. Default is 2 CPUs and 4 GB. |
 | `ci:os:ubuntu` / `ci:os:amazonlinux` | Task image. Default is Amazon Linux. Only one `ci:os` tag per task. |
 | `ci:oidc:deployments` | Authenticate requests to the task's own deployment (see below). |
 | `ci:oidc:project:<prj_id>` | Also send the token to that project's production deployment (up to five). |
@@ -228,7 +228,7 @@ The `ci` key in the repository's root `vercel.json` configures bootstrapping and
 }
 ```
 
-- `resources.vcpus` (1 to 32, 2 GB per CPU) sizes only dependency installation, which defaults to 4 CPUs and 8 GB.
+- `resources.vcpus` (1 or an even number from 2 to 32, 2 GB per CPU) sizes only dependency installation, which defaults to 4 CPUs and 8 GB.
 - `installCommand` **replaces** the default install, so it must install dependencies too. It runs on a separate Amazon Linux instance, and only files written inside the repository directory reach tasks. Tools installed with `dnf` or `apt-get`, or into the home directory, don't. Download extra tools into a gitignored directory such as `.bin`. Check the [pre-installed software](https://vercel.com/docs/ci/image) first: Node.js 24, Git, build tools, Docker, `jq`, and `curl` are already there.
 - `installEnv` values reach the install command directly. `ci.tasks[].env` applies to a task name or a `package#task` selector, and the task still needs the variable in its `turbo.json` `env`.
 
@@ -236,7 +236,7 @@ The `ci` key in the repository's root `vercel.json` configures bootstrapping and
 
 | Value | Where it goes |
 | --- | --- |
-| Secret for one repository | Repository CI environment variable in the dashboard, with **Secret** selected (write-only) |
+| Secret for one repository | Repository CI environment variable in the dashboard, with **Secret** selected (write-only), or `vercel ci env add <NAME>` (secret by default) |
 | Value shared across repositories | Shared Environment Variable that includes **Preview** and is linked under **Link to CI** |
 | Non-secret constant | `ci` in `vercel.json` (overrides a linked shared variable with the same key) |
 | Private npm registry auth | Repository CI variable `NPM_RC` containing the full `.npmrc`; written to `$HOME/.npmrc` only during install |
@@ -264,6 +264,8 @@ A task can wait for the Vercel deployment of the same commit and call it, even b
 - A task with `ci:oidc:deployments` must depend on its own package's deployment.
 - `VERCEL_DEPLOYMENT_URLS` and `VERCEL_DEPLOYMENT_TARGETS` are JSON objects keyed by package name. URLs are hostnames without `https://`.
 - Vercel CI adds the OIDC token (`x-vercel-trusted-oidc-idp-token`) only to requests for that deployment hostname, not to aliases or custom domains. The token isn't in an environment variable. Deployments from another repository need a Trusted Sources rule for Vercel CI.
+
+To hold production promotion until CI tasks pass, add Vercel CI in the project's [Deployment Checks](https://vercel.com/docs/deployment-checks#vercel-ci) settings (**Deployment** or **Filtered Tasks**).
 
 For a Playwright example and a Postgres integration test, see [references/test-recipes.md](references/test-recipes.md).
 

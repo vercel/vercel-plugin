@@ -66,7 +66,7 @@ vercel
 vercel deploy
 ```
 
-Git pushes to non-production branches make previews. A project's first deploy goes to production. To undo it, ask the user, then run `vercel remove <id> --yes`.
+Git pushes to non-production branches make previews. A project's first deploy goes to production. To undo it, ask the user, then run `vercel remove <id> --confirm-name <id>` (CLI 65.15+).
 
 ### Production Deployment
 
@@ -244,7 +244,7 @@ jobs:
 1. **Always use `--prebuilt` in CI** — separates build from deploy, enables build caching and test gates
 2. **Use `vercel pull` before build** — ensures correct env vars and project settings
 3. **Release only tested builds** — Deployment Checks (Git) or staged production builds (CLI)
-4. **Use OIDC federation for runtime backend access** — lets Vercel functions auth to AWS/GCP without static secrets (does not replace `VERCEL_TOKEN` for CLI)
+4. **Use OIDC federation for runtime backend access** — lets Vercel functions auth to AWS/GCP without static secrets
 5. **Pin the Vercel CLI version in CI** — `npm install -g vercel@latest` can break unexpectedly
 6. **Add `--yes` flag in CI** — prevents interactive prompts from hanging pipelines
 

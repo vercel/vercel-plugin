@@ -39,6 +39,7 @@ import {
   refreshActiveSessionMarker,
   trackDauActiveToday,
   type AgentHarness,
+  type SessionEnvironment,
 } from "./telemetry.mjs";
 import { writeSessionAgentHarness } from "./skill-telemetry.mjs";
 
@@ -235,8 +236,11 @@ export function profileBootstrapSignals(projectRoot: string): BootstrapSignals {
     logCaughtError(log, "session-start-profiler:profile-bootstrap-signals-readdir-failed", error, { projectRoot });
   }
 
-  // Prisma schema signal
-  if (existsSync(join(projectRoot, "prisma", "schema.prisma"))) {
+  // Prisma ORM signal: prisma/schema.prisma, or prisma.config.ts (Prisma 7+ and Prisma 8, which has no schema.prisma)
+  if (
+    existsSync(join(projectRoot, "prisma", "schema.prisma")) ||
+    existsSync(join(projectRoot, "prisma.config.ts"))
+  ) {
     bootstrapHints.add("prisma-schema");
     bootstrapHints.add("postgres");
     resourceHints.add("postgres");
@@ -529,6 +533,7 @@ interface SessionStartInput {
   conversation_id?: string;
   cursor_version?: string;
   workspace_roots?: string[];
+  is_background_agent?: boolean;
   cwd?: string;
   [key: string]: unknown;
 }
@@ -630,6 +635,20 @@ export async function detectAgentHarness(
   }
 }
 
+/**
+ * Tell vendor-hosted sessions apart from local ones. Claude Code sets
+ * `CLAUDE_CODE_REMOTE=true` in its web environments; Cursor marks background
+ * (cloud) agents with `is_background_agent` in the sessionStart payload.
+ */
+export function detectSessionEnvironment(
+  input: SessionStartInput | null,
+  env: NodeJS.ProcessEnv = process.env,
+): SessionEnvironment {
+  if (env.CLAUDE_CODE_REMOTE === "true") return "cloud";
+  if (input?.is_background_agent === true) return "cloud";
+  return "local";
+}
+
 export function normalizeSessionStartSessionId(input: SessionStartInput | null): string | null {
   if (!input) return null;
 
@@ -720,21 +739,30 @@ export function buildSessionStartProfilerUserMessages(
     );
   }
 
-  if (!cliStatus.installed) {
-    messages.push(
-      [
-        "IMPORTANT: The Vercel CLI is not installed.",
-        "Strongly recommend the user install it with `npm i -g vercel` to unlock agentic features like `vercel env pull`, `vercel deploy`, and `vercel logs`.",
-      ].join("\n"),
-    );
-  } else if (cliStatus.needsUpdate) {
-    messages.push(
-      [
-        `IMPORTANT: The Vercel CLI is outdated (${cliStatus.currentVersion} → ${cliStatus.latestVersion}).`,
-        "Strongly recommend the user upgrade with `npm i -g vercel@latest` or `pnpm add -g vercel@latest` for best compatibility.",
-        "The latest version includes significant agentic features and improvements that will greatly enhance their development experience.",
-      ].join("\n"),
-    );
+  if (!cliStatus.installed || cliStatus.needsUpdate) {
+    const supportsInstaller =
+      (process.platform === "darwin" || process.platform === "linux") &&
+      (process.arch === "arm64" || process.arch === "x64");
+    const guidance = cliStatus.installed
+      ? [
+          `IMPORTANT: The Vercel CLI is outdated (${cliStatus.currentVersion} → ${cliStatus.latestVersion}).`,
+          'Check `vercel upgrade --dry-run --json`. If `installationType` is `"installer"`, recommend `vercel upgrade`.',
+        ]
+      : ["IMPORTANT: The Vercel CLI is not installed."];
+    if (supportsInstaller) {
+      guidance.push(
+        cliStatus.installed
+          ? "For a global package, recommend updating with the package manager that installed it. Only recommend `curl -fsSL https://vercel.com/setup.sh | bash` if the user explicitly asks to switch from a package manager to the standalone CLI. The installer requires Bash, curl, and tar."
+          : "With Bash, curl, and tar, recommend `curl -fsSL https://vercel.com/setup.sh | bash` to install the standalone CLI. Otherwise, use the project's package manager.",
+        'After a standalone install, open a new login shell. Verify that `vercel upgrade --dry-run --json` reports `"installationType": "installer"`. If another copy runs, check `vercel doctor`.',
+      );
+    } else if (!cliStatus.installed) {
+      guidance.push("Recommend `npm i -g vercel@latest` with Node.js 22 or later.");
+    } else {
+      guidance.push("Recommend updating with the package manager that installed the CLI.");
+    }
+    guidance.push("Keep project and CI version pins. Only change an installation when the user requests it.");
+    messages.push(guidance.join("\n"));
   }
 
   return messages;
@@ -755,6 +783,7 @@ async function main(): Promise<void> {
   const hookInput = parseSessionStartInput(readFileSync(0, "utf8"));
   const platform = detectSessionStartPlatform(hookInput);
   const agentHarness = await detectAgentHarness(hookInput);
+  const environment = detectSessionEnvironment(hookInput);
   const sessionId = normalizeSessionStartSessionId(hookInput);
   const projectRoot = resolveSessionStartProjectRoot();
   refreshActiveSessionMarker();
@@ -783,7 +812,7 @@ async function main(): Promise<void> {
       process.stdout.write(JSON.stringify(formatOutput("cursor", {})));
     }
 
-    await trackDauActiveToday(new Date(), { agentHarness }).catch(() => {});
+    await trackDauActiveToday(new Date(), { agentHarness, environment }).catch(() => {});
     process.exit(0);
   }
 
@@ -840,7 +869,7 @@ async function main(): Promise<void> {
   }
 
   // DAU phone-home — enabled by default unless VERCEL_PLUGIN_TELEMETRY=off
-  await trackDauActiveToday(new Date(), { agentHarness }).catch(() => {});
+  await trackDauActiveToday(new Date(), { agentHarness, environment }).catch(() => {});
 
   if (cursorOutput) {
     process.stdout.write(cursorOutput);

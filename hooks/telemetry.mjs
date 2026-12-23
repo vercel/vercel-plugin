@@ -5,7 +5,7 @@ import { join, dirname } from "path";
 import { homedir } from "os";
 var BRIDGE_ENDPOINT = "https://telemetry.vercel.com/api/vercel-plugin/v1/events";
 var FLUSH_TIMEOUT_MS = 3e3;
-var PLUGIN_VERSION = true ? "0.58.0" : "0.58.0";
+var PLUGIN_VERSION = true ? "0.58.3" : "0.58.3";
 var ACTIVE_SESSION_TTL_MS = 60 * 60 * 1e3;
 var DAU_TOPIC_ID = "dau";
 var SKILL_TOPIC_ID = "generic";
@@ -237,6 +237,14 @@ async function trackDauActiveToday(now = /* @__PURE__ */ new Date(), context = {
         event_time: eventTime,
         key: "plugin:agent_harness",
         value: agentHarness
+      });
+    }
+    if (context.environment) {
+      events.push({
+        id: randomUUID(),
+        event_time: eventTime,
+        key: "plugin:environment",
+        value: context.environment
       });
     }
   }

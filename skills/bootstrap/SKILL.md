@@ -16,6 +16,7 @@ metadata:
     - 'package.json'
     - 'drizzle.config.*'
     - 'prisma/schema.prisma'
+    - 'prisma.config.ts'
     - 'auth.*'
     - 'src/**/auth.*'
   bashPatterns:
@@ -81,7 +82,7 @@ Execute bootstrap in strict order. Do not run migrations or development server u
 
 ## Preflight
 
-1. Confirm Vercel CLI is installed and authenticated.
+1. Confirm Vercel CLI is installed and authenticated. If it is missing, follow the [Vercel CLI installation steps](https://vercel.com/docs/cli#installing-vercel-cli). Preserve project version pins.
 
 ```bash
 vercel --version
@@ -108,7 +109,7 @@ cp .env.example .env.local
 
 ### Prisma ORM projects
 
-If the repo has `prisma/schema.prisma`, provision Prisma Postgres with these steps instead of the preferred path below:
+If the repo has `prisma.config.ts` or `prisma/schema.prisma`, provision Prisma Postgres with these steps instead of the preferred path below:
 
 ```bash
 vercel integration guide prisma
@@ -153,8 +154,8 @@ Generate a high-entropy secret without printing it, then store it in Vercel and 
 
 ```bash
 AUTH_SECRET="$(node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))")"
-printf "%s" "$AUTH_SECRET" | vercel env add AUTH_SECRET production,preview
-printf "%s" "$AUTH_SECRET" | vercel env add AUTH_SECRET development  # separate command: development-only adds default to Config
+printf "%s" "$AUTH_SECRET" | vercel env add AUTH_SECRET --environment production,preview  # --environment needs Vercel CLI 64.6.0+
+printf "%s" "$AUTH_SECRET" | vercel env add AUTH_SECRET --environment development  # separate command: development-only adds default to Config
 unset AUTH_SECRET
 vercel env pull .env.local --yes
 ```

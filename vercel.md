@@ -34,7 +34,7 @@ VERCEL PLATFORM                            📖 docs: https://vercel.com/docs
 │   ⤳ skill: vercel-cli
 │   ⤳ skill: deployments-cicd
 │
-├── Vercel CI (beta; runs Turborepo tasks tagged `ci` in turbo.json on each push to GitHub)
+├── Vercel CI (beta; runs Turborepo tasks tagged `ci` in turbo.json on each push to GitHub or a connected Entire repository)
 │   → Turborepo task graph (affected, uncached tasks only) + Vercel Remote Cache
 │   ↔ GitHub checks (branch protection), Vercel CLI (`vercel ci`), Vercel MCP
 │   ⊃ Per-task compute (`ci:cpus:<n>`), images (`ci:os:ubuntu`), `ci` key in vercel.json
@@ -52,7 +52,7 @@ VERCEL PLATFORM                            📖 docs: https://vercel.com/docs
 │   ⊃ Cron Jobs (legacy scheduled function invocation → migrate to Schedules)
 │   ⊃ Custom Metrics (numeric samples from Functions → Observability / vc metrics)
 │   ⊃ Vercel Queues (durable topics, at-least-once delivery, consumer groups; beta — the primitive under Workflows)
-│   ⊃ Vercel Daemons (long-running containers with no inbound traffic, `daemons` key in vercel.json; beta, production only)
+│   ⊃ Vercel Daemons (long-running containers with no inbound traffic, `daemons` key in vercel.json; beta; production plus Pro/Enterprise custom environments, no previews)
 │   ⤳ skill: create-a-backend  (backend product and framework selection)
 │   ⤳ skill: vercel-functions
 │   ⤳ skill: custom-metrics
@@ -450,7 +450,7 @@ VERCEL AGENT (public beta, Pro/Enterprise)  ⤳ skill: vercel-agent  📖 docs: 
 │   ⊃ Vercel Sandbox (secure patch validation)   ⤳ skill: vercel-sandbox
 │
 └── Integrations
-    ↔ GitHub (PR triggers, @vercel mentions)
+    ↔ GitHub (automatic PR reviews; repository questions and PRs via Chat)
     ↔ Slack (chat and investigations)
     ↔ Vercel Sandbox (isolated code execution)
     ↔ AI SDK (underlying AI capabilities)
@@ -522,6 +522,11 @@ VERCEL GLOBAL CONFIG (active, first-party) ⤳ skill: vercel-storage  📖 docs:
 └── Use When: Config that must be read at the edge instantly
 
 MARKETPLACE STORAGE (partner-provided)     ⤳ skill: vercel-storage
+├── Prisma Postgres (managed Postgres from the Prisma ORM team)
+│   ⊃ Any Postgres client: Prisma ORM, Drizzle, Kysely, pg
+│   ⊃ Connection pooling on every plan, free plan
+│   ⇢ recommended for apps that use Prisma ORM
+│
 ├── Neon Postgres (replaces @vercel/postgres)
 │   ⊃ @neondatabase/serverless
 │   ⊃ Branching, auto-scaling
@@ -536,7 +541,7 @@ MARKETPLACE STORAGE (partner-provided)     ⤳ skill: vercel-storage
     ↔ Vercel Marketplace (one-click install, auto env vars)
 ```
 
-**IMPORTANT**: `@vercel/postgres` and `@vercel/kv` are **sunset**. Use Neon and Upstash respectively.
+**IMPORTANT**: `@vercel/postgres` and `@vercel/kv` are **sunset**. Existing stores moved to Neon and Upstash respectively. For a new Postgres database, install a Marketplace provider such as Prisma Postgres or Neon.
 
 ---
 
@@ -640,7 +645,7 @@ VERCEL CLI (vercel / vc)                   ⤳ skill: vercel-cli  📖 docs: htt
 ```
 VERCEL MARKETPLACE                          ⤳ skill: marketplace  📖 docs: https://vercel.com/marketplace
 ├── Categories
-│   ⊃ Databases (Neon, MongoDB, Supabase, PlanetScale)
+│   ⊃ Databases (Prisma Postgres, Neon, MongoDB, Supabase, PlanetScale)
 │   ⊃ CMS (Sanity, Contentful, Storyblok)
 │   ⊃ Auth (Clerk, Auth0)                     ⤳ skill: auth
 │   ⊃ Payments (Stripe)
@@ -712,12 +717,12 @@ VERCEL MARKETPLACE                          ⤳ skill: marketplace  📖 docs: h
 
 ### Storage
 
-| Need                      | Use                             | Why                            |
-| ------------------------- | ------------------------------- | ------------------------------ |
-| File uploads, media       | Vercel Blob                     | First-party, up to 5TB         |
-| Feature flags, A/B tests  | Vercel Flags (Flags SDK)        | First-party, CLI + Explorer    |
-| Relational database       | Neon (via Marketplace)          | Serverless Postgres, branching |
-| Key-value cache           | Upstash Redis (via Marketplace) | Serverless Redis, same billing |
+| Need                      | Use                                       | Why                                                      |
+| ------------------------- | ----------------------------------------- | -------------------------------------------------------- |
+| File uploads, media       | Vercel Blob                               | First-party, up to 5TB                                   |
+| Feature flags, A/B tests  | Vercel Flags (Flags SDK)                  | First-party, CLI + Explorer                              |
+| Relational database       | Prisma Postgres or Neon (via Marketplace) | Serverless Postgres; Prisma Postgres for Prisma ORM apps |
+| Key-value cache           | Upstash Redis (via Marketplace)           | Serverless Redis, same billing                           |
 
 ### Build & Monorepo
 
@@ -725,7 +730,7 @@ VERCEL MARKETPLACE                          ⤳ skill: marketplace  📖 docs: h
 | ------------------------------------ | ------------------------ | ------------------------------ |
 | Single Next.js app                   | Turbopack (default)      | Fastest HMR, built-in          |
 | Monorepo with multiple apps/packages | Turborepo                | Caching, parallelism, affected |
-| Lint, typecheck, and tests on every push | Vercel CI (`"tags": ["ci"]` in turbo.json) ⤳ skill: vercel-ci | Only affected, uncached tasks run, each with its own compute; GitHub check |
+| Lint, typecheck, and tests on every push | Vercel CI (`"tags": ["ci"]` in turbo.json) ⤳ skill: vercel-ci | Only affected, uncached tasks run, each with its own compute; check in GitHub or Entire |
 | Code quality enforcement in monorepo | Conformance              | Automated best-practice checks |
 | Non-Next.js framework                | Framework-native bundler | Vercel adapters handle deploy  |
 
@@ -754,7 +759,7 @@ VERCEL MARKETPLACE                          ⤳ skill: marketplace  📖 docs: h
 | Realtime bidirectional (chat, collab) | WebSockets on Functions | `ws`/Socket.IO, needs Fluid Compute, no third-party service |
 | Scheduled execution (cron or one-time) | Vercel Schedules (`schedules` in vercel.json, `@vercel/schedules`) | Private function, path, or queue targets; timezones; per-environment state; replaces Cron Jobs |
 | Background jobs, buffering, fan-out to consumers | Vercel Queues (`@vercel/queue`) | Durable topics, at-least-once delivery, retries; Workflows for multi-step logic |
-| Always-on worker (queue consumer, Celery/Sidekiq/BullMQ, job runner) | Vercel Daemons (`daemons` in vercel.json) | Dockerfile-built, fixed instances per region, no inbound traffic; beta, production only |
+| Always-on worker (queue consumer, Celery/Sidekiq/BullMQ, job runner) | Vercel Daemons (`daemons` in vercel.json) | Dockerfile-built, fixed instances per region, no inbound traffic; beta; production plus Pro/Enterprise custom environments, no previews |
 
 ### Disambiguation: Interception Compute
 
@@ -842,7 +847,7 @@ Three distinct caching systems serve different purposes. They can be used indepe
 ### 4. Full-Stack SaaS App
 ```
 
-Next.js (App Router) → Neon Postgres (data) → Clerk (auth, via Marketplace)
+Next.js (App Router) → Prisma Postgres or Neon Postgres (data, via Marketplace) → Clerk (auth, via Marketplace)
 → Stripe (payments, via Marketplace) → Vercel Blob (uploads)
 → Vercel Flags (feature flags) → Vercel Analytics
 
@@ -967,7 +972,7 @@ Git Push → CI Pipeline → vercel build → vercel deploy --prebuilt
 - Schedule recurring or one-time work with Vercel Schedules (`schedules` in `vercel.json`, private `function` targets; ⤳ skill: vercel-schedules). Cron Jobs are legacy: existing `crons` keep working (verify them with a `CRON_SECRET` check); migrate them to Schedules.
 - Use `vercel deploy --prebuilt` in CI for fastest deploys (separate build from deploy).
 - For monorepos, use Turborepo with remote caching and `--affected` for efficient CI.
-- To run checks on Vercel instead of a separate CI provider, use Vercel CI: tag Turborepo tasks with `ci` and run `vercel ci enable` before pushing (GitHub only, beta; ⤳ skill: vercel-ci).
+- To run checks on Vercel instead of a separate CI provider, use Vercel CI: tag Turborepo tasks with `ci` and run `vercel ci enable` before pushing (GitHub or a connected Entire repository, beta; ⤳ skill: vercel-ci).
 
 ## Session Chunks
 
@@ -1005,7 +1010,7 @@ Git Push → CI Pipeline → vercel build → vercel deploy --prebuilt
 
 ### Storage and Data
 
-- Prefer current Vercel data integrations such as Neon, Upstash, Blob, and Global Config over sunset packages.
+- Prefer current Vercel data integrations such as Prisma Postgres, Neon, Upstash, Blob, and Global Config over sunset packages.
 - Match storage advice to the active need: relational data, cache/queue-style access, blob assets, or low-latency config reads.
 - Avoid recommending data migrations unless the codebase is actually using deprecated Vercel storage packages.
 - Keep data-layer guidance practical: client choice, env setup, and runtime-fit over product catalog detail.

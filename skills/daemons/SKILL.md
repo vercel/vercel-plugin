@@ -154,13 +154,14 @@ Daemons are always declared at the top level, never inside `services`. They run 
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
 | `root` | `string` | Yes | Source directory, relative to `vercel.json`. Must stay inside the repository. Files under it are not published as static assets |
-| `entrypoint` | `string` | Yes | Path to the `Dockerfile` or `Containerfile`, relative to `root`. Its directory is the build context |
+| `entrypoint` | `string` | Yes | Path to the `Dockerfile` or `Containerfile`, relative to `root`. The daemon's `root` is the build context |
 | `instances` | `Record<region, number>` | Yes | Instances per region ID, each `0`–`100`. Vercel runs only in the listed regions |
 | `command` | `string[]` | No | Replaces the image's `ENTRYPOINT` and `CMD`. Not run through a shell |
 | `resources` | `{ requests: { memory } }` | No | `1Gi` (1 vCPU), `2Gi` (1 vCPU, default), `4Gi` (2 vCPU), `8Gi` (4 vCPU) |
 | `terminationGracePeriodSeconds` | `number` | No | Seconds to wait after `SIGTERM` before terminating, `0`–`3600`, default `30` |
 | `livenessProbe` | `{ httpGet: { port, path }, initialDelaySeconds, periodSeconds, timeoutSeconds, failureThreshold }` | No | HTTP `GET` health check from inside the instance; `200`–`399` passes, `failureThreshold` (default `3`) consecutive failures restart it. Defaults: `periodSeconds` `10`, `timeoutSeconds` `1`, `path` `/`. Vercel CLI 65.2.0+ |
 | `bindings` | `ServiceBinding[]` | No | `{ "type": "service", "service": "api", "format": "url", "env": "API_URL" }` to call a service in the same deployment. Vercel CLI 65.0.0+ |
+| `perimeter` | `string` | No | [Egress Firewall](https://vercel.com/docs/vercel-firewall/egress-firewall) perimeter ID (`pmtr_...`, not its name; private beta). The perimeter must allow the project for **Daemons**, or the build fails. Applies on production rollout and replaces running instances. Vercel CLI 69.1.0+ |
 
 - **`instances` vs `replicas`**: the published `vercel.json` schema and the Build Output API use `instances`. `replicas` is a deprecated alias that is ignored when `instances` is set. If the project already uses `replicas`, leave it working, but write `instances` in new configuration.
 - **Names**: lowercase letters only, joined by `_`, `__`, or one or more `-` (`worker`, `email_sender`, `celery-beat`; not `Worker`, `worker1`, `_worker`), 64 characters max. Two names that collapse to the same image repository once repeated hyphens are merged, such as `a-b` and `a--b`, fail the build. A daemon and a service may share a name.

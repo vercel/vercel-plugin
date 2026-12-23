@@ -13,7 +13,7 @@ Comprehensive project health check. Diagnoses deployment state, environment conf
    - **If not found**: print a clear message:
      > This project is not linked to Vercel. Run `vercel link` to connect it, then re-run `/status`.
      Stop here — remaining steps require a linked project. **Do NOT fall back to GitHub Actions (`gh run list`) or any other CI system.** The Vercel CLI is the only authoritative source for this command.
-2. Verify `vercel` CLI is available on PATH. If missing, suggest `npm i -g vercel`.
+2. Verify `vercel` CLI is available on PATH. Keep project and CI version pins. For routine upgrades, keep the current installation method. On macOS or Linux (x64 or arm64), recommend `curl -fsSL https://vercel.com/setup.sh | bash` if the CLI is missing or the user explicitly asks to switch from a package manager to the standalone CLI. For a new installation on Windows or without Bash, curl, or tar, use `npm i -g vercel@latest` with Node.js 22 or later. After installation, open a new login shell and check `vercel --version`.
 3. Detect monorepo markers (`turbo.json`, `pnpm-workspace.yaml`). If present, note which package scope is active.
 
 ## Plan

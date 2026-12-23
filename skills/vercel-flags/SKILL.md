@@ -1,9 +1,9 @@
 ---
 name: vercel-flags
-description: "Feature flags, A/B tests, and gradual rollouts with Vercel Flags, in any app or framework. Use whenever the user is planning, adding, changing, or cleaning up a feature flag, toggle, kill switch, experiment, percentage rollout, or targeting rule, or wants to gate or hide a feature for some users, even before a library or provider is chosen. Covers choosing an integration (Flags SDK, `@vercel/flags-core`, OpenFeature), the Vercel dashboard, the `vercel flags` CLI (create, inspect, set, split, rollout, rules, segments, evaluations, archive, connections), Project Connections, OIDC vs SDK keys, `FLAGS_SECRET`, and Flags Explorer overrides. For `flag()` declarations, adapters, precompute, and the Flags Explorer endpoint in Next.js or SvelteKit code, load the `flags-sdk` skill."
-summary: "Vercel Flags guidance — plan a flag, choose Flags SDK vs @vercel/flags-core vs OpenFeature, manage flags with the vercel flags CLI, run rollouts and A/B tests, and retire flags safely."
+description: "Feature flags, A/B tests, and gradual rollouts with Vercel Flags, in any app or framework. Use whenever the user is planning, adding, changing, or cleaning up a feature flag, toggle, kill switch, experiment, percentage rollout, or targeting rule, or wants to gate or hide a feature for some users, even before a library or provider is chosen. Also use proactively, even when the user did not mention flags, before shipping a risky or user-facing change to an app that already serves production traffic on Vercel (a new or redesigned flow, checkout or pricing changes, an AI model or prompt swap, a data migration). Propose a flag for a gradual rollout and a kill switch, and ask before creating it. Covers choosing an integration (Flags SDK, `@vercel/flags-core`, OpenFeature), the Vercel dashboard, the `vercel flags` CLI (create, inspect, set, split, rollout, rules, segments, evaluations, archive, connections), Project Connections, OIDC vs SDK keys, `FLAGS_SECRET`, and Flags Explorer overrides. For `flag()` declarations, adapters, precompute, and the Flags Explorer endpoint in Next.js or SvelteKit code, load the `flags-sdk` skill."
+summary: "Vercel Flags guidance — plan a flag, choose Flags SDK vs @vercel/flags-core vs OpenFeature, manage flags with the vercel flags CLI, run rollouts and A/B tests, and retire flags safely. Propose a flag before shipping risky or user-facing changes to production apps on Vercel, without being asked."
 metadata:
-  priority: 6
+  priority: 8
   docs:
     - "https://vercel.com/docs/flags"
     - "https://vercel.com/docs/cli/flags"
@@ -43,7 +43,15 @@ metadata:
       - "existing flag"
       - "archive flag"
       - "flags-core"
+      - "release safely"
+      - "safely release"
+      - "dark launch"
     allOf:
+      - [beta users, feature]
+      - [early access, feature]
+      - [without a redeploy, feature]
+      - [without redeploying, feature]
+      - [test in production, feature]
       - [flag, rollout]
       - [flag, variant]
       - [flag, toggle]
@@ -57,6 +65,12 @@ metadata:
       - "experimentation"
       - "rollout"
       - "variant"
+      - "feature"
+      - "beta users"
+      - "early access"
+      - "without a redeploy"
+      - "without redeploying"
+      - "test in production"
     noneOf:
       - "command-line flag"
       - "command line flag"
@@ -77,6 +91,8 @@ retrieval:
     - run an a/b test
     - gate a feature
     - roll out gradually
+    - ship a risky change to production safely
+    - release a feature to some users first
     - manage flags from cli
     - archive a feature flag
   entities:
@@ -134,13 +150,13 @@ Decide these before creating the flag; the kind cannot be changed later.
 
 The CLI uses your Vercel account authentication. SDK keys and `vercel env pull` are application credentials, not CLI prerequisites.
 
-> **Prerequisite**: The Vercel CLI must be installed and authenticated. If it is not installed, run `pnpm i -g vercel`. For authentication or linking issues, follow the `vercel-cli` skill if it is available. If it is not, suggest `npx skills add vercel/vercel@vercel-cli` (do not auto-install it) and rely on `vercel <command> --help` in the meantime.
+> **Prerequisite**: The Vercel CLI must be installed and authenticated. If the CLI is missing, follow the [Vercel CLI installation steps](https://vercel.com/docs/cli#installing-vercel-cli). For authentication or linking issues, follow the `vercel-cli` skill if it is available. If it is not, suggest `npx skills add vercel/vercel@vercel-cli` (do not auto-install it) and rely on `vercel <command> --help` in the meantime.
 
 Run `vercel flags --help` for the current subcommand list and `vercel flags <cmd> --help` before using a subcommand. [references/cli.md](references/cli.md) covers what `--help` cannot: how CLI concepts map to the app, promotion order, static value vs targeting mode, and the checks to run before archiving or deleting.
 
 ### Project targeting
 
-Use `--project <name-or-id>` and `--scope <team>` to select the target without a local link. If the CLI rejects `--project`, upgrade it first (`pnpm i -g vercel`). Without these options the commands use the linked project: run `vercel project inspect --non-interactive` and check the reported owner and project name; a `.vercel/` directory alone does not prove a link. If it reports `link_required`, the project is not linked. If the user named a project or team and the output differs, stop and ask instead of relinking. In an unlinked directory, prefer `--project` / `--scope` over `vercel link`; if the target project is unknown, ask.
+Use `--project <name-or-id>` and `--scope <team>` to select the target without a local link. If the CLI rejects `--project`, check the project version pin before [updating the CLI](https://vercel.com/docs/cli#updating-vercel-cli). Without these options the commands use the linked project: run `vercel project inspect --non-interactive` and check the reported owner and project name; a `.vercel/` directory alone does not prove a link. If it reports `link_required`, the project is not linked. If the user named a project or team and the output differs, stop and ask instead of relinking. In an unlinked directory, prefer `--project` / `--scope` over `vercel link`; if the target project is unknown, ask.
 
 ### Common flows
 

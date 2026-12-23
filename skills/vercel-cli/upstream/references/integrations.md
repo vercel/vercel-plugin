@@ -144,12 +144,12 @@ Use `vercel integration-resource` (alias: `vercel ir`):
 vercel ir disconnect <resource>                        # disconnect from current project
 vercel ir disconnect <resource> <project>              # disconnect from specific project
 vercel ir disconnect <resource> --all                  # disconnect from all projects
-vercel ir disconnect <resource> --yes                  # skip confirmation
+vercel ir disconnect <resource> --confirm-name <resource>  # once a person approves
 ```
 
 Disconnecting removes environment variables from the project but does not delete the resource.
 
-**Note:** `--format=json` requires `--yes` on destructive commands (`ir disconnect`, `ir remove`, `integration remove`) — the CLI rejects JSON output with interactive prompts.
+**Note:** `ir disconnect`, `ir remove` and `integration remove` take `--confirm-name` once a person approves. Agents can't approve them with `--yes`.
 
 ## Billing
 
@@ -208,7 +208,7 @@ Alias: `vercel ir rm`
 ```bash
 vercel ir remove <resource>                            # delete (must not be connected)
 vercel ir remove <resource> --disconnect-all           # disconnect all projects, then delete
-vercel ir remove <resource> --disconnect-all --yes     # skip confirmation
+vercel ir remove <resource> --disconnect-all --confirm-name <resource>
 ```
 
 **This permanently deletes the resource from the provider. Cannot be undone.**
@@ -217,14 +217,14 @@ vercel ir remove <resource> --disconnect-all --yes     # skip confirmation
 
 ```bash
 vercel integration remove <slug>                       # uninstall (all resources must be deleted first)
-vercel integration remove <slug> --yes                 # skip confirmation
+vercel integration remove <slug> --confirm-name <slug>
 ```
 
 ### Cleanup Workflow
 
 ```bash
 vercel integration list --all -i <slug>                # find all resources
-vercel ir remove <resource-1> --disconnect-all --yes   # delete each resource
-vercel ir remove <resource-2> --disconnect-all --yes
-vercel integration remove <slug> --yes                 # then uninstall
+vercel ir remove <resource-1> --disconnect-all --confirm-name <resource-1>  # delete each resource
+vercel ir remove <resource-2> --disconnect-all --confirm-name <resource-2>
+vercel integration remove <slug> --confirm-name <slug>                      # then uninstall
 ```

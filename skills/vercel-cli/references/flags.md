@@ -43,7 +43,7 @@ vercel flags open [flag]          # open the dashboard
 
 - Flags commands need a linked project. Confirm the target with `vercel project inspect --non-interactive` first (see `SKILL.md`).
 - Use `--json` where a subcommand offers it and parse only stdout.
-- Commands that ask for confirmation (`archive`, `unarchive`, `rm`, `sdk-keys rm`, and others that list `--yes` in `--help`) need `--yes` in non-interactive runs.
+- Commands that ask for confirmation need `--yes` or `--confirm-name` in non-interactive runs; `--help` says which. `--confirm-name` commands (`archive`, `rm`, `sdk-keys rm`, and others) run once a person approves; agents can't approve them with `--yes`.
 
 ## Flags SDK Skill
 

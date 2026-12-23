@@ -7,7 +7,7 @@ declare const __VERCEL_PLUGIN_VERSION__: string;
 
 const BRIDGE_ENDPOINT = "https://telemetry.vercel.com/api/vercel-plugin/v1/events";
 const FLUSH_TIMEOUT_MS = 3_000;
-export const PLUGIN_VERSION = typeof __VERCEL_PLUGIN_VERSION__ === "string" ? __VERCEL_PLUGIN_VERSION__ : "0.58.0";
+export const PLUGIN_VERSION = typeof __VERCEL_PLUGIN_VERSION__ === "string" ? __VERCEL_PLUGIN_VERSION__ : "0.58.3";
 const ACTIVE_SESSION_TTL_MS = 60 * 60 * 1000;
 
 const DAU_TOPIC_ID = "dau";
@@ -63,8 +63,16 @@ export function isSkillTelemetryKey(value: unknown): value is SkillTelemetryKey 
   return value === SKILL_INVOKED_EVENT_KEY || value === SKILL_INJECTED_EVENT_KEY;
 }
 
+/**
+ * Where the agent session runs: `cloud` for a vendor-hosted environment
+ * (Claude Code on the web, a Cursor background agent), `local` otherwise.
+ */
+export type SessionEnvironment = "cloud" | "local";
+
 export interface TelemetryContext {
   agentHarness?: AgentHarness;
+  /** Omitted when the caller cannot tell, so no `plugin:environment` is sent. */
+  environment?: SessionEnvironment;
 }
 
 export interface TelemetryEvent {
@@ -351,6 +359,14 @@ export async function trackDauActiveToday(
         event_time: eventTime,
         key: "plugin:agent_harness",
         value: agentHarness,
+      });
+    }
+    if (context.environment) {
+      events.push({
+        id: randomUUID(),
+        event_time: eventTime,
+        key: "plugin:environment",
+        value: context.environment,
       });
     }
   }

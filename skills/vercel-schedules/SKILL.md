@@ -110,7 +110,7 @@ You are an expert in Vercel Schedules, which runs code on a recurring cron caden
 |---|---|---|
 | **Defined in** | `vercel.json` `schedules` (or Build Output API `config.json`) | `@vercel/schedules` SDK or `vercel schedules` CLI |
 | **Takes effect** | When the deployment becomes current for its environment/branch | Immediately |
-| **Targets** | `function`, `path`, or `topic` | `topic` only |
+| **Targets** | `function`, `path`, `topic`, or `entrypoint` (Python module or Dockerfile command) | `topic` only |
 | **One-time runs** | No | Yes |
 | **Payload / namespace** | No / always `default` | Optional JSON (≤ 16 KB; 8 KB with `--local`) / any namespace |
 | **Update or delete** | Edit config and redeploy | SDK or CLI |
@@ -177,19 +177,20 @@ vercel schedules invoke cleanup            # run once in production
 - The target function must declare `{ "type": "schedule/v1beta" }`, and it must be its **only** trigger. It can't also have a `queue/v2beta` trigger.
 - Don't add routes or rewrites to a `schedule/v1beta` function. It is private by design.
 - For a function in a [service](https://vercel.com/docs/services), set `service` plus `function` relative to `.vercel/output/services/<name>/functions`. `vercel dev` can't run these yet (`DEV_SCHEDULE_SERVICE_FUNCTION_UNSUPPORTED`).
-- Set exactly one of `function`, `path`, or `topic`.
+- Set exactly one of `function`, `path`, `topic`, or `entrypoint`. `entrypoint` needs `root`, plus `runtime: "python"` for a Python module or `run` for a Dockerfile command. `run` needs Vercel CLI 65.16+ (older CLIs used `command`), and `runtime` needs 66.2+.
 - A framework's Build Output API schedules and `vercel.json` schedules with the same name fail with `SCHEDULE_NAME_CONFLICT`.
 
 ## Static schedule properties
 
 | Property | Notes |
 |---|---|
-| `schedule` | Required. Five-field cron, evaluated in `timezone`. |
+| `schedule` | Required, except for a Python module `entrypoint`: there, each `@schedule` decorator sets the cron, timezone, and jitter, so don't set `schedule`, `timezone`, or `jitter`. Five-field cron, evaluated in `timezone`. |
 | `timezone` | IANA name such as `America/New_York`. Defaults to `UTC`. Follows DST. |
 | `jitter` | Minutes, 1–15. Defaults to 1 on Pro/Enterprise. Hobby is always 15. |
 | `function` / `service` | Private function target (see rules above). |
 | `path` / `requestMethod` | Public route target, for code-free Cron Jobs migration only. Path must start with `/`. Method defaults to **`POST`**. |
 | `topic` | Vercel Queues topic. Letters, digits, `_`, `-`. |
+| `root` / `entrypoint` / `runtime` / `run` | Service-run target. `root` is the service directory, relative to `vercel.json`. `entrypoint` is a dotted Python module path such as `jobs.tasks` (with `runtime: "python"`) or a `Dockerfile`/`Containerfile` path relative to `root` (with `run`, an argument array such as `["python", "reindex.py"]`). The schedule runs as a private service named after its key, so the key must be 1–64 lowercase letters, digits, `-`, or `_`, start with a letter, end with a letter or digit, and not match any service or daemon name. Digits need Vercel CLI 68.7+; older CLIs allow only letters, `-`, and `_`. |
 
 The object key is the schedule name: 1–256 chars of ASCII letters, digits, `.`, `_`, `-`, starting with a letter or digit. **Keep names stable.** Renaming deletes the schedule and creates a new one with fresh state and history. On Hobby, a deployment can declare up to 100 static schedules. On every plan, the CLI rejects a `vercel.json` with more than 500 `schedules` entries (Vercel CLI 65.11+; older CLIs cap it at 100).
 
@@ -273,7 +274,7 @@ await Schedules.create({
 await Schedules.create({
   name: `reminder-${reminderId}`,
   target: { topic: 'reminders' },
-  expression: { type: 'single', at: '2026-11-01T09:00' },
+  expression: { type: 'single', at: '2027-11-01T09:00' },
   timezone: 'America/New_York',
   payload: { userId },
 });
@@ -334,10 +335,10 @@ vercel schedules executions list cleanup --since 7d
 vercel schedules disable cleanup
 vercel schedules enable cleanup --for 2h
 vercel schedules invoke cleanup
-vercel schedules create send-reminder --at 2026-11-01T09:00 --timezone America/New_York --topic reminders
+vercel schedules create send-reminder --at 2027-11-01T09:00 --timezone America/New_York --topic reminders
 ```
 
-In the dashboard, open the project and select **Schedules** to see next run times, execution history, and **Run Schedule**.
+In the dashboard, open the project, select **Observability**, then **Schedules** to see next run times, execution history, and **Run Schedule**.
 
 Common SDK error codes: `invalid_cron_expression`, `invalid_jitter`, `jitter_exceeds_cadence`, `single_at_in_past`, `payload_too_large`, `static_schedule` (tried to update/delete a static one), `rate_limited` (wait `retryAfter` seconds).
 

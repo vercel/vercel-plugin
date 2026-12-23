@@ -78,7 +78,7 @@ Lists persistent WAF actions (challenge/deny against a client IP) from the last 
 
 [Custom rules](https://vercel.com/docs/vercel-firewall/vercel-waf/custom-rules) let you define precise traffic policies based on request attributes. Use them to block abusive traffic, rate limit APIs, challenge suspicious requests, redirect legacy paths, or log traffic for monitoring.
 
-Rule changes are staged as drafts — run `vercel firewall publish --yes` to make them live.
+Rule changes are staged as drafts — run `vercel firewall publish --confirm-name <project>` to make them live, once a person approves.
 
 ### Viewing rules
 
@@ -144,10 +144,10 @@ vercel firewall rules edit "My Rule" --condition '{"type":"path","op":"pre","val
 ```bash
 vercel firewall rules enable "My Rule"                # enable a disabled rule
 vercel firewall rules disable "My Rule"               # disable without removing
-vercel firewall rules remove "My Rule" --yes          # delete (aliases: rm, delete)
-vercel firewall rules reorder "My Rule" --first --yes # move to highest priority
-vercel firewall rules reorder "My Rule" --last --yes  # move to lowest priority
-vercel firewall rules reorder "My Rule" --position 3 --yes  # move to position (1-based)
+vercel firewall rules remove "My Rule" --confirm-name <rule-id>   # delete (aliases: rm, delete)
+vercel firewall rules reorder "My Rule" --first --confirm-name <rule-id>  # move to highest priority
+vercel firewall rules reorder "My Rule" --last --confirm-name <rule-id>   # move to lowest priority
+vercel firewall rules reorder "My Rule" --position 3 --confirm-name <rule-id>  # move to position (1-based)
 ```
 
 Rules are evaluated in priority order (top to bottom). Use `reorder` to control which rules are checked first.
@@ -304,17 +304,17 @@ For `--json` mode, the full rule structure:
 
 [IP blocking](https://vercel.com/docs/vercel-firewall/vercel-waf/ip-blocking) lets you block specific IP addresses or CIDR ranges from accessing your project entirely. Use for known malicious IPs, abuse sources, or to restrict access to specific networks.
 
-IP block changes are staged as drafts — run `vercel firewall publish --yes` to make them live.
+IP block changes are staged as drafts — run `vercel firewall publish --confirm-name <project>` to make them live, once a person approves.
 
 ```bash
 vercel firewall ip-blocks list                                          # list all blocked IPs
 vercel firewall ip-blocks list --json                                   # JSON output
-vercel firewall ip-blocks block 1.2.3.4 --yes                          # block an IP on all hosts
-vercel firewall ip-blocks block 10.0.0.0/24 --hostname example.com --yes  # block CIDR on specific host
-vercel firewall ip-blocks block 1.2.3.4 --notes "Abuse report #123" --yes  # block with a note
-vercel firewall ip-blocks unblock 1.2.3.4 --yes                        # unblock by IP
-vercel firewall ip-blocks unblock 1.2.3.4 --hostname example.com --yes # unblock scoped to hostname (when same IP blocked on multiple hosts)
-vercel firewall ip-blocks unblock ip_abc123 --yes                      # unblock by rule ID
+vercel firewall ip-blocks block 1.2.3.4 --confirm-name 1.2.3.4         # block an IP on all hosts
+vercel firewall ip-blocks block 10.0.0.0/24 --hostname example.com --confirm-name 10.0.0.0/24  # block CIDR on specific host
+vercel firewall ip-blocks block 1.2.3.4 --notes "Abuse report #123" --confirm-name 1.2.3.4  # block with a note
+vercel firewall ip-blocks unblock 1.2.3.4 --confirm-name 1.2.3.4       # unblock by IP
+vercel firewall ip-blocks unblock 1.2.3.4 --hostname example.com --confirm-name 1.2.3.4 # unblock scoped to hostname (when same IP blocked on multiple hosts)
+vercel firewall ip-blocks unblock ip_abc123 --confirm-name <ip>        # unblock by rule ID
 ```
 
 ## System Bypass
@@ -331,7 +331,7 @@ vercel firewall system-bypass add 10.0.0.0/24 --yes                    # bypass 
 vercel firewall system-bypass add 10.0.0.1 --domain example.com --yes  # bypass scoped to a domain
 vercel firewall system-bypass add 10.0.0.1 --domain "*.example.com" --yes  # bypass with wildcard domain
 vercel firewall system-bypass add 10.0.0.1 --notes "Office IP" --yes   # bypass with a note
-vercel firewall system-bypass remove 10.0.0.1 --yes                    # remove bypass
+vercel firewall system-bypass remove 10.0.0.1 --confirm-name 10.0.0.1  # remove bypass
 ```
 
 ## Attack Mode
@@ -364,20 +364,20 @@ Rule and IP block changes are staged as drafts. Use `diff` to review, then `publ
 
 ```bash
 vercel firewall diff                                  # review staged changes
-vercel firewall publish --yes                         # push all draft changes to production
-vercel firewall discard --yes                         # throw away all draft changes
+vercel firewall publish --confirm-name <project>        # push all draft changes to production
+vercel firewall discard --confirm-name <project>       # throw away all draft changes
 ```
 
 ## Agent Usage
 
-- **Pass `--yes`** for commands that prompt for confirmation (rule/IP block mutations, publish, discard)
-- **Publish after staging rules/IP blocks**: `vercel firewall publish --yes`
+- **Pass `--yes`** for rule add/edit. Publish, discard, rule remove/move, IP blocks and bypass removal take `--confirm-name` once a person approves
+- **Publish after staging rules/IP blocks**: `vercel firewall publish --confirm-name <project>`, once a person approves
 - **Use `--json` for structured output**: `vercel firewall rules list --json`, `vercel firewall alerts list --json`, `vercel firewall persistent-actions list --json`
 - Project must be linked first (`vercel link`)
 
 ## Anti-Patterns
 
-- **Forgetting `--yes`** — non-interactive commands fail without it
-- **Not publishing** — rule and IP block changes stay as drafts until `vercel firewall publish --yes`
+- **Forgetting `--yes` or `--confirm-name`** — non-interactive commands fail without it. Agents can't approve `--confirm-name` commands with `--yes`
+- **Not publishing** — rule and IP block changes stay as drafts until `vercel firewall publish --confirm-name <project>`
 - **Using `--ai` for custom rules in scripts/agents** — blocked; use `--json` or `--condition` flags instead
 - **Broad deny rules** — a deny rule with a loose condition (e.g., path starts with `/`) will block all traffic. Review with `vercel firewall rules inspect` before publishing

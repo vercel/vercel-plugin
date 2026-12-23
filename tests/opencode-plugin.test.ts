@@ -35,7 +35,8 @@ function createFakeContext(options: {
   const sessions = new Map((options.sessions ?? []).map((s) => [s.id, s]));
   const prompts: Array<Record<string, unknown>> = [];
   const sessionGets: string[] = [];
-  const hooks: { context?: (event: any) => Promise<void>; toolAfter?: (event: any) => void } = {};
+  const sessionHooks = new Map<string, (event: any) => Promise<void>>();
+  const hooks: { toolAfter?: (event: any) => void } = {};
 
   const ctx = {
     location: { directory: options.directory ?? ROOT },
@@ -69,7 +70,7 @@ function createFakeContext(options: {
         prompts.push(input);
       },
       hook: async (name: string, cb: any) => {
-        if (name === "context") hooks.context = cb;
+        sessionHooks.set(name, cb);
       },
     },
     tool: {
@@ -79,9 +80,9 @@ function createFakeContext(options: {
     },
   };
 
-  async function contextFor(sessionID: string): Promise<string[]> {
-    const event = { sessionID, system: [] as Array<{ type: string; text: string }> };
-    await hooks.context!(event);
+  async function contextFor(sessionID: string, hook = "context", messages: unknown[] = [{}, {}]): Promise<string[]> {
+    const event = { sessionID, system: [] as Array<{ type: string; text: string }>, messages };
+    await sessionHooks.get(hook)!(event);
     return event.system.map((part) => part.text);
   }
 
@@ -391,6 +392,23 @@ describe("session-start context", () => {
     expect(calls.cliChecks).toBe(1);
   });
 
+  test("compaction and generate requests get the same context, so they hit the session's prompt cache", async () => {
+    const directory = makeDir("next-app", { "package.json": nextPackageJson });
+    const fake = await setupWithSession(directory, createDeps().deps);
+
+    const context = await fake.contextFor("ses_root");
+    expect(context).toHaveLength(1);
+    expect(await fake.contextFor("ses_root", "compaction")).toEqual(context);
+    expect(await fake.contextFor("ses_root", "generate")).toEqual(context);
+  });
+
+  test("a generate request without history gets no context", async () => {
+    const directory = makeDir("next-app", { "package.json": nextPackageJson });
+    const fake = await setupWithSession(directory, createDeps().deps);
+
+    expect(await fake.contextFor("ses_root", "generate", [{}])).toEqual([]);
+  });
+
   test("child sessions get no context, like Claude Code subagents", async () => {
     const directory = makeDir("next-app", { "package.json": nextPackageJson });
     const fake = await setupWithSession(directory, createDeps().deps, [
@@ -578,11 +596,29 @@ describe("Vercel CLI check", () => {
 
   test("reports an outdated CLI from `vercel --version` and `npm view vercel version`", async () => {
     stubBinaries({ vercel: "Vercel CLI 59.5.0\\n59.5.0\\n", npm: "62.7.0\\n" });
-    expect((await contextWithRealCliCheck()).startsWith("IMPORTANT: The Vercel CLI is outdated (59.5.0 → 62.7.0).")).toBe(true);
+    const message = await contextWithRealCliCheck();
+    expect(message.startsWith("IMPORTANT: The Vercel CLI is outdated (59.5.0 → 62.7.0).")).toBe(true);
+    expect(message).toContain("vercel upgrade --dry-run --json");
+    expect(message).toContain("Keep project and CI version pins");
+    expect(message).not.toContain("npm i -g vercel@latest");
+    if (["darwin", "linux"].includes(process.platform) && ["x64", "arm64"].includes(process.arch)) {
+      expect(message).toContain("updating with the package manager that installed it");
+      expect(message).toContain("the user explicitly asks to switch from a package manager to the standalone CLI");
+      expect(message).toContain("curl -fsSL https://vercel.com/setup.sh | bash");
+    }
   });
 
   test("reports a CLI missing from PATH", async () => {
     stubBinaries({});
-    expect((await contextWithRealCliCheck()).startsWith("IMPORTANT: The Vercel CLI is not installed.")).toBe(true);
+    const message = await contextWithRealCliCheck();
+    expect(message.startsWith("IMPORTANT: The Vercel CLI is not installed.")).toBe(true);
+    expect(message).not.toContain("switch from a package manager");
+    if (["darwin", "linux"].includes(process.platform) && ["x64", "arm64"].includes(process.arch)) {
+      expect(message).toContain("curl -fsSL https://vercel.com/setup.sh | bash");
+      expect(message).toContain("vercel doctor");
+    } else {
+      expect(message).toContain("npm i -g vercel@latest");
+      expect(message).not.toContain("setup.sh");
+    }
   });
 });

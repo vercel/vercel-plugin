@@ -1,7 +1,7 @@
 ---
 name: vercel-functions
 description: Vercel Functions expert guidance — Node.js/Bun/Python runtimes, Fluid Compute, long-duration (30 min) functions, large functions (5 GB bundles), Docker/OCI container images, plan limits, streaming, WebSockets, and legacy Cron Jobs (new scheduled work belongs to vercel-schedules). Use when configuring, debugging, or optimizing server-side code running on Vercel.
-summary: "Vercel Functions run on Fluid Compute with Node.js as the default runtime — strongly prefer it over `runtime = 'edge'` (Vercel recommends migrating off Edge, and Next.js 16.3+ no longer supports it). Duration: 300s default on every plan including Hobby, 800s max on Pro/Enterprise, 1800s (30 min) per-function in the extended beta; beyond that use Vercel Workflow. Bundles: 250 MB standard (500 MB Python), 5 GB via the large functions beta (`VERCEL_SUPPORT_LARGE_FUNCTIONS=1`). Request/response bodies cap at 4.5 MB. Memory is dashboard-only (Standard 2 GB/1 vCPU, Performance 4 GB/2 vCPU; Hobby fixed). Docker works: add `Dockerfile.vercel` to run an OCI image as an autoscaling, stateless, scale-to-zero Function."
+summary: "Vercel Functions run on Fluid Compute with Node.js as the default runtime — strongly prefer it over `runtime = 'edge'` (Vercel recommends migrating off Edge, and Next.js 16.3+ no longer supports it). Duration: 300s default on every plan including Hobby, 800s max on Pro/Enterprise, 1800s (30 min) per-function in the extended beta; beyond that use Vercel Workflow. Bundles: 250 MB standard (500 MB Python), 5 GB via the large functions beta (`VERCEL_SUPPORT_LARGE_FUNCTIONS=1`). Request bodies default to 4.5 MB (up to 20 MiB in Public Beta on Node.js/Python/Bun with Fluid Compute, Performance 4 GB memory, and `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1`); responses (unless streamed) and Edge remain capped at 4.5 MB. Memory is not settable in `vercel.json`: use the dashboard or `vercel project update --function-cpu` (CLI 59.6+) (Standard 2 GB/1 vCPU, Performance 4 GB/2 vCPU; Hobby fixed). Docker works: add `Dockerfile.vercel` to run an OCI image as an autoscaling, stateless, scale-to-zero Function."
 metadata:
   priority: 8
   docs:
@@ -311,7 +311,7 @@ There is no rollback story to plan for: Node.js is a superset of what the functi
 Add `"bunVersion": "1.x"` to `vercel.json` to run functions on Bun instead of Node.js. ~28% lower latency for CPU-bound workloads. Supports Next.js, Express, Hono, Nitro, and `Bun.serve` as an entrypoint. Bun supports both large functions and extended max duration.
 
 ### Python
-Python 3.12 / 3.13 / 3.14 on Fluid Compute. FastAPI, Flask, and Django build into a **single** function from the resolved entrypoint — key `vercel.json` config on that entrypoint file (`app/main.py`, `myproject/wsgi.py`), not on `/api` routes. Python gets a **500 MB** standard bundle limit (vs. 250 MB) and supports large functions and extended duration.
+Python 3.12 / 3.13 / 3.14 / 3.15 on Fluid Compute. FastAPI, Flask, and Django build into a **single** function from the resolved entrypoint — key `vercel.json` config on that entrypoint file (`app/main.py`, `myproject/wsgi.py`), not on `/api` routes. Python gets a **500 MB** standard bundle limit (vs. 250 MB) and supports large functions and extended duration.
 
 ### Rust
 Rust functions run on Fluid Compute with HTTP streaming and Active CPU pricing. Official runtime (Beta) built on the `vercel_runtime` crate. Supports environment variables up to 64 KB.
@@ -360,7 +360,7 @@ Key behaviors:
 | Standard (default) | 2 GB / 1 vCPU | Predictable performance for production workloads |
 | Performance | 4 GB / 2 vCPU | Latency-sensitive applications and SSR workloads |
 
-- **With Fluid Compute enabled, memory cannot be set in `vercel.json`** — setting it there produces a build-time warning. Set it in the dashboard instead: Settings → Functions → Advanced Settings → **Function CPU**, then redeploy. (The `memory` key still exists for legacy non-Fluid deployments, which is why you will find older examples using it.)
+- **With Fluid Compute enabled, memory cannot be set in `vercel.json`** — setting it there produces a build-time warning. Set it in the dashboard instead: Settings → Functions → Advanced Settings → **Function CPU**, or run `vercel project update <project> --function-cpu performance` (Vercel CLI 59.6+), then redeploy. (The `memory` key still exists for legacy non-Fluid deployments, which is why you will find older examples using it.)
 - **Pro/Enterprise only.** Hobby always runs Standard (2 GB / 1 vCPU) and cannot configure it. The Basic instance has been removed.
 - More memory also means more CPU, which can *reduce* Active CPU billing for CPU-bound work by finishing sooner — but it raises Provisioned Memory cost while requests are in flight.
 - Projects created before 2019-11-08 may still sit on legacy sizes (1024 MB / 0.6 vCPU on Hobby, 3008 MB / 1.67 vCPU on Pro) until you pick a size in the dashboard.
@@ -480,7 +480,7 @@ To change the project-wide default: Settings → Functions → **Function Max Du
 Pro and Enterprise teams can run individual functions for up to **1800s**. Requirements, all of which are load-bearing:
 
 - **Per-function configuration only.** Durations above 800s must be set in code or in `vercel.json` for that function. **Project-level defaults above 800s are not supported** during the beta — raising the dashboard default will not get you to 1800s.
-- **Supported runtimes only**: `nodejs22.x`, `nodejs24.x`, `nodejs26.x`, Bun `1.x` and `1.4.x`, `python3.12`, `python3.13`, `python3.14`.
+- **Supported runtimes only**: `nodejs22.x`, `nodejs24.x`, `nodejs26.x`, Bun `1.x` and `1.4.x`, `python3.12`, `python3.13`, `python3.14`, `python3.15`.
 - **Fluid Compute must be enabled** (default for new projects).
 - **Secure Compute and Static IPs support durations above 800s**; BYOC does not during the beta. If the project uses BYOC, you are capped at 800s.
 
@@ -572,7 +572,7 @@ In `vercel.json` (not supported in Next.js — see below):
 
 ### Request and response payloads
 
-Bundle size is not payload size. The **request or response body of a Function is capped at 4.5 MB** by default; exceeding it returns `413 FUNCTION_PAYLOAD_TOO_LARGE`. Request bodies up to **20 MiB** are in Public Beta on Node.js, Python, and Bun: enable Fluid Compute, set function memory to Performance (4 GB, Pro/Enterprise), set `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1`, and redeploy. Routing Middleware then gets headers but no body; Edge keeps 4.5 MB. For larger data:
+Bundle size is not payload size. The **request or response body of a Function is capped at 4.5 MB** by default; oversized requests return `413 FUNCTION_PAYLOAD_TOO_LARGE`, oversized responses `500 FUNCTION_RESPONSE_PAYLOAD_TOO_LARGE`. Request bodies up to **20 MiB** are in Public Beta on Node.js, Python, and Bun: enable Fluid Compute, set function memory to Performance (4 GB, Pro/Enterprise), set `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1`, and redeploy. Routing Middleware then gets headers but no body; Edge keeps 4.5 MB. For larger data:
 
 - **Uploads** → Vercel Blob **client uploads**, which send the file browser → Blob directly, bypassing the function
 - **Large responses** → stream them; streamed responses are not subject to the limit
@@ -580,11 +580,13 @@ Bundle size is not payload size. The **request or response body of a Function is
 
 ## Docker and Container Images
 
-Vercel Functions run **OCI-compatible container images**. This is first-class Docker support: bring a Dockerfile, get an autoscaling function with scale-to-zero and Active CPU pricing. It is *not* a VM or a long-lived server.
+Vercel Functions run **OCI-compatible container images** (Container Runtime, Beta on all plans). This is first-class Docker support: bring a Dockerfile, get an autoscaling function with scale-to-zero and Active CPU pricing. It is *not* a VM or a long-lived server.
 
 ### Quick start
 
 Create `Dockerfile.vercel` (or `Containerfile.vercel`) at the project root. Vercel detects it automatically and adds a rewrite routing all traffic to the image.
+
+A plain root `Dockerfile` or `Containerfile` also works on a new project when Vercel detects no other framework. If the project matches another framework (such as Next.js), that framework still wins: use `Dockerfile.vercel`, or set the framework to Container with `vercel project update --framework container --yes` (or `"framework": "container"` in `vercel.json`).
 
 ```docker
 # Dockerfile.vercel
@@ -667,7 +669,7 @@ If your framework is already auto-detected and you have no system-library needs,
 | Memory / CPU | 2 GB / 1 vCPU, not configurable | Standard or Performance (4 GB / 2 vCPU) | Standard or Performance |
 | Bundle size | 250 MB (500 MB Python), 5 GB with large functions beta | same | same |
 | Concurrency | auto-scales to 30,000 | 30,000 | 100,000+ |
-| Regions | single region | up to 5 | all |
+| Regions | single region | up to 3 | all |
 | Edge code size (gzipped) | 1 MB | 2 MB | 4 MB |
 | VCR repos per project | 10 | 1,000 | 5,000 |
 | Request/response body | 4.5 MB | 4.5 MB (20 MiB request beta) | 4.5 MB (20 MiB request beta) |
@@ -908,7 +910,7 @@ What you **cannot** put here:
 3. **Reaching for the Edge runtime**: prefer Node.js — see [Prefer Node.js over the Edge runtime](#prefer-nodejs-over-the-edge-runtime)
 4. **Timeout exceeded**: raise `maxDuration` (800s Pro/Ent, 1800s in beta), or move to Workflow for anything longer
 5. **Bundle size**: standard limit is 250 MB uncompressed (500 MB Python). 5 GB needs the large functions beta, which existing projects must opt into with `VERCEL_SUPPORT_LARGE_FUNCTIONS=1`
-6. **Payload size**: request and response bodies cap at **4.5 MB** by default (`413 FUNCTION_PAYLOAD_TOO_LARGE`); request bodies up to 20 MiB are in Public Beta (`VERCEL_SUPPORT_LARGE_REQUEST_BODY=1` + Performance memory) — otherwise use Blob client uploads or streaming, not a bigger function
+6. **Payload size**: request and response bodies cap at **4.5 MB** by default (request `413 FUNCTION_PAYLOAD_TOO_LARGE`, response `500 FUNCTION_RESPONSE_PAYLOAD_TOO_LARGE`); request bodies up to 20 MiB are in Public Beta (`VERCEL_SUPPORT_LARGE_REQUEST_BODY=1` + Performance memory) — otherwise use Blob client uploads or streaming, not a bigger function
 7. **In-memory state**: Fluid shares instances across invocations and scales to zero — never keep sessions, rooms, or caches in process memory
 8. **Setting `memory` in `vercel.json`**: with Fluid Compute enabled this is not the place for it and the build warns — set it in the dashboard
 9. **Environment variables**: available in all functions automatically; use `vercel env pull` for local dev
@@ -925,7 +927,7 @@ What you **cannot** put here:
 │  ├─ 300–800s → Pro/Enterprise: set `maxDuration` in code or vercel.json
 │  ├─ 800–1800s → Pro/Enterprise extended-duration beta (30 min)
 │  │   ├─ Must be set PER FUNCTION — project defaults above 800s are ignored
-│  │   ├─ Runtimes: nodejs22/24/26.x, Bun 1.x/1.4.x, python3.12/3.13/3.14
+│  │   ├─ Runtimes: nodejs22/24/26.x, Bun 1.x/1.4.x, python3.12/3.13/3.14/3.15
 │  │   └─ Blocked if the project uses BYOC (Secure Compute and Static IPs are fine)
 │  └─ > 30 min, or must survive crashes/deploys → Vercel Workflow
 ├─ On Hobby? → 300s is both default AND max; no extension exists, upgrade to Pro
@@ -956,7 +958,8 @@ What you **cannot** put here:
 ├─ Build failed with "exceeded the unzipped maximum size of 250 MB"?
 │  ├─ Trim with excludeFiles / outputFileTracingExcludes first
 │  └─ Then large functions beta: VERCEL_SUPPORT_LARGE_FUNCTIONS=1 (5 GB, Node/Bun/Python)
-├─ 413 FUNCTION_PAYLOAD_TOO_LARGE? → 4.5 MB default body cap; use Blob client uploads, streaming, or the 20 MiB request-body beta (VERCEL_SUPPORT_LARGE_REQUEST_BODY=1 + Performance 4 GB memory, Pro/Ent; Node/Bun/Python, not Edge)
+├─ 413 FUNCTION_PAYLOAD_TOO_LARGE? → 4.5 MB default request-body cap; use Blob client uploads or the 20 MiB request-body beta (VERCEL_SUPPORT_LARGE_REQUEST_BODY=1 + Performance 4 GB memory, Pro/Ent; Node/Bun/Python, not Edge)
+├─ 500 FUNCTION_RESPONSE_PAYLOAD_TOO_LARGE? → 4.5 MB response cap; stream the response (not subject to the limit), return less data per request, or serve large files from Blob and return a URL
 └─ Container image? → Is it listening on port 80 (or $PORT)? Is it holding state between requests?
 ```
 

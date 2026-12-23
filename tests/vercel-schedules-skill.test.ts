@@ -107,7 +107,7 @@ describe("Vercel Schedules guidance", () => {
     expect(skill).toContain("npm i @vercel/schedules");
     expect(skill).toContain("import { handleSchedule } from '@vercel/schedules';");
     expect(skill).toContain('"experimentalTriggers": [{ "type": "schedule/v1beta" }]');
-    expect(skill).toContain("expression: { type: 'single', at: '2026-11-01T09:00' }");
+    expect(skill).toContain("expression: { type: 'single', at: '2027-11-01T09:00' }");
     expect(skill).toContain('"requestMethod": "GET"');
     expect(skill).toContain("executionId");
     expect(skill).toContain("CRON_SECRET");

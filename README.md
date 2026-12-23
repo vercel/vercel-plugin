@@ -44,6 +44,16 @@ This plugin gives AI agents a **relational knowledge graph** of the Vercel ecosy
 
 After installing, the plugin keeps automatic behavior lightweight. Session-start activation now only kicks in for empty directories and detected Vercel, Next.js, or eve projects, and Vercel skills are no longer auto-injected on every tool call or every prompt by default. The default post-tool path is now observer-only. The skills remain available for direct use, and the repo still keeps the injection engine for targeted or future opt-in workflows.
 
+### Install or update Vercel CLI
+
+The plugin recommends the standalone CLI on macOS and Linux (x64 or arm64). It does not install the CLI for you. To install the latest version or switch from a package manager, run the installer with Bash, curl, and tar.
+
+```bash
+curl -fsSL https://vercel.com/setup.sh | bash
+```
+
+Open a new terminal and run `vercel upgrade --dry-run --json`. When `installationType` is `"installer"`, use `vercel upgrade` for later updates. If another copy runs, check `vercel doctor` and the order of directories on `PATH`. On Windows, use [a package manager](https://vercel.com/docs/cli#installing-vercel-cli).
+
 ## Vercel MCP connection
 
 The bundled `.mcp.json` connects to `https://mcp.vercel.com`. Authenticate and grant
@@ -156,6 +166,7 @@ What is collected:
 - `plugin:version`: sent with telemetry batches so usage can be grouped by plugin version.
 - `plugin:install_id`: the locally stored random installation UUID.
 - `plugin:agent_harness`: each distinct detected agent harness category observed per installation per UTC day.
+- `plugin:environment`: `cloud` when the session runs in an agent vendor's hosted environment (Claude Code on the web, a Cursor background agent), `local` otherwise. Sent with the daily ping from Claude Code and Cursor.
 - `skill:invoked`: the name of a skill or command that ships with this plugin (for example `ai-sdk`, `workflow`, `deploy`) each time it is loaded through the agent's `Skill` tool — whether you typed the slash command or the model chose it. See [Skill telemetry](#skill-telemetry) below.
 - `skill:injected`: the same skill names, sent when the plugin's opt-in injection hooks (`pretooluse-skill-inject`, `user-prompt-submit-skill-inject`) add a skill to the agent's context. These hooks are not registered by default, so most installs never emit this key. The key therefore records *how* a skill reached the agent; the value records *which* skill.
 
@@ -164,7 +175,7 @@ Each telemetry event contains only:
 - `id`: a random event UUID.
 - `event_time`: the event timestamp.
 - `key`: one of the event names listed above.
-- `value`: `"1"` for counters, the plugin version, the random installation UUID, the detected harness, or the plugin skill name, depending on the event key.
+- `value`: `"1"` for counters, the plugin version, the random installation UUID, the detected harness, `cloud` or `local`, or the plugin skill name, depending on the event key.
 
 The request also sends HTTP headers used by the telemetry bridge:
 

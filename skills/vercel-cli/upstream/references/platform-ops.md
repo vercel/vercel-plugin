@@ -41,11 +41,11 @@ Prefer `VERCEL_TOKEN` for automation. Do not print token values unless the user 
 vercel telemetry status
 vercel telemetry enable
 vercel telemetry disable
-vercel upgrade
+vercel upgrade --dry-run --json
 vercel whoami --format json
 ```
 
-`vercel upgrade` changes the installed global CLI. Prefer the project-pinned CLI or package-manager invocation when one exists, unless the user asked to update a global install.
+Keep project and CI version pins. If the user asks for an upgrade, check `installationType`. For `"installer"`, run `vercel upgrade`. For a global package, use the package manager that installed it. Only [switch to the standalone CLI](getting-started.md#install) if the user explicitly asks to change the installation method. If detection fails, use `vercel doctor` to locate other copies.
 
 ## Other Account Commands
 

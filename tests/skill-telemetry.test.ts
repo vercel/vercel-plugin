@@ -430,6 +430,33 @@ describe("compiled hook process", () => {
   });
 });
 
+describe("session environment detection", () => {
+  test("reports cloud for Claude Code on the web and Cursor background agents", async () => {
+    const result = (await probe(`
+      import { detectSessionEnvironment } from ${JSON.stringify(PROFILER_PATH)};
+      process.stdout.write(JSON.stringify({
+        claudeRemote: detectSessionEnvironment({ session_id: "s" }, { CLAUDE_CODE_REMOTE: "true" }),
+        claudeLocal: detectSessionEnvironment({ session_id: "s" }, {}),
+        claudeOtherValue: detectSessionEnvironment({ session_id: "s" }, { CLAUDE_CODE_REMOTE: "1" }),
+        cursorBackground: detectSessionEnvironment({ conversation_id: "c", is_background_agent: true }, {}),
+        cursorInteractive: detectSessionEnvironment({ conversation_id: "c", is_background_agent: false }, {}),
+        cursorRemoteWorkspace: detectSessionEnvironment({ conversation_id: "c" }, { CURSOR_CODE_REMOTE: "true" }),
+        noInput: detectSessionEnvironment(null, {}),
+      }));
+    `)) as Record<string, string>;
+
+    expect(result).toEqual({
+      claudeRemote: "cloud",
+      claudeLocal: "local",
+      claudeOtherValue: "local",
+      cursorBackground: "cloud",
+      cursorInteractive: "local",
+      cursorRemoteWorkspace: "local",
+      noInput: "local",
+    });
+  });
+});
+
 describe("harness detection", () => {
   test("normalizes AI_AGENT-style names to the approved harness set", async () => {
     const result = (await probe(`

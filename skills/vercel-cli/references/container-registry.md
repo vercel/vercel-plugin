@@ -35,7 +35,7 @@ vercel vcr image ls my-app                          # list images in a repositor
 vercel vcr image ls my-app --untagged --format json # only images with no tags, as JSON
 vercel vcr image inspect my-app img_abc123          # show one image incl. layer history (alias: get)
 vercel vcr image rm my-app img_abc123               # delete an image (aliases: remove, delete)
-vercel vcr image rm my-app img_abc123 --yes         # delete without the confirmation prompt
+vercel vcr image rm my-app img_abc123 --confirm-name img_abc123  # once a person approves
 ```
 
 ## Login
@@ -73,6 +73,6 @@ docker pull vcr.vercel.com/team-slug/project-slug/my-repo:latest
 ## JSON and Non-Interactive Behavior
 
 - Every subcommand supports `--format json` (`--format`/`--json` are validated together; conflicting values error).
-- Destructive commands (`vcr rm`, `vcr image rm`) confirm interactively; pass `--yes` to skip.
+- Destructive commands confirm interactively. `vcr rm` takes `--yes`; `vcr image rm` takes `--confirm-name <image-id>` once a person approves.
 - Errors are emitted as structured agent/JSON payloads (`{"status":"error","reason":"…","message":"…"}`) with a suggested `next` command, e.g. `MISSING_ARGUMENTS`, `INVALID_ARGUMENTS`, `ENGINE_NOT_FOUND`, `NOT_AUTHORIZED`.
 - List commands paginate with `--limit` and `--cursor` (`-c`); pass the returned cursor to fetch the next page.

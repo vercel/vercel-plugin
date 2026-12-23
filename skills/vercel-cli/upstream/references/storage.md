@@ -69,8 +69,8 @@ VERCEL_OIDC_TOKEN=… BLOB_STORE_ID=store_… vercel blob list
 ```bash
 vercel blob create-store my-store --access private                    # create a new store
 vercel blob get-store <store-id>                                      # show store details
-vercel blob delete-store <store-id> --yes                             # remove a store
-vercel blob empty-store --yes                                         # delete all blobs in the selected store
+vercel blob delete-store <store-id>                                   # remove a store (a person runs it in a terminal)
+vercel blob empty-store --confirm-name <store-id>                     # delete all blobs, once a person approves
 vercel blob list-stores --all --json                                  # list every team store as JSON
 vercel blob list-stores --no-projects                                 # hide the Projects column in table output
 ```
@@ -81,14 +81,13 @@ vercel blob list-stores --no-projects                                 # hide the
 
 In this mode a command never blocks on input. Anything it would otherwise prompt for becomes a fail-fast, structured JSON error on stdout (`{"status":"error","reason":"…","message":"…"}`, usually with a suggested `next` command) and a non-zero exit — it neither hangs nor silently guesses:
 
-- **`reason: "missing_arguments"`** — a required value that is normally prompted is absent. E.g. `create-store` without a name or `--access`, or `get-store` / `delete-store` without a store id. Pass the value as an argument/flag instead.
-- **`reason: "confirmation_required"`** — an action needs explicit consent: the destructive `delete-store` and `empty-store`, and `create-store` when it would link the new store to the current project. Pass `--yes` to confirm up front (or `--environment` to choose link targets for `create-store`).
+- **`reason: "missing_arguments"`** — a required value that is normally prompted is absent. E.g. `create-store` without a name or `--access`, or `get-store` without a store id. Pass the value as an argument/flag instead.
+- **`reason: "confirmation_required"`** — an action needs explicit consent: `create-store` when it would link the new store to the current project. Pass `--yes` to confirm up front (or `--environment` to choose link targets).
 
-`--yes` and `--non-interactive` are **independent**: `--non-interactive` suppresses prompts but never implies consent, so the commands above still require `--yes`. `--yes` is declared per command (only the ones that confirm a mutation); `--non-interactive` is global. Read-only/idempotent commands (`list`, `get`, `list-stores`) just run — `list-stores` skips its interactive store picker rather than prompting — and `del` deletes immediately with no confirmation.
+`--yes` and `--non-interactive` are **independent**: `--non-interactive` suppresses prompts but never implies consent. `--yes` is declared per command (only the ones that confirm a mutation); `--non-interactive` is global. Read-only/idempotent commands (`list`, `get`, `list-stores`) just run — `list-stores` skips its interactive store picker rather than prompting — `del` and `empty-store` take `--confirm-name` once a person approves; agents can't approve them with `--yes`. `delete-store` only runs in an interactive terminal.
 
 ```bash
-# Agent / CI: supply every required value as a flag, and --yes for destructive ops
+# Agent / CI: supply every required value as a flag
 vercel blob create-store my-store --access private --yes   # --yes also links to the current project
-vercel blob delete-store <store-id> --yes
-vercel blob empty-store --yes
+vercel blob empty-store --confirm-name <store-id>           # once a person approves
 ```
