@@ -90,6 +90,7 @@ describe("split with the vercel-sandbox skill", () => {
   );
 
   test.each([
+    "Give my sandbox read-only access to a private GitHub repository.",
     "Run untrusted code safely in a Vercel Sandbox.",
     "Use @vercel/sandbox to execute AI-generated code.",
     "Create a sandbox with Sandbox.create and expose port 3000.",
