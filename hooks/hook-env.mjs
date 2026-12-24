@@ -7,6 +7,7 @@ import {
   openSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   rmSync,
   writeFileSync
 } from "fs";
@@ -18,6 +19,14 @@ var log = createLogger();
 function pluginRoot(metaUrl) {
   const base = metaUrl ?? import.meta.url;
   return resolve(dirname(fileURLToPath(base)), "..");
+}
+function isMainModule(metaUrl) {
+  try {
+    const scriptPath = realpathSync(resolve(process.argv[1] || ""));
+    return scriptPath === realpathSync(fileURLToPath(metaUrl));
+  } catch {
+    return false;
+  }
 }
 function resolveAuditLogPath(hookInputCwd) {
   const cwdFromHookInput = typeof hookInputCwd === "string" && hookInputCwd.trim() !== "" ? hookInputCwd : null;
@@ -196,6 +205,7 @@ export {
   dedupClaimDirPath,
   dedupFilePath,
   getDedupScopeId,
+  isMainModule,
   listSessionKeys,
   pluginRoot,
   readSessionFile,

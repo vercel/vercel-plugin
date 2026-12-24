@@ -14,6 +14,7 @@ import {
   openSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -38,6 +39,23 @@ const log: Logger = createLogger();
 export function pluginRoot(metaUrl?: string): string {
   const base = metaUrl ?? import.meta.url;
   return resolve(dirname(fileURLToPath(base)), "..");
+}
+
+/**
+ * Whether the module with this `import.meta.url` is the script node was started
+ * with.
+ *
+ * Both sides are resolved to their real path: node does that for
+ * `import.meta.url` but not for `argv[1]`, so they differ when the plugin
+ * directory is reached through a symlink or a Windows junction.
+ */
+export function isMainModule(metaUrl: string): boolean {
+  try {
+    const scriptPath = realpathSync(resolve(process.argv[1] || ""));
+    return scriptPath === realpathSync(fileURLToPath(metaUrl));
+  } catch {
+    return false;
+  }
 }
 
 // ---------------------------------------------------------------------------

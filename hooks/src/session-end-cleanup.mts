@@ -8,8 +8,8 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, rmSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { isMainModule } from "./hook-env.mjs";
 
 type SessionEndHookInput = {
   session_id?: string;
@@ -93,11 +93,6 @@ function main(): void {
   process.exit(0);
 }
 
-const SESSION_END_CLEANUP_ENTRYPOINT = fileURLToPath(import.meta.url);
-const isSessionEndCleanupEntrypoint = process.argv[1]
-  ? resolve(process.argv[1]) === SESSION_END_CLEANUP_ENTRYPOINT
-  : false;
-
-if (isSessionEndCleanupEntrypoint) {
+if (isMainModule(import.meta.url)) {
   main();
 }

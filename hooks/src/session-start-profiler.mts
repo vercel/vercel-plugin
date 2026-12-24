@@ -19,10 +19,9 @@ import {
   type Dirent,
 } from "node:fs";
 import { homedir } from "node:os";
-import { delimiter, join, resolve } from "node:path";
+import { delimiter, join } from "node:path";
 import { execFileSync, execSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
 import type { AgentResult } from "detect-agent";
 import {
   formatOutput,
@@ -30,7 +29,7 @@ import {
   setSessionEnv,
   type HookPlatform,
 } from "./compat.mjs";
-import { pluginRoot, safeReadJson, writeSessionFile } from "./hook-env.mjs";
+import { isMainModule, pluginRoot, safeReadJson, writeSessionFile } from "./hook-env.mjs";
 import { createLogger, logCaughtError, type Logger } from "./logger.mjs";
 import { hasSessionStartActivationMarkers } from "./session-start-activation.mjs";
 import { buildSkillMap } from "./skill-map-frontmatter.mjs";
@@ -878,11 +877,6 @@ async function main(): Promise<void> {
   process.exit(0);
 }
 
-const SESSION_START_PROFILER_ENTRYPOINT = fileURLToPath(import.meta.url);
-const isSessionStartProfilerEntrypoint = process.argv[1]
-  ? resolve(process.argv[1]) === SESSION_START_PROFILER_ENTRYPOINT
-  : false;
-
-if (isSessionStartProfilerEntrypoint) {
+if (isMainModule(import.meta.url)) {
   main();
 }
