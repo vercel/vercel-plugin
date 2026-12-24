@@ -89,6 +89,11 @@ interface CompileResult {
 
 const skillCache = new Map<string, { body: string; yaml: string }>();
 
+// Git may check out templates, skills and generated files with different line endings.
+function normalizeMarkdown(text: string): string {
+  return text.replace(/\r\n/g, "\n");
+}
+
 function loadSkillContent(
   skillName: string,
   skillsDir: string = DEFAULT_SKILLS_DIR,
@@ -100,7 +105,7 @@ function loadSkillContent(
   const skillFile = join(skillsDir, skillName, "SKILL.md");
   let raw: string;
   try {
-    raw = readFileSync(skillFile, "utf-8");
+    raw = normalizeMarkdown(readFileSync(skillFile, "utf-8"));
   } catch {
     throw new Error(
       `Skill "${skillName}" not found: ${skillFile} does not exist`,
@@ -267,6 +272,7 @@ function resolveIncludes(template: string, options: ResolveOptions = {}): string
   const diagnostics: CompileDiagnostic[] = [];
   const depSet = new Set<string>();
 
+  template = normalizeMarkdown(template);
   const output = template.replace(INCLUDE_RE, (fullMatch, skillName: string, target: string, offset: number) => {
     depSet.add(skillName);
     const marker = fullMatch;
@@ -408,7 +414,7 @@ function resolveFileReference(
   const fullPath = join(skillsDir, skillName, filePath);
   let content: string;
   try {
-    content = readFileSync(fullPath, "utf-8");
+    content = normalizeMarkdown(readFileSync(fullPath, "utf-8"));
   } catch {
     throw new Error(
       `File "${filePath}" not found in skill "${skillName}": ${fullPath} does not exist`,
@@ -530,7 +536,7 @@ if (import.meta.main) {
     if (jsonMode) {
       // Structured mode: always use compileTemplate-style resolution
       const result = resolveIncludes(templateContent, { strict: false, structured: true });
-      const existing = existsSync(outFile) ? readFileSync(outFile, "utf-8") : "";
+      const existing = existsSync(outFile) ? normalizeMarkdown(readFileSync(outFile, "utf-8")) : "";
       const isStale = existing !== result.output;
 
       if (result.diagnostics.length > 0) {
@@ -566,7 +572,7 @@ if (import.meta.main) {
         continue;
       }
 
-      const existing = existsSync(outFile) ? readFileSync(outFile, "utf-8") : "";
+      const existing = existsSync(outFile) ? normalizeMarkdown(readFileSync(outFile, "utf-8")) : "";
 
       if (existing === resolved) {
         unchanged++;
