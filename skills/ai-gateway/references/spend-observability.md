@@ -43,7 +43,7 @@ Budgets, including defaults, can email on 50%, 75%, or 100% of the limit, at mos
 
 A default budget carries a limit, a refresh period, and optional spend alerts.
 
-BYOK spend is metered separately and does not count toward any budget. The exception is the BYOK-without-fallback fee: it is deducted from AI Gateway Credits, counts toward the budgets of the key or token that made the request, and can exhaust a budget on its own. An exceeded budget still rejects BYOK requests in its scope with HTTP `402`.
+BYOK spend is metered separately and does not count toward budgets by default; `vercel ai-gateway api-keys create --include-byok` counts it toward that key's quota. The exception is the BYOK-without-fallback fee: it is deducted from AI Gateway Credits, counts toward the budgets of the key or token that made the request, and can exhaust a budget on its own. An exceeded budget still rejects BYOK requests in its scope with HTTP `402`.
 
 ### CLI and API
 
@@ -66,7 +66,7 @@ Docs: <https://vercel.com/docs/ai-gateway/observability-and-spend/budgets> and <
 
 ## Request authentication
 
-Team budgets count every request. Project budgets apply to OIDC-authenticated requests from that project's deployments and to API keys scoped to that project (`projectId`); an unscoped key used in a project's deployment does not count toward that project's budget. API key budgets apply to that key; user budgets apply to member-attributed keys, personal access tokens, and app tokens issued to the member. BYOK provider-key spend is metered but not counted against a limit, except the BYOK-without-fallback fee, which counts toward budgets. Read the budgets page before changing attribution or defaults; re-creating a deleted budget does not reset it, because it comes back with the spend it had already counted in the current period.
+Team budgets count every request. Project budgets apply to OIDC-authenticated requests from that project's deployments and to API keys scoped to that project (`projectId`); an unscoped key used in a project's deployment does not count toward that project's budget. API key budgets apply to that key; user budgets apply to member-attributed keys, personal access tokens, and app tokens issued to the member. BYOK provider-key spend is metered but not counted against a limit, except in the quota of a key created with `--include-byok`; the BYOK-without-fallback fee always counts toward budgets. Read the budgets page before changing attribution or defaults; re-creating a deleted budget does not reset it, because it comes back with the spend it had already counted in the current period.
 
 ### Spend attribution and permissions
 
