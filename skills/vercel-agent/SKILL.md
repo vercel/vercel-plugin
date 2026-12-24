@@ -95,7 +95,7 @@ Dashboard chat, Slack chat, Investigations, Code Review, and Security Review are
 
 ## Configuration
 
-Select **Agent** in the top-right corner of the Vercel dashboard to start a conversation or configure Chat, Slack, Code Review, Investigations, and Installation. Vercel Agent is a platform service and does not require an npm package.
+Select **Agent** in the top-right corner of the Vercel dashboard to start a conversation. In your team's **Settings**, open **Agent** to configure automatic reviews and investigations; team Owners turn dashboard chat on or off there with **Enable Chat**. Connect Slack with the Vercel app in the Slack Marketplace; start Installation from a project's **Analytics** or **Speed Insights** tab. Vercel Agent is a platform service and does not require an npm package.
 
 ## When to Use
 
