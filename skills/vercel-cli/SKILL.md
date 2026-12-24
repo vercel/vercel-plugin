@@ -150,7 +150,7 @@ Use this to route to the correct reference file:
 - **Deploy, redeploy, forced builds, no-cache builds, or deployment source/provenance** → `references/deployment.md`
 - **Rolling releases, deploy hooks, cron jobs, cache, git connection, Edge Config, redirects, custom environments** → `references/project-infra.md`
 - **Local development** → `references/local-development.md`
-- **Environment variables** → `references/environment-variables.md`
+- **Environment variables** → `references/environment-variables.md`. For value changes, check the record’s full scope with `vercel env ls` before using `vercel env update` in place.
 - **CI/CD automation** → `references/ci-automation.md`
 - **Domains or DNS** → `references/domains-and-dns.md`
 - **Projects or teams** → `references/projects-and-teams.md`
