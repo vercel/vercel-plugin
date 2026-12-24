@@ -609,7 +609,7 @@ export default {
 }
 ```
 
-Deploy with `vercel deploy` or a Git push. During the build, the image is built and pushed to [Vercel Container Registry (VCR)](https://vercel.com/docs/container-registry).
+Deploy with `vercel deploy` or a Git push. Vercel builds the image for the deployment; it is pushed to [Vercel Container Registry (VCR)](https://vercel.com/docs/container-registry) only when `publishContainerImages` is `true` in `vercel.json`.
 
 ### The rules that actually bite
 
@@ -668,7 +668,7 @@ If your framework is already auto-detected and you have no system-library needs,
 | Extended duration (beta) | — | 1800s | 1800s |
 | Memory / CPU | 2 GB / 1 vCPU, not configurable | Standard or Performance (4 GB / 2 vCPU) | Standard or Performance |
 | Bundle size | 250 MB (500 MB Python), 5 GB with large functions beta | same | same |
-| Concurrency | auto-scales to 30,000 | 30,000 | 100,000+ |
+| Concurrency | scales automatically based on demand | same | same |
 | Regions | single region | up to 3 | all |
 | Edge code size (gzipped) | 1 MB | 2 MB | 4 MB |
 | VCR repos per project | 10 | 1,000 | 5,000 |
