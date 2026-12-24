@@ -362,7 +362,7 @@ AGENT BUILDING DEFAULTS                   ⤳ skill: build-agents
     → eve framework docs for implementation details
     ↔ Vercel Connect for managed channel and API credentials
 
-eve (TypeScript, beta)                    ⤳ skill: eve  📖 docs: https://eve.dev/docs
+eve (TypeScript)                          ⤳ skill: eve  📖 docs: https://eve.dev/docs
 ├── Core
 │   ⊃ Filesystem-first framework for durable AI agents and agent-powered applications
 │   ⊃ `agent/instructions.*` (identity and standing behavior)
