@@ -46,8 +46,9 @@ const KEY_SKILL_MAP: Record<string, string[]> = {
   // Daemons
   daemons: ["daemons"],
 
-  // Schedules
+  // Schedules (legacy Cron Jobs `crons` migrate to Schedules)
   schedules: ["vercel-schedules"],
+  crons: ["vercel-schedules"],
 
   // Vercel CI
   ci: ["vercel-ci"],
