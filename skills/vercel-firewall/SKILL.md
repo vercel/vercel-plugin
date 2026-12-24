@@ -355,7 +355,7 @@ vercel firewall traffic list --since 24h --json   # beyond your plan's retention
 vercel firewall traffic list --action deny --dimension rule --json
 ```
 
-- `traffic list` reports requests by action plus top lists across 10 dimensions: `ip`, `ja4`, `asn`, `user-agent`, `path`, `rule`, `host`, `bot`, `country`, `action`. Use `--dimension` to choose which top lists to include.
+- `traffic list` reports requests by action plus top lists across 11 dimensions: `ip`, `ja4`, `asn`, `user-agent`, `path`, `rule`, `host`, `bot`, `unknown-bot`, `country`, `action` (older CLIs may not have `unknown-bot`; check `vercel firewall traffic list --help`). Use `--dimension` to choose which top lists to include; by default the report leaves out `unknown-bot`, `country`, and `action`.
 - `traffic inspect <dimension> <value>` (e.g. `vercel firewall traffic inspect rule rule_abc123 --group-by ip`) drills into one value with a breakdown by a second dimension.
 - `--since`/`--until` accept `1h`, `24h`, `3d`, `7d`, etc., or an ISO date; `--json` is best for programmatic review.
 - `-q, --query <KQL>` narrows either command (repeatable, ANDed), using the schema's camelCase dimension names such as `clientIp` or `wafRuleId`. Older CLIs call it `--filter`.
