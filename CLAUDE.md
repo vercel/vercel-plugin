@@ -39,7 +39,7 @@ Source lives in `hooks/src/*.mts` (TypeScript) and compiles to `hooks/*.mjs` (ES
 
 **Entry-point hooks** (wired in hooks.json):
 - `session-start-seen-skills.mts` — initializes `VERCEL_PLUGIN_SEEN_SKILLS=""` in `CLAUDE_ENV_FILE`
-- `session-start-profiler.mts` — activates only for greenfield directories or detected Vercel, Next.js, or eve projects, then scans config files + package deps → sets `VERCEL_PLUGIN_LIKELY_SKILLS` (+5 priority boost)
+- `session-start-profiler.mts` — activates only for empty (greenfield) directories, workspace directories (`~`, or a folder like `~/projects` holding only subdirectories, with no project manifest), or detected Vercel, Next.js, or eve projects, then scans config files + package deps → sets `VERCEL_PLUGIN_LIKELY_SKILLS` (+5 priority boost)
 - `inject-claude-md.mts` — outputs the thin session-start Vercel context plus knowledge update guidance for that same activation set. Claude Code caps each hook's output at 10,000 characters, so the hook packs the context in order into parts of at most 9,000 characters, split at `##` sections, and hooks.json runs it once per part (`--part <i>/<n>`). `tests/inject-claude-md.test.ts` fails when the content needs more parts than hooks.json runs; add an invocation rather than raising the limit
 - `posttooluse-skill-telemetry.mts` — on `Skill` tool use, reports the bare name of a plugin-namespaced (`vercel:`/`vercel-plugin:`), plugin-shipped skill/command (`skill:invoked`); other namespaces, bare names, and arguments are dropped. Also the `--send` entrypoint that the detached sender runs for every skill event
 - `session-end-cleanup.mts` — deletes session-scoped temp files
@@ -68,7 +68,7 @@ To try a local checkout, create `~/.config/opencode/plugins/vercel-plugin.js` co
 
 ### Skill Injection Flow
 
-1. **SessionStart**: For greenfield directories or detected Vercel, Next.js, or eve projects, the profiler scans the project → sets `VERCEL_PLUGIN_LIKELY_SKILLS`
+1. **SessionStart**: For greenfield directories, workspace directories (`~`, `~/projects`), or detected Vercel, Next.js, or eve projects, the profiler scans the project → sets `VERCEL_PLUGIN_LIKELY_SKILLS`
 2. **PreToolUse** (on Read/Edit/Write/Bash): Match file paths (glob), bash commands (regex), imports (regex+flags) → apply vercel.json routing → apply profiler boost → rank by priority → dedup → inject up to 3 skills within 18KB budget
 3. **UserPromptSubmit**: Score prompt text against `promptSignals` (phrases/allOf/anyOf/noneOf) → inject up to 2 skills within 8KB budget
    - **3b. Lexical fallback** (when `VERCEL_PLUGIN_LEXICAL_PROMPT=on`): If phrase/allOf/anyOf scoring yields no matches above `minScore`, re-score using a lexical stemmer that normalizes prompt tokens before comparison — catches natural phrasing that exact-substring matching misses
