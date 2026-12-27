@@ -175,7 +175,7 @@ function extractSectionFromMarkdown(markdown: string, headingPath: string): stri
  */
 function extractDirectSection(markdown: string, headingSpec: string): string {
   const { level: specLevel, text: specText } = parseHeadingSpec(headingSpec);
-  const lines = markdown.split("\n");
+  const lines = markdown.split(/\r?\n/);
 
   let startLine = -1;
   let headingLevel = 0;

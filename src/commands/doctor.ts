@@ -8,9 +8,10 @@
  * Exit code 0 = all checks pass, non-zero = issues found.
  */
 
-import { existsSync, readFileSync, statSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { loadValidatedSkillMap } from "../shared/skill-map-loader.ts";
+import { clearSkillCache, resolveIncludes } from "../../scripts/build-from-skills.ts";
 
 /** Threshold at which pattern count may threaten the 5-second hook timeout. */
 const PATTERN_COUNT_WARN_THRESHOLD = 200;
@@ -173,8 +174,9 @@ export function doctor(projectRoot: string): DoctorResult {
     });
   }
 
-  // --- Stale generated files (template newer than output) ---
+  // --- Stale generated files (template output differs from source) ---
   const tmplDirs = [join(projectRoot, "agents"), join(projectRoot, "commands")];
+  clearSkillCache();
   for (const dir of tmplDirs) {
     if (!existsSync(dir)) continue;
     let files: string[];
@@ -198,59 +200,34 @@ export function doctor(projectRoot: string): DoctorResult {
         continue;
       }
 
-      const tmplMtime = statSync(tmplPath).mtimeMs;
-      const outMtime = statSync(outPath).mtimeMs;
-      if (tmplMtime > outMtime) {
+      const templateContent = readFileSync(tmplPath, "utf-8");
+      const result = resolveIncludes(templateContent, {
+        skillsDir,
+        strict: false,
+        structured: true,
+      });
+
+      if (result.diagnostics.length > 0) {
+        for (const diagnostic of result.diagnostics) {
+          issues.push({
+            severity: "error",
+            check: "template-staleness",
+            message: `${f}: ${diagnostic.message}`,
+            hint: diagnostic.suggestion ?? "Run `bun run build:from-skills` to regenerate",
+          });
+        }
+        continue;
+      }
+
+      const expected = result.output.replace(/\r\n/g, "\n");
+      const actual = readFileSync(outPath, "utf-8").replace(/\r\n/g, "\n");
+      if (expected !== actual) {
         issues.push({
           severity: "error",
           check: "template-staleness",
-          message: `${f} is newer than its output ${f.replace(/\.tmpl$/, "")}`,
+          message: `${f} output ${f.replace(/\.md\.tmpl$/, ".md")} is out of date`,
           hint: "Run `bun run build:from-skills` to regenerate",
         });
-      }
-    }
-  }
-
-  // Check if any SKILL.md is newer than the oldest generated .md
-  const skillsRoot = join(projectRoot, "skills");
-  if (existsSync(skillsRoot)) {
-    let newestSkillMtime = 0;
-    try {
-      for (const skillDir of readdirSync(skillsRoot)) {
-        const skillFile = join(skillsRoot, skillDir, "SKILL.md");
-        if (existsSync(skillFile)) {
-          const mtime = statSync(skillFile).mtimeMs;
-          if (mtime > newestSkillMtime) newestSkillMtime = mtime;
-        }
-      }
-    } catch {
-      // skip if skills dir is unreadable
-    }
-
-    if (newestSkillMtime > 0) {
-      for (const dir of tmplDirs) {
-        if (!existsSync(dir)) continue;
-        let files: string[];
-        try {
-          files = readdirSync(dir);
-        } catch {
-          continue;
-        }
-        for (const f of files) {
-          if (!f.endsWith(".md.tmpl")) continue;
-          const outPath = join(dir, f.replace(/\.md\.tmpl$/, ".md"));
-          if (!existsSync(outPath)) continue;
-          const outMtime = statSync(outPath).mtimeMs;
-          if (newestSkillMtime > outMtime) {
-            issues.push({
-              severity: "warning",
-              check: "template-staleness",
-              message: `A SKILL.md was modified after ${f.replace(/\.tmpl$/, "")} was last generated`,
-              hint: "Run `bun run build:from-skills` to regenerate (skill content may have changed)",
-            });
-            break; // One warning per dir is enough
-          }
-        }
       }
     }
   }

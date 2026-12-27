@@ -155,6 +155,15 @@ describe("extractSkillSection", () => {
     expect(result).not.toContain("Image Generation");
   });
 
+  test("extracts sections from CRLF skill files", () => {
+    writeFixtureSkill(
+      "crlf-skill",
+      "---\r\nname: crlf-skill\r\ndescription: CRLF skill\r\nsummary: CRLF summary\r\nmetadata:\r\n  priority: 5\r\n---\r\n\r\n# CRLF Skill\r\n\r\n## Installation\r\n\r\nRun the installer.\r\n",
+    );
+    const result = extractSkillSection("crlf-skill", "Installation", TMP_SKILLS);
+    expect(result).toContain("Run the installer.");
+  });
+
   test("heading matching is case-insensitive", () => {
     const result = extractSkillSection("test-skill", "installation", TMP_SKILLS);
     expect(result).toContain("npm install test-skill");
