@@ -1,12 +1,13 @@
 ---
 name: ai-gateway
-description: Vercel AI Gateway guidance for setup, model discovery, authentication, routing, fallbacks, virtual models, evaluation models, BYOK, budgets, spend reporting, observability, compatible APIs, and coding-agent configuration. Use when adding AI Gateway to an app, migrating provider calls, choosing models or providers, centralizing model configuration, evaluating application state, debugging gateway requests, or running `vercel ai-gateway` commands.
-summary: Set up and operate Vercel AI Gateway with current models, virtual models, evaluation, authentication, routing, spend controls, and verification.
+description: Vercel AI Gateway guidance for setup, model discovery, authentication, routing, Auto Routing (vercel/auto), fallbacks, virtual models, evaluation models, BYOK, budgets, spend reporting, observability, compatible APIs, and coding-agent configuration. Use when adding AI Gateway to an app, migrating provider calls, choosing models or providers, centralizing model configuration, evaluating application state, debugging gateway requests, or running `vercel ai-gateway` commands.
+summary: Set up and operate Vercel AI Gateway with current models, Auto Routing (vercel/auto), virtual models, evaluation, authentication, routing, spend controls, and verification.
 metadata:
   priority: 7
   docs:
     - "https://vercel.com/docs/ai-gateway"
     - "https://vercel.com/docs/ai-gateway/getting-started"
+    - "https://vercel.com/docs/ai-gateway/models-and-providers/auto-routing"
     - "https://vercel.com/docs/ai-gateway/models-and-providers/virtual-models"
     - "https://vercel.com/docs/ai-gateway/modalities/decision"
     - "https://vercel.com/docs/ai-gateway/sdks-and-apis/typesafe"
@@ -29,6 +30,9 @@ metadata:
       - "vercel ai gateway"
       - "ai-gateway"
       - "ai-gateway.vercel.sh"
+      - "vercel/auto"
+      - "auto routing"
+      - "auto-routing"
       - "virtual model"
       - "evaluation model"
       - "vmc/"
@@ -91,6 +95,8 @@ chainTo:
 retrieval:
   aliases:
     - model router
+    - auto routing
+    - auto router
     - ai proxy
     - provider failover
     - llm gateway
@@ -101,6 +107,7 @@ retrieval:
   intents:
     - add Vercel AI Gateway to an application
     - route AI models across providers
+    - route requests automatically by difficulty and cost with vercel/auto
     - configure provider or model fallbacks
     - authenticate AI Gateway requests
     - track AI model costs and set budgets
@@ -130,6 +137,9 @@ retrieval:
     - Usage & Billing API
     - Virtual Models
     - vmc/<slug>
+    - Auto Routing
+    - vercel/auto
+    - vercel/decision
     - experimental_evaluate
     - POST /v1/evaluate
     - TypeSafe API
@@ -181,7 +191,7 @@ Use the CLI for credential and spend management when the user is working from a 
 | User's job | Read |
 | --- | --- |
 | Ask a coding agent to make one Gateway request, or handle first-request credentials, compatible SDKs, or migration | [references/setup.md](references/setup.md) |
-| Provider selection, model fallbacks, caching, BYOK, or timeouts | [references/routing.md](references/routing.md) |
+| Auto Routing (`vercel/auto`), provider selection, model fallbacks, caching, BYOK, or timeouts | [references/routing.md](references/routing.md) |
 | Reusable model configuration, a `vmc/<slug>`, or provider options for a client that cannot send them | [references/virtual-models.md](references/virtual-models.md) |
 | Typed decisions (formerly evaluation) through AI SDK, the OpenAI-compatible `POST /v1/decisions`, the deprecated `POST /v1/evaluate`, or the TypeSafe-compatible API | [references/evaluation.md](references/evaluation.md) |
 | Credits, budgets, reporting, Logs, or request debugging | [references/spend-observability.md](references/spend-observability.md) |
@@ -255,6 +265,7 @@ Only spend credits, create keys, change budgets, change routing rules, or write 
 ## Routing invariants
 
 - Model IDs use the exact `provider/model` strings returned by `/v1/models`.
+- `vercel/auto` (Auto Routing, public beta) selects a target text model per request using `vercel/decision` and session affinity; it supports HTTP text requests only (AI SDK 6+), enables `caching: 'auto'`, uses Vercel's provider credentials (no BYOK), and lets users step up or down models in conversation.
 - Default routing already fails over across providers. Add `order` (preference), `only` (hard filter, no failover outside it), or `sort` (one-metric ranking) only for a stated requirement.
 - `models` lists fallback models after the primary model.
 - `caching: 'auto'` manages provider prompt-cache markers. It is not an HTTP response cache.
@@ -282,6 +293,7 @@ Read [references/routing.md](references/routing.md) before adding any of these f
 
 - Getting started: <https://vercel.com/docs/ai-gateway/getting-started>
 - Models and providers: <https://vercel.com/docs/ai-gateway/models-and-providers>
+- Auto Routing: <https://vercel.com/docs/ai-gateway/models-and-providers/auto-routing>
 - Virtual Models: <https://vercel.com/docs/ai-gateway/models-and-providers/virtual-models>
 - SDKs and APIs: <https://vercel.com/docs/ai-gateway/sdks-and-apis>
 - Authentication and BYOK: <https://vercel.com/docs/ai-gateway/authentication-and-byok>
