@@ -1,6 +1,6 @@
 ---
 name: knowledge-update
-description: Corrects outdated Vercel platform knowledge and covers new products, team billing, invoices, and project usage. Injected at session start.
+description: Corrects outdated LLM knowledge about the Vercel platform and introduces new products. Covers team billing, invoices, and project usage. Injected at session start.
 metadata:
   priority: 10
   sessionStart: true
