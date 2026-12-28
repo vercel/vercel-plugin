@@ -388,6 +388,17 @@ eve (TypeScript)                          ⤳ skill: eve  📖 docs: https://eve
     ↔ Vercel Sandbox (isolated agent workspaces)
     ↔ Vercel Connect (`@vercel/connect/eve` managed OAuth connections)
 
+ADMIN AGENT (project internal ops agent)    ⤳ skill: admin-agent  📖 docs: https://eve.dev/docs
+├── Co-located private eve agent deployed alongside an existing Vercel project
+│   ⊃ 3-layer auto-discovery (Vercel Connect/Marketplace, env var metadata, codebase/HTML tags)
+│   ⊃ Mandatory HITL approval plan before creating connectors or writing files
+│   ⊃ Read-only database defaults, protected routes, and approval-gated writes
+└── Integrations
+    → eve (agent runtime, durable sessions, schedules, channels)   ⤳ skill: eve
+    ↔ Vercel Connect (managed OAuth/MCP wiring via `vercel connect`)   ⤳ skill: vercel-connect
+    ↔ Deployment Protection (`vercel curl` preview verification)   ⤳ skill: access-protected-vercel-deployment
+    ↔ Vercel CLI (`whoami`, `project`, `connect`, `env pull`, `curl`)   ⤳ skill: vercel-cli
+
 IS AGENTIC (agent-readiness scoring)        ⤳ skill: is-agentic  📖 docs: https://is-agentic.com/docs
 ├── Scores how ready a public website, domain, or MCP endpoint is for AI agents (0-100)
 │   ⊃ Report API (read-only JSON), official CLI (`npx is-agentic`), MCP server
