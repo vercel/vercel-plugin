@@ -97,7 +97,7 @@ A text-form relational graph covering:
 | `eve`                   | Filesystem-first framework for durable AI agents, agent applications, channels, sandboxes, schedules, evals, and frontend clients    |
 | `flags-sdk`             | Flags SDK code in Next.js and SvelteKit — `flag()` declarations, provider adapters, precompute, Flags Explorer endpoint                |
 | `is-agentic`            | Score how ready a website, domain, or public MCP endpoint is for AI agents, and act on the Is Agentic report                        |
-| `knowledge-update`      | Knowledge update guidance for the plugin                                                                                             |
+| `knowledge-update`      | Session-start guidance on Vercel platform changes, billing, invoices, and project usage                                              |
 | `marketplace`           | Integration discovery and installation (`vercel integration add` / `vercel install`), provider agent skills, auto-provisioned env vars, unified billing |
 | `microfrontends`        | Multi-zone and microfrontend architecture, routing, deployment boundaries, and shared dependencies                                   |
 | `offload-to-sandbox`    | Offload heavy builds, test suites, and parallel agent work to Vercel Sandboxes with the `vercel sandbox` CLI: base snapshots, sharding, cleanup |
@@ -157,7 +157,9 @@ After installing, session context is injected automatically only for empty direc
 
 ### Investigate Vercel spend
 
-Ask “Why did my Vercel bill go up?” to start with [billing and invoices](https://vercel.com/docs/cli/billing). To find ways to reduce spend in a project, install the standalone [vercel-optimize skill](https://github.com/vercel-labs/agent-skills/tree/main/skills/vercel-optimize) separately:
+Ask “Why did my Vercel bill go up?” The `knowledge-update` skill gives your agent guidance at session start: check the team’s [invoice line items](https://vercel.com/docs/cli/billing#inspect), then compare project usage for the same period. If your directory doesn’t trigger session context, ask your agent to load `knowledge-update` directly.
+
+To find ways to reduce costs in a deployed project, install the standalone [`vercel-optimize` skill](https://github.com/vercel-labs/agent-skills/tree/main/skills/vercel-optimize) in the linked project directory:
 
 ```bash
 npx skills add vercel-labs/agent-skills --skill vercel-optimize

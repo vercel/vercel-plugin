@@ -1,6 +1,6 @@
 ---
 name: knowledge-update
-description: Corrects outdated LLM knowledge about the Vercel platform and introduces new products. Injected at session start.
+description: Corrects outdated Vercel platform knowledge and covers new products, team billing, invoices, and project usage. Injected at session start.
 metadata:
   priority: 10
   sessionStart: true
@@ -70,9 +70,12 @@ export const config: VercelConfig = {
 
 ## Vercel pricing and spend
 
-- For public plan features, use `vercel pricing`. For a team's bill, confirm the team and start with `vercel billing overview --json` for the plan, billing cycle, and balance due.
-- For past charges, run `vercel billing invoices list --json`, then `vercel billing invoices inspect <INVOICE_ID> --json` with the full ID for the requested period. For the next bill, `vercel billing invoices upcoming --json` is an estimate. Missing invoice access does not mean zero spend.
-- To find what drove spend, use `vercel billing usage --group-by project --since <START> --until <END> --json` for the same period. Usage costs are before credits and discounts, not invoice totals. For project-level savings, use the standalone `vercel-optimize` skill. If missing, offer `npx skills add vercel-labs/agent-skills --skill vercel-optimize`. Keep the investigation read-only: no purchases or plan changes.
+- `vercel pricing` lists public plan features. For bills, confirm the team and pass `--scope <TEAM>` to every billing command. Stay read-only.
+- Start with `vercel billing overview --json` for the unpaid balance. Without invoice access, `billing.balance` is null, not zero.
+- Past charges: run `vercel billing invoices list --json`, then `vercel billing invoices inspect <INVOICE_ID> --json` with each relevant full ID. Compare line items across periods to explain increases.
+- `vercel billing invoices upcoming --json` estimates the next bill for active paid subscriptions.
+- For project costs, run `vercel billing usage --group-by project --since <START> --until <END> --json` with the line item's UTC timestamps. Costs are before credits and discounts, not invoice totals.
+- For project savings, offer the standalone `vercel-optimize` skill. Ask before installing it.
 
 ## New products LLMs may not know about
 
