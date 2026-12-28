@@ -116,7 +116,7 @@ Cold start latency > 1s?
 ├─ `maxDuration` does NOT apply to the Edge runtime — there is no way to raise this
 ├─ Recommended fix: drop `runtime = 'edge'` and run on Node.js
 │  └─ Node.js gives you 300s by default, 800s on Pro/Ent, 1800s in the beta
-└─ On Next.js 16.3+, `runtime = 'edge'` is unsupported — migration is required there
+└─ On Next.js 16.3+, `runtime = 'edge'` is deprecated — migration is required there
 ```
 
 ### 3. Environment Variable Issues
