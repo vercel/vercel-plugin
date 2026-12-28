@@ -24,7 +24,7 @@ Common Marketplace & Connect findings:
 
 ## Layer 2: Project Environment Variable Patterns (Names Only)
 
-Inspect **names and target environments only** with `vercel env ls --format json`. Never print or copy secret values into prompts, logs, or committed files.
+Inspect **names and target environments only** with `vercel env ls` (table output omits values; avoid raw `vercel env ls --format json` during discovery because plain-text env values can appear in JSON output). Never print or copy secret values into prompts, logs, or committed files.
 
 | Env Var Pattern | Inferred Service | Suggested Read-Only Scope |
 |---|---|---|

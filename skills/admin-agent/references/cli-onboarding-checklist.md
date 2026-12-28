@@ -31,8 +31,8 @@ vercel connect list --all-projects --format=json
 # Marketplace integrations installed on the team
 vercel integration installations --format json
 
-# Env var names and targets (metadata only — never display secret values)
-vercel env ls --format json
+# Env var names and targets (table output avoids printing plain-text values into transcripts)
+vercel env ls
 ```
 
 ## 3. Create & Attach Approved Connectors
@@ -49,14 +49,14 @@ vercel connect create <service> --help
 # Create connector (surface any returned OAuth URL and wait for user consent)
 vercel connect create <service> --name <project>-admin
 
-# Attach to Preview and Production environments
-vercel connect attach <connector-uid> -e production -e preview
+# Attach to Production, Preview, and Development (development is required for local vercel env pull OIDC auth)
+vercel connect attach <connector-uid> -e production -e preview -e development
 ```
 
 If the connector needs inbound webhooks (such as a Slack channel for an eve admin agent):
 
 ```bash
-vercel connect attach <connector-uid> -e production -e preview --triggers --trigger-path /eve/v1/slack
+vercel connect attach <connector-uid> -e production -e preview -e development --triggers --trigger-path /eve/v1/slack
 ```
 
 If the caller cannot create connectors directly on a Pro or Enterprise team:

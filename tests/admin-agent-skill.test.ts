@@ -40,7 +40,12 @@ describe("admin-agent skill", () => {
     expect(skill).toContain("Phase 1: Auto-Discover Project Context");
     expect(skill).toContain("Phase 2: Present the HITL Approval Plan");
     expect(skill).toContain("vercel connect list --format=json");
-    expect(skill).toContain("vercel connect attach");
+    expect(skill).toContain("vercel connect attach <connector-uid> -e production -e preview -e development");
+    expect(skill).toContain("vercel env ls\n");
+    const bashFences = [...skill.matchAll(/```bash\n([\s\S]*?)```/g)].map((m) => m[1]);
+    for (const fence of bashFences) {
+      expect(fence).not.toContain("vercel env ls --format json");
+    }
     expect(skill).toContain("vercel env pull");
     expect(skill).toContain("vercel curl");
     expect(skill).toMatch(/read-only/i);

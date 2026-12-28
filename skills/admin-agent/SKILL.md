@@ -126,9 +126,9 @@ Run read-only discovery across both **Vercel project metadata** (via the Vercel 
    vercel connect list --format=json
    vercel connect list --all-projects --format=json
    vercel integration installations --format json
-   vercel env ls --format json
+   vercel env ls
    ```
-   - Record **variable names and target environments only** from `vercel env ls`. Never print, log, or commit raw env var values.
+   - Use table output (`vercel env ls`) rather than `--format json` during discovery—`vercel env ls --format json` can return plain-text variable values into the agent transcript before user approval. Record **variable names and target environments only**, and never print, log, or commit raw env var values.
    - Note which connectors are already attached to the project vs. available at the team level (`--all-projects`).
 
 3. **Scan the codebase & HTML for unlinked services:**
@@ -172,12 +172,12 @@ vercel connect create <service> --help
 # 3. Create the connector (opens or prints OAuth URL when browser consent is needed)
 vercel connect create <service> --name <project>-admin
 
-# 4. Attach to the linked project for Preview and Production
-vercel connect attach <connector-uid> -e production -e preview
+# 4. Attach to the linked project (include development when testing locally via vercel env pull)
+vercel connect attach <connector-uid> -e production -e preview -e development
 ```
 
 - When `vercel connect create` or authorization prints a browser URL, **show the URL to the user and wait** for them to complete provider consent. Never invent flags or bypass consent.
-- For team-level connectors found in Phase 1 (`--all-projects`), skip `create` and run `vercel connect attach <connector-uid> -e production -e preview`.
+- For team-level connectors found in Phase 1 (`--all-projects`), skip `create` and run `vercel connect attach <connector-uid> -e production -e preview -e development` (omit `-e production` or use separate connectors when isolating non-production from production).
 - If the user lacks permission to create connectors on a Pro/Enterprise team, offer `vercel connect requests create --name <name> --data @manifest.json` (CLI 68.3.0+) so a team admin can approve it.
 - Keep production and preview provider credentials isolated when the external service has separate staging/prod workspaces.
 
