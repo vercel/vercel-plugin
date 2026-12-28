@@ -36,6 +36,15 @@ opencode plugin add github:vercel/vercel-plugin
 
 OpenCode loads the same skills, agents, commands (`/vercel:deploy`, `/vercel:env`, `/vercel:status`, `/vercel:bootstrap`), session context, and Vercel MCP server. Run `/mcps` in OpenCode to sign in to the MCP server. Node.js and Bun are not needed for OpenCode.
 
+For Codex, add this repository as a plugin marketplace, then install the plugin from it:
+
+```bash
+codex plugin marketplace add vercel/vercel-plugin
+codex plugin add vercel@vercel
+```
+
+Codex loads the plugin's skills. You do not need a ChatGPT sign-in.
+
 ## What It Does
 
 This plugin gives AI agents a **relational knowledge graph** of the Vercel ecosystem plus a bundled skill library covering products, libraries, CLI, APIs, and workflows.
