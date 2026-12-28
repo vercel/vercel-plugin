@@ -170,6 +170,16 @@ describe("inject-claude-md", () => {
     expect(stdout).not.toMatch(/Node\.js 18 is deprecated\./);
   });
 
+  test("session start routes spend questions through billing before project optimization", async () => {
+    const { code, stdout } = await runSessionStart({ session_id: "inject-spend" });
+    expect(code).toBe(0);
+    expect(stdout).toContain("vercel billing invoices list --json");
+    expect(stdout).toContain("vercel billing invoices inspect <INVOICE_ID> --json");
+    expect(stdout).toContain("vercel billing invoices upcoming --json");
+    expect(stdout).toContain("npx skills add vercel-labs/agent-skills --skill vercel-optimize");
+    expect(stdout.indexOf("vercel billing invoices inspect")).toBeLessThan(stdout.indexOf("vercel-optimize"));
+  });
+
   test("session-start knowledge updates state documented product status", async () => {
     const { code, stdout } = await runSessionStart({ session_id: "inject-knowledge-status" });
     expect(code).toBe(0);

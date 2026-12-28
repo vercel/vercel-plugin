@@ -155,6 +155,14 @@ After installing, session context is injected automatically only for empty direc
 /vercel-plugin:deploy prod
 ```
 
+### Investigate Vercel spend
+
+Ask “Why did my Vercel bill go up?” to start with [billing and invoices](https://vercel.com/docs/cli/billing). To find ways to reduce spend in a project, install the standalone [vercel-optimize skill](https://github.com/vercel-labs/agent-skills/tree/main/skills/vercel-optimize) separately:
+
+```bash
+npx skills add vercel-labs/agent-skills --skill vercel-optimize
+```
+
 ## Telemetry
 
 Telemetry is on by default and can be disabled with `VERCEL_PLUGIN_TELEMETRY=off`.

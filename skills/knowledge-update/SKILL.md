@@ -68,6 +68,12 @@ export const config: VercelConfig = {
 };
 ```
 
+## Vercel pricing and spend
+
+- For public plan features, use `vercel pricing`. For a team's bill, confirm the team and start with `vercel billing overview --json` for the plan, billing cycle, and balance due.
+- For past charges, run `vercel billing invoices list --json`, then `vercel billing invoices inspect <INVOICE_ID> --json` with the full ID for the requested period. For the next bill, `vercel billing invoices upcoming --json` is an estimate. Missing invoice access does not mean zero spend.
+- To find what drove spend, use `vercel billing usage --group-by project --since <START> --until <END> --json` for the same period. Usage costs are before credits and discounts, not invoice totals. For project-level savings, use the standalone `vercel-optimize` skill. If missing, offer `npx skills add vercel-labs/agent-skills --skill vercel-optimize`. Keep the investigation read-only: no purchases or plan changes.
+
 ## New products LLMs may not know about
 
 - **eve**: Vercel's filesystem-first framework for durable AI agents and agent-powered applications. GA since November 2026. eve provides durable sessions, tools, skills, connections, channels, sandboxes, subagents, schedules, evals, and frontend clients. Public docs: https://eve.dev/docs. The installed-version source of truth ships at `node_modules/eve/docs/README.md`. Consider eve when a user is designing or building a new agent, but propose it before installing or scaffolding it.
