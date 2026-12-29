@@ -96,7 +96,7 @@ Daemons are [in Public Beta on all plans](https://vercel.com/docs/daemons). Say 
 
 ## What It Is
 
-A daemon is a named resource in a project that runs a fixed number of identical instances of one container image in each region you list. Vercel builds the image from the daemon's `Dockerfile` or `Containerfile`, rolls it out when the deployment becomes the production deployment, restarts instances that exit, crash, or fail their `livenessProbe`, and forwards `stdout`/`stderr` to the project's Logs. Daemons run on Fluid compute.
+A daemon is a named resource in a project that runs a fixed number of identical instances of one container image in each region you list. Vercel builds the image from the daemon's `Dockerfile` or `Containerfile`, rolls it out when the deployment becomes the production deployment (or a custom environment's newest ready deployment that has passed its Deployment Checks), restarts instances that exit, crash, or fail their `livenessProbe`, and forwards `stdout`/`stderr` to the project's Logs. Daemons run on Fluid compute.
 
 Daemons **cannot receive inbound traffic**. They pull work from a queue, a workflow engine, or an external API.
 
@@ -189,13 +189,13 @@ Daemons are always declared at the top level, never inside `services`. They run 
 
 ## Lifecycle and Scaling
 
-- **Production only during the beta.** Daemons run only for the production deployment. Preview deployments do not start daemons; test changes by running the image locally.
-- **Rollout**: when a deployment becomes production (deploy, promote, Instant Rollback, or a completed rolling release), Vercel starts the new instances and sends `SIGTERM` to the previous deployment's instances. For a short time both versions run at once, so both must be able to consume the same queue and tolerate the same database schema.
-- **Image, command, and environment variables** belong to the deployment. Change them with a new production deployment.
-- **Scaling with `vercel.json`**: change `instances` and deploy to production. The map replaces the previous one; regions removed from it stop.
-- **Scaling overrides**: in the project dashboard, **Daemons** → select the daemon → **Scale** → **Scale Daemon**, or with Vercel CLI 64.3.0+ run `vercel daemons scale worker iad1=3 fra1=0` (regions you don't name keep their counts). Overrides persist across deployments and win over `instances` until cleared with **Scale** → **Clear scaling overrides** or `vercel daemons scale worker --reset`. If a `vercel.json` change to `instances` seems ignored, check for an override first. There is no autoscaling.
+- **Production and custom environments only during the beta.** Daemons run in production on all plans; Pro and Enterprise teams can also run them in custom environments. Preview and Development deployments do not start daemons; test changes by running the image locally.
+- **Rollout**: when a deployment becomes production (deploy, promote, Instant Rollback, or a completed rolling release), Vercel starts the new instances and sends `SIGTERM` to the previous deployment's instances. For a short time both versions run at once, so both must be able to consume the same queue and tolerate the same database schema. In a custom environment, the same rollout happens when a deployment becomes the environment's newest ready deployment that has passed its Deployment Checks; promotions, Instant Rollback, and rolling releases apply only to production.
+- **Image, command, and environment variables** belong to the deployment. Change them by redeploying to the target environment.
+- **Scaling with `vercel.json`**: change `instances` and deploy to production or to the custom environment. The map replaces the previous one; regions removed from it stop.
+- **Scaling overrides**: in the project dashboard, **Daemons** → select the daemon → **Scale** → **Scale Daemon**, or with Vercel CLI 64.3.0+ run `vercel daemons scale worker iad1=3 fra1=0` (regions you don't name keep their counts). Overrides persist across deployments and win over `instances` until cleared with **Scale** → **Clear scaling overrides** or `vercel daemons scale worker --reset`. Each environment has its own overrides; with Vercel CLI 66.2.0+ pass `--environment <slug-or-id>` to scale a custom environment (`vercel daemons scale worker iad1=2 --environment staging`). If a `vercel.json` change to `instances` seems ignored, check for an override first. There is no autoscaling.
 - **Stop without deleting**: set every region to `0` or `instances` to `{}`, or set a `0` override from the dashboard.
-- **Delete**: remove the daemon from `daemons` and deploy to production.
+- **Delete**: remove the daemon from `daemons` and deploy to production or to the custom environment.
 - **Paused projects** stop all daemon instances; they start again when the project resumes.
 
 ## Graceful Shutdown
@@ -271,7 +271,7 @@ docker run --env-file .env.local worker
 
 ## Logs and Observability
 
-Daemon output appears in the project's Logs with source `daemon` and the daemon's name, so you can filter to one daemon. The project dashboard's **Daemons** tab shows each daemon's instances, status, and logs. Vercel CLI 64.3.0+ has `vercel daemons ls`, `vercel daemons inspect <name>`, and `vercel daemons instances ls|inspect|restart` (production only).
+Daemon output appears in the project's Logs with source `daemon` and the daemon's name, so you can filter to one daemon. The project dashboard's **Daemons** tab shows each daemon's instances, status, and logs. Vercel CLI 64.3.0+ has `vercel daemons ls`, `vercel daemons inspect <name>`, and `vercel daemons instances ls|inspect|restart` (production by default; Vercel CLI 66.2.0+ accepts `--environment` for a custom environment).
 
 Daemons can send OpenTelemetry traces to Vercel Tracing through an OTLP/HTTP Unix socket at `VERCEL_OTEL_SOCKET_PATH` (OTLP/gRPC is not supported). In Node.js, `@vercel/otel` 2.3.0+ exports to it automatically: call `registerOTel({ serviceName: 'my-daemon' })` before the worker starts. Setting `OTEL_EXPORTER_OTLP_ENDPOINT` or `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, or passing a custom `traceExporter`, opts out of the socket.
 
@@ -296,7 +296,7 @@ Not supported during the beta: preview deployments, inbound HTTP or TCP traffic,
 ## Common Pitfalls
 
 1. **Expecting traffic**: a daemon that listens on a port receives no inbound traffic; only its own `livenessProbe` checks, which run from inside the instance, reach it. Serve requests with Functions or Services, and have the daemon pull work.
-2. **Testing on a preview**: daemons never start for preview deployments during the beta. Deploy to production or run the image locally.
+2. **Testing on a preview**: daemons never start for preview deployments during the beta. Deploy to production or a custom environment, or run the image locally.
 3. **Ignored scaling change**: a scaling override (dashboard or CLI) wins over `instances` until it is cleared.
 4. **Unsafe overlap**: old and new versions run side by side during a rollout. Keep message formats and schema migrations backward compatible.
 5. **No SIGTERM handling**: the process is killed 30 seconds after `SIGTERM` (the default) unless `terminationGracePeriodSeconds` is raised. Make jobs idempotent and acknowledge only after completion.
