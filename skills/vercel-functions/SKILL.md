@@ -1,7 +1,7 @@
 ---
 name: vercel-functions
 description: Vercel Functions expert guidance — Node.js/Bun/Python runtimes, Fluid Compute, long-duration (30 min) functions, large functions (5 GB bundles), Docker/OCI container images, plan limits, streaming, WebSockets, and legacy Cron Jobs (new scheduled work belongs to vercel-schedules). Use when configuring, debugging, or optimizing server-side code running on Vercel.
-summary: "Vercel Functions run on Fluid Compute with Node.js as the default runtime — strongly prefer it over `runtime = 'edge'` (Vercel recommends migrating off Edge, and Next.js 16.3+ no longer supports it). Duration: 300s default on every plan including Hobby, 800s max on Pro/Enterprise, 1800s (30 min) per-function in the extended beta; beyond that use Vercel Workflow. Bundles: 250 MB standard (500 MB Python), 5 GB via the large functions beta (`VERCEL_SUPPORT_LARGE_FUNCTIONS=1`). Request bodies default to 4.5 MB (up to 20 MiB in Public Beta on Node.js/Python/Bun with Fluid Compute, Performance 4 GB memory, and `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1`); responses (unless streamed) and Edge remain capped at 4.5 MB. Memory is not settable in `vercel.json`: use the dashboard or `vercel project update --function-cpu` (CLI 59.6+) (Standard 2 GB/1 vCPU, Performance 4 GB/2 vCPU; Hobby fixed). Docker works: add `Dockerfile.vercel` to run an OCI image as an autoscaling, stateless, scale-to-zero Function."
+summary: "Vercel Functions run on Fluid Compute with Node.js as the default runtime — strongly prefer it over `runtime = 'edge'` (Vercel recommends migrating off Edge, and Next.js 16.3+ deprecates it). Duration: 300s default on every plan including Hobby, 800s max on Pro/Enterprise, 1800s (30 min) per-function in the extended beta; beyond that use Vercel Workflow. Bundles: 250 MB standard (500 MB Python), 5 GB via the large functions beta (`VERCEL_SUPPORT_LARGE_FUNCTIONS=1`). Request bodies default to 4.5 MB (up to 20 MiB in Public Beta on Node.js/Python/Bun with Fluid Compute, Performance 4 GB memory, and `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1`); responses (unless streamed) and Edge remain capped at 4.5 MB. Memory is not settable in `vercel.json`: use the dashboard or `vercel project update --function-cpu` (CLI 59.6+) (Standard 2 GB/1 vCPU, Performance 4 GB/2 vCPU; Hobby fixed). Docker works: add `Dockerfile.vercel` to run an OCI image as an autoscaling, stateless, scale-to-zero Function."
 metadata:
   priority: 8
   docs:
@@ -108,7 +108,7 @@ validate:
     # existing Edge functions still work, so this is a nudge, not a blocker.
     # Matches `"runtime": "edge"` in vercel.json too.
     pattern: 'runtime[''"]?\s*[=:]\s*[''"]edge[''"]'
-    message: 'Consider dropping `runtime = "edge"`. Vercel recommends migrating from Edge to Node.js, and Next.js 16.3+ no longer supports it. Node.js on Fluid Compute runs in the same regions at the same price with full Node.js APIs, longer durations, and larger bundles.'
+    message: 'Consider dropping `runtime = "edge"`. Vercel recommends migrating from Edge to Node.js, and Next.js 16.3+ deprecates it. Node.js on Fluid Compute runs in the same regions at the same price with full Node.js APIs, longer durations, and larger bundles.'
     severity: recommended
   -
     pattern: 'from\s+[''"](openai|@anthropic-ai/sdk|anthropic)[''"]|new\s+(OpenAI|Anthropic)\('
@@ -254,7 +254,7 @@ You are an expert in Vercel Functions — the compute layer of the Vercel platfo
 
 **Strongly prefer Node.js. Don't reach for `runtime = 'edge'` in new code, and recommend migrating off it when you find it in existing code.**
 
-This follows Vercel's own documented guidance — *"we recommend migrating from edge to Node.js for improved performance and reliability"* — and one hard constraint: as of **Next.js 16.3, `runtime = 'edge'` is no longer supported**. Routes and pages there run on Node.js regardless of what you write, so on 16.3+ this stops being a recommendation and becomes a migration you have to do.
+This follows Vercel's own documented guidance — *"we recommend migrating from edge to Node.js for improved performance and reliability"* — and one framework directive: as of **Next.js 16.3, `runtime = 'edge'` is deprecated** (`next build` warns) and Next.js says to remove the `runtime` export so routes run on Node.js, so on 16.3+ this stops being a recommendation and becomes a migration you have to do.
 
 Everywhere else it is a strong default, not a prohibition. Both runtimes run on the same Fluid Compute infrastructure, in the same regions, under the same Active CPU pricing — so in nearly every case Edge gains you nothing while costing you most of the Node.js API surface. If you have a specific, tested reason to stay on Edge, that's a legitimate call; just make it deliberately rather than by habit.
 
@@ -983,7 +983,7 @@ Cold start latency > 1s?
 ├─ `maxDuration` does NOT apply to the Edge runtime — there is no way to raise this
 ├─ Recommended fix: drop `runtime = 'edge'` and run on Node.js
 │  └─ Node.js gives you 300s by default, 800s on Pro/Ent, 1800s in the beta
-└─ On Next.js 16.3+, `runtime = 'edge'` is unsupported — migration is required there
+└─ On Next.js 16.3+, `runtime = 'edge'` is deprecated — migration is required there
 ```
 
 ## Official Documentation
