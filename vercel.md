@@ -225,7 +225,7 @@ AI SDK (v7, TypeScript)                    ⤳ skill: ai-sdk  📖 docs: https:/
 ├── Core
 │   ⊃ generateText / streamText
 │   ⊃ generateText / streamText with Output.object() (structured output)
-│   ⊃ generateImage / editImage (image-only models)
+│   ⊃ generateImage (image-only models; edits pass prompt: { images, text, mask })
 │   ⊃ Image generation via multimodal LLMs (generateText → result.files)
 │   ⊃ embed / embedMany (vector embeddings)
 │   ⊃ rerank (relevance reordering)
