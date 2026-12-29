@@ -102,7 +102,7 @@ To run Routing Middleware (and all Vercel Functions) on Bun, add `bunVersion` to
 }
 ```
 
-Set the middleware runtime to `nodejs` — Bun replaces the Node.js runtime transparently:
+With `middleware.ts`, also set the middleware runtime to `nodejs` (in Next.js `proxy.ts`, omit `runtime`; setting it causes an error) — Bun replaces the Node.js runtime transparently:
 
 ```ts
 export const config = {
