@@ -2,15 +2,17 @@
 
 Use these commands for infrastructure attached to a Vercel project: cache, cron jobs, deploy hooks, Git connections, Edge Config, redirects, custom environments, and rolling releases.
 
+For a cache purge, hard cache deletion, hook deletion, Git disconnect or Global Config deletion, show the user the CLI preview. After approval, run the printed command with `--confirm-name`. Preserve any `--scope` and `--effects-digest` values.
+
 ## Cache
 
 ```bash
-vercel cache purge --type cdn --yes
-vercel cache invalidate --tag mytag --yes
-vercel cache dangerously-delete --tag old-data --yes
+vercel cache purge --type cdn
+vercel cache invalidate --tag mytag
+vercel cache dangerously-delete --tag old-data
 ```
 
-`dangerously-delete` is destructive. Confirm intent before running it.
+Purge and hard deletion both name the project and require the digest from the preview. Invalidation marks entries stale and needs no approval.
 
 ## Cron Jobs
 
@@ -27,7 +29,7 @@ vercel crons run /api/cron
 ```bash
 vercel deploy-hooks ls --format json
 vercel deploy-hooks create cms-rebuild --ref main
-vercel deploy-hooks rm <hook-id> --yes
+vercel deploy-hooks delete <hook-id>         # confirm the hook ID
 ```
 
 Deploy hook URLs can trigger deployments. Treat them as secrets when presenting output.
@@ -37,7 +39,7 @@ Deploy hook URLs can trigger deployments. Treat them as secrets when presenting 
 ```bash
 vercel git connect
 vercel git connect https://github.com/user/repo.git
-vercel git disconnect --yes
+vercel git disconnect                         # confirm the project name
 ```
 
 Verify the linked project and scope before changing Git connections.
@@ -51,7 +53,7 @@ vercel edge-config get flags --format json
 vercel edge-config items flags --format json
 vercel edge-config update flags --patch '{"items":[{"operation":"upsert","key":"enabled","value":false}]}' --format json
 vercel edge-config tokens flags --add read-only --format json
-vercel edge-config rm flags --yes
+vercel global-config delete flags             # confirm the store slug or ID
 ```
 
 Token values and config contents may be sensitive. Avoid broad dumps unless needed.

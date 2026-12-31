@@ -13,11 +13,13 @@ vercel connect list --all-projects
 vercel connect list --type slack
 vercel connect list --search linear --limit 10
 vercel connect attach <connector-id-or-uid> -e production -e preview --yes
-vercel connect detach <connector-id-or-uid> --yes
+vercel connect detach <connector-id-or-uid>
 vercel connect token <connector-id-or-uid> --format=json
 vercel connect open <connector-id-or-uid>
-vercel connect remove <connector-id-or-uid> --disconnect-all --yes
+vercel connect delete <connector-id-or-uid> --disconnect-all
 ```
+
+For detach or deletion, show the user the effects and run the printed command only after approval. `--confirm-name` takes the project name for detach and the connector ID for deletion. Keep any `--effects-digest` when disconnecting projects.
 
 ## `connect token` — Subject and Scopes
 

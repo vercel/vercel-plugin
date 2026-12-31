@@ -55,7 +55,7 @@ Changes take effect on the next deployment.
 vercel microfrontends remove-from-group
 ```
 
-After removal, update `microfrontends.json` in the default app to remove the project's entry — if it's still referenced, the CLI warns you and asks for an extra confirmation; in a non-interactive environment, pass `--yes` or the removal fails.
+If `microfrontends.json` still references the project, the preview warns that the other projects will fail to deploy. Show the user the effects and run the printed command with `--confirm-name <project-name>` only after approval. After removal, delete the project’s entry from the default app’s `microfrontends.json`.
 
 **Dashboard:**
 1. Remove the microfrontend from `microfrontends.json` in the default app
@@ -75,6 +75,8 @@ vercel microfrontends delete-group
 # or pre-select the group with a flag:
 vercel microfrontends delete-group --group="My Group"
 ```
+
+Agents must specify `--group`. Show the user the preview. After approval, run the printed command with its `--confirm-name` (group name or ID), `--scope` and `--effects-digest`.
 
 **Dashboard:** in team **Settings** → **Microfrontends** (or the default app's **Microfrontends** settings), open the group's menu and select **Delete Group** — no need to remove projects first.
 

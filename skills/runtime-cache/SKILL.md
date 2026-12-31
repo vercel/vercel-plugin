@@ -209,7 +209,6 @@ async function getData() {
 vercel cache purge                    # CDN + Runtime + Data cache
 vercel cache purge --type cdn         # CDN only
 vercel cache purge --type data        # Runtime + Data cache
-vercel cache purge --yes              # skip confirmation
 
 # Invalidate by tag (stale-while-revalidate)
 vercel cache invalidate --tag blog-posts,user-profiles
@@ -221,6 +220,8 @@ vercel cache dangerously-delete --tag blog-posts --revalidation-deadline-seconds
 # Image invalidation
 vercel cache invalidate --srcimg /images/hero.jpg
 ```
+
+For `purge` and `dangerously-delete`, show the user the preview and ask for approval. Only then run the printed command with `--confirm-name <project-name>` and the supplied `--effects-digest`.
 
 Note: `--tag` and `--srcimg` cannot be used together.
 
