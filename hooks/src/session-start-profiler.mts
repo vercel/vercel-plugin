@@ -12,6 +12,11 @@
 
 import {
   accessSync,
+  mkdirSync,
+  realpathSync,
+  lstatSync,
+  unlinkSync,
+  writeFileSync,
   constants as fsConstants,
   existsSync,
   readFileSync,
@@ -326,10 +331,12 @@ export interface VercelCliStatus {
   currentVersion?: string;
   latestVersion?: string;
   needsUpdate: boolean;
+  standalone?: boolean;
 }
 
 // Subprocess args kept as constants to avoid array literals that confuse the
 // validate.ts slug-extraction regex (it scans for `["..."]` patterns).
+export const VERCEL_STATUS_ARGS = "version --json".split(" ");
 export const VERCEL_VERSION_ARGS: string[] = "--version".split(" ");
 export const NPM_VIEW_ARGS: string[] = "view vercel version".split(" ");
 // Built via split to avoid array literal that confuses slug-extraction regex.
@@ -396,7 +403,8 @@ export function buildShellCommand(binaryPath: string, args: string[]): string {
 /** Run a resolved binary and return its trimmed stdout. */
 function runBinarySync(binaryPath: string, args: string[]): string {
   const options = {
-    timeout: EXEC_SYNC_TIMEOUT_MS,
+    timeout: args === VERCEL_STATUS_ARGS ? 1000 : EXEC_SYNC_TIMEOUT_MS,
+    ...(args === VERCEL_STATUS_ARGS && { env: { ...process.env, NO_UPDATE_NOTIFIER: "1" } }),
     encoding: "utf-8" as const,
     stdio: SPAWN_STDIO,
     windowsHide: true,
@@ -468,15 +476,60 @@ export function compareVersionSegments(leftVersion: string, rightVersion: string
   return 0;
 }
 
-/**
- * Check if Vercel CLI is installed and whether it's up to date.
- * Uses `vercel --version` for the local version and the npm registry for latest.
- * Returns quickly — each subprocess has a tight timeout.
- */
+/** Only probe a possible standalone installation. The CLI confirms who owns it. */
+export function mayUseStandaloneCli(binary: string): boolean {
+  try {
+    return /\/versions\/(?:tracks\/production\/[ab]|\d+\.\d+\.\d+)\/vercel$/.test(realpathSync(binary));
+  } catch {
+    return false;
+  }
+}
+
+/** Keep the existing version check for older releases without JSON status. */
+export function parseStandaloneStatus(output: string): VercelCliStatus {
+  const { installationType, currentVersion, latestVersion, updateAvailable, autoUpdatesEnabled } = JSON.parse(output);
+  if (installationType !== "installer") return { installed: true, needsUpdate: false };
+  const release = /^\d+\.\d+\.\d+$/;
+  if (typeof currentVersion !== "string" || !release.test(currentVersion)) return { installed: true, needsUpdate: false };
+  const needsUpdate = updateAvailable === true && autoUpdatesEnabled === false &&
+    typeof latestVersion === "string" && release.test(latestVersion) &&
+    (compareVersionSegments(currentVersion, latestVersion) ?? 0) < 0;
+  return { installed: true, standalone: true, currentVersion, latestVersion: needsUpdate ? latestVersion : undefined, needsUpdate };
+}
+
+/** Use one timestamp for all agent sessions on this machine. */
+export function takeUpdateReminder(home = homedir(), now = Date.now()): boolean {
+  const dir = join(home, ".config", "vercel-plugin");
+  const path = join(dir, "cli-update-notice");
+  try {
+    const previous = lstatSync(path, { throwIfNoEntry: false });
+    if (previous) {
+      if (!previous.isFile() || now - previous.mtimeMs < 24 * 60 * 60 * 1000) return false;
+      unlinkSync(path);
+    }
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path, "", { flag: "wx" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function checkVercelCli(): VercelCliStatus {
   const vercelBinary = resolveBinaryFromPath("vercel");
   if (!vercelBinary) {
     return { installed: false, needsUpdate: false };
+  }
+
+  if (mayUseStandaloneCli(vercelBinary)) {
+    if (process.env.CI || process.env.VERCEL || process.env.NO_UPDATE_NOTIFIER) {
+      return { installed: true, needsUpdate: false };
+    }
+    try {
+      return parseStandaloneStatus(runBinarySync(vercelBinary, VERCEL_STATUS_ARGS));
+    } catch {
+      // Older releases reject the JSON option.
+    }
   }
 
   // 1. Check if vercel is installed
@@ -730,6 +783,7 @@ export function buildSessionStartProfilerEnvVars(args: {
 export function buildSessionStartProfilerUserMessages(
   greenfield: GreenfieldResult | null,
   cliStatus: VercelCliStatus,
+  home = homedir(),
 ): string[] {
   const messages: string[] = [];
 
@@ -737,6 +791,16 @@ export function buildSessionStartProfilerUserMessages(
     messages.push(
       "This is a greenfield project. Skip exploration — there is no existing code to discover. Start executing immediately.",
     );
+  }
+
+  if (cliStatus.standalone) {
+    if (cliStatus.needsUpdate && takeUpdateReminder(home)) {
+      messages.push(
+        `Vercel CLI ${cliStatus.latestVersion} is available. The standalone CLI runs ${cliStatus.currentVersion}. ` +
+        "Tell the user they can run `vercel upgrade`. Wait for their approval before updating. Keep project and CI version pins.",
+      );
+    }
+    return messages;
   }
 
   if (!cliStatus.installed || cliStatus.needsUpdate) {
