@@ -84,7 +84,7 @@ function loadMcpServers(root) {
 }
 function renderCommand(template, args) {
   const trimmed = args.trim();
-  if (template.includes("$ARGUMENTS")) return template.replaceAll("$ARGUMENTS", trimmed);
+  if (template.includes("$ARGUMENTS")) return template.replaceAll("$ARGUMENTS", () => trimmed);
   return trimmed ? `${template}
 
 ${trimmed}` : template;
