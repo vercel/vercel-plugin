@@ -22,8 +22,9 @@ var KEY_SKILL_MAP = {
   services: ["vercel-services"],
   // Daemons
   daemons: ["daemons"],
-  // Schedules
+  // Schedules (legacy Cron Jobs `crons` migrate to Schedules)
   schedules: ["vercel-schedules"],
+  crons: ["vercel-schedules"],
   // Vercel CI
   ci: ["vercel-ci"]
 };
