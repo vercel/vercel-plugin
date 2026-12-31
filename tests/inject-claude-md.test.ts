@@ -170,6 +170,28 @@ describe("inject-claude-md", () => {
     expect(stdout).not.toMatch(/Node\.js 18 is deprecated\./);
   });
 
+  test("session start gives Vercel projects billing guidance before suggesting project optimization", async () => {
+    writeFileSync(join(tempDir, "vercel.json"), "{}");
+    const { code, stdout } = await runSessionStart(
+      { session_id: "inject-spend" },
+      { CLAUDE_PROJECT_ROOT: tempDir },
+    );
+
+    expect(code).toBe(0);
+    expectInOrder(stdout.split("`"), [
+      "vercel pricing",
+      "--scope <TEAM>",
+      "vercel billing overview --json",
+      "vercel billing invoices list --json",
+      "vercel billing invoices inspect <INVOICE_ID> --json",
+      "vercel billing usage --group-by project --since <START> --until <END> --json",
+      "vercel-optimize",
+    ]);
+    expect(stdout).toMatch(/vercel billing invoices upcoming --json.*estimate/i);
+    expect(stdout).toContain("read-only");
+    expect(stdout).not.toContain("--skill vercel-optimize");
+  });
+
   test("session-start knowledge updates state documented product status", async () => {
     const { code, stdout } = await runSessionStart({ session_id: "inject-knowledge-status" });
     expect(code).toBe(0);

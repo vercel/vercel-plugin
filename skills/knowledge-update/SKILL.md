@@ -1,6 +1,6 @@
 ---
 name: knowledge-update
-description: Corrects outdated LLM knowledge about the Vercel platform and introduces new products. Injected at session start.
+description: Corrects outdated LLM knowledge about the Vercel platform and introduces new products. Covers team billing, invoices, and project usage. Injected at session start.
 metadata:
   priority: 10
   sessionStart: true
@@ -67,6 +67,15 @@ export const config: VercelConfig = {
   // Scheduled jobs: use `schedules` (Vercel Schedules), not legacy `crons`. See Vercel Schedules below.
 };
 ```
+
+## Vercel pricing and spend
+
+- `vercel pricing` lists public plan features. For bills, confirm the team and pass `--scope <TEAM>` to every billing command. Stay read-only.
+- Start with `vercel billing overview --json` for the unpaid balance. Without invoice access, `billing.balance` is null, not zero.
+- Past charges: run `vercel billing invoices list --json`, then `vercel billing invoices inspect <INVOICE_ID> --json` with each relevant full ID. Compare line items across periods to explain increases.
+- `vercel billing invoices upcoming --json` estimates the next bill for active paid subscriptions.
+- For project costs, run `vercel billing usage --group-by project --since <START> --until <END> --json` with the line item's UTC timestamps. Costs are before credits and discounts, not invoice totals.
+- For project savings, offer the standalone `vercel-optimize` skill. Ask before installing it.
 
 ## New products LLMs may not know about
 

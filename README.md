@@ -166,6 +166,16 @@ After installing, session context is injected automatically only for empty direc
 /vercel-plugin:deploy prod
 ```
 
+### Investigate Vercel spend
+
+Ask “Why did my Vercel bill go up?” The `knowledge-update` skill gives your agent guidance at session start: check the team’s [invoice line items](https://vercel.com/docs/cli/billing#inspect), then compare project usage for the same period. If your directory doesn’t trigger session context, ask your agent to load `knowledge-update` directly.
+
+To find ways to reduce costs in a deployed project, install the standalone [`vercel-optimize` skill](https://github.com/vercel-labs/agent-skills/tree/main/skills/vercel-optimize) in the linked project directory:
+
+```bash
+npx skills add vercel-labs/agent-skills --skill vercel-optimize
+```
+
 ## Telemetry
 
 Telemetry is on by default and can be disabled with `VERCEL_PLUGIN_TELEMETRY=off`.
