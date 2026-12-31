@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach, afterEach } from "bun:test";
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync } from "node:fs";
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync, appendFileSync, readFileSync, utimesSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { loadSkills, matchSkills } from "../hooks/pretooluse-skill-inject.mjs";
@@ -124,6 +124,54 @@ Current skill instructions.
     expect(result.issues.filter((issue) => issue.check !== "dedup")).toEqual([]);
     expect(formatDoctorResult(result)).toContain("Skills (live scan): 1");
     expect(existsSync(join(root, "generated"))).toBe(false);
+  });
+
+  test("doctor compares template output content instead of mtimes", () => {
+    writeSkill("example", "src/**/*.ts");
+    const skillPath = join(root, "skills", "example", "SKILL.md");
+    appendFileSync(skillPath, "\n## Guidance\n\nUse the example skill.\n");
+    mkdirSync(join(root, "hooks"));
+    writeFileSync(join(root, "hooks", "hooks.json"), JSON.stringify({ hooks: {} }));
+    mkdirSync(join(root, "agents"));
+    const tmplPath = join(root, "agents", "example.md.tmpl");
+    const outPath = join(root, "agents", "example.md");
+    writeFileSync(tmplPath, "# Example\n\n{{include:skill:example:Guidance}}\n");
+    writeFileSync(outPath, "# Example\n\nUse the example skill.\n");
+
+    // A fresh checkout gives the template a newer mtime than its output.
+    const future = new Date(Date.now() + 60_000);
+    utimesSync(tmplPath, future, future);
+    expect(doctor(root).issues.filter((issue) => issue.check === "template-staleness")).toEqual([]);
+
+    // Changing the included skill section makes the output stale.
+    writeFileSync(skillPath, readFileSync(skillPath, "utf-8").replace("Use the example skill.", "Updated guidance."));
+    const skillStale = doctor(root);
+    expect(skillStale.issues.some((issue) => issue.check === "template-staleness" && issue.severity === "error")).toBe(true);
+
+    // Changing the output file directly is also detected.
+    writeFileSync(skillPath, readFileSync(skillPath, "utf-8").replace("Updated guidance.", "Use the example skill."));
+    writeFileSync(outPath, "# Example\n\nStale content.\n");
+    const stale = doctor(root);
+    expect(stale.issues.some((issue) => issue.check === "template-staleness" && issue.severity === "error")).toBe(true);
+
+    rmSync(outPath);
+    const missing = doctor(root);
+    expect(missing.issues.some((issue) => issue.check === "template-staleness" && issue.message.includes("no generated output"))).toBe(true);
+  });
+
+  test("doctor handles CRLF templates and skills", () => {
+    writeSkill("example", "src/**/*.ts");
+    const skillPath = join(root, "skills", "example", "SKILL.md");
+    const skill = readFileSync(skillPath, "utf-8").replace(/\n/g, "\r\n") + "\r\n## Guidance\r\n\r\nUse the example skill.\r\n";
+    writeFileSync(skillPath, skill);
+    mkdirSync(join(root, "hooks"));
+    writeFileSync(join(root, "hooks", "hooks.json"), JSON.stringify({ hooks: {} }));
+    mkdirSync(join(root, "agents"));
+    writeFileSync(join(root, "agents", "example.md.tmpl"), "# Example\r\n\r\n{{include:skill:example:Guidance}}\r\n");
+    writeFileSync(join(root, "agents", "example.md"), "# Example\r\n\r\nUse the example skill.\r\n");
+
+    const result = doctor(root);
+    expect(result.issues.filter((issue) => issue.check === "template-staleness")).toEqual([]);
   });
 
   test("returns no skill map when no skills can be loaded", () => {

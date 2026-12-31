@@ -369,6 +369,45 @@ back into the repository.
 - Vercel Marketplace (one-click integrations, unified billing)
 - Agent Browser (browser automation for dev server verification and testing)
 
+## Debugging
+
+If the plugin is not behaving as expected, enable debug logging with `VERCEL_PLUGIN_LOG_LEVEL`:
+
+```bash
+export VERCEL_PLUGIN_LOG_LEVEL=debug
+```
+
+Available log levels:
+
+| Level     | Description                                 |
+| --------- | ------------------------------------------- |
+| `off`     | No logging (default)                        |
+| `summary` | High-level injection summaries              |
+| `debug`   | Detailed matching and dedup information     |
+| `trace`   | Full pipeline traces with timing breakdowns |
+
+To run the built-in doctor command, use a checkout of this repository with [Bun](https://bun.sh) installed:
+
+```bash
+git clone https://github.com/vercel/vercel-plugin.git
+cd vercel-plugin
+bun run doctor
+```
+
+You can also run it directly from GitHub without cloning (requires Node.js 18+ and Bun):
+
+```bash
+npx --yes github:vercel/vercel-plugin doctor
+```
+
+The doctor command checks hook timeout risk, verifies dedup health, and reports skill map issues. Pass `--project <path>` to check another plugin copy:
+
+```bash
+bun run doctor -- --project /path/to/vercel-plugin
+```
+
+`npx vercel-plugin doctor` does not work: the `vercel-plugin` package on npm is an unrelated placeholder, and this repository is not published to npm.
+
 ## Reporting Issues
 
 If something doesn't work right, a skill gives bad advice, or injection doesn't fire when it should — file an issue on [GitHub](https://github.com/vercel/vercel-plugin/issues). Include:
