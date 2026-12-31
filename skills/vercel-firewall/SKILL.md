@@ -251,7 +251,7 @@ vercel firewall rules update bot-id --action deep-analysis --yes            # ba
 
 ### Bot name and category rules
 
-Priority projects only. The CLI refuses them elsewhere. They match Vercel's verified identity, not the UA. Verified categories include `search_engine_crawler`, `ai_crawler`, `ai_assistant`, `monitor`, `webhook`, `preview`, `advertising`, `search_engine_optimization`, `feed_fetcher`, `verification`; copy exact values from `traffic list --dimension bot`.
+Priority projects only. The CLI refuses them elsewhere. `bot_name` matches Vercel's verified identity, not the UA; `bot_category` also matches unverified categories such as `automated_browser`, `http_client` and `scanner`. Verified categories include `search_engine_crawler`, `ai_crawler`, `ai_assistant`, `monitor`, `webhook`, `preview`, `advertising`, `search_engine_optimization`, `feed_fetcher`, `verification`; copy exact values from `traffic list --dimension bot`, and unverified ones from `vercel firewall bot-management`.
 
 ```bash
 vercel firewall rules add "Throttle feed fetchers" \
