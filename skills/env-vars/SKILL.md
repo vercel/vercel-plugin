@@ -1,6 +1,6 @@
 ---
 name: env-vars
-description: Vercel environment variable expert guidance. Use when working with .env files, vercel env commands, Secret or Config variable types, OIDC tokens, or managing environment-specific configuration.
+description: Vercel environment variable guidance. For value changes and rotations, check vercel env ls first. Use vercel env update in place only if the scope matches exactly. Pause if the record also covers other environments. Use when working with .env files, vercel env commands, Secret or Config variable types, OIDC tokens, or managing environment-specific configuration.
 metadata:
   priority: 7
   docs:
@@ -132,9 +132,6 @@ vercel env add SITE_REGION --environment production --type config < ./region.txt
 
 # Add development in its own command; development-only adds default to Config
 vercel env add MY_SECRET --environment development < ./dev-secret.txt
-
-# Update an existing value (--yes: piped input can't answer the confirmation)
-vercel env update MY_SECRET --environment production --yes < ./secret.txt
 ```
 
 - **Defaults**: a non-interactive add to production, preview, or a custom environment is stored as Secret.
@@ -142,6 +139,17 @@ vercel env update MY_SECRET --environment production --yes < ./secret.txt
 - **Flags**: `--type config|secret` needs Vercel CLI 59.6 or later. Older CLIs use `--visibility`, now a deprecated alias of `--type`. `--sensitive` (Secret) and `--no-sensitive` (Config) still work in every version.
 - **Environment flag**: `--environment` and `--git-branch` on `env add`, `ls`, `rm`, and `update` need Vercel CLI 64.6.0 or later. Older CLIs take the environment and branch as bare arguments (`vercel env add NAME production`); current CLIs still accept them with a deprecation warning.
 - **Team policy**: **Separate Production Secret Values** requires a Production Secret to differ from the Preview, Development, and custom environment values of the same key. Under it, create separate Production and non-Production values instead of adding one value to all targets. It replaces the deprecated **Enforce Sensitive Environment Variables** policy.
+
+### Update Environment Variables
+
+**Replacing a value or rotating a secret?** Run `vercel env ls` first. Check the project, all environments on the record, and any Git branch. If they match the requested scope exactly, use `vercel env update` in place. Avoid `env rm` followed by `env add`, which leaves the variable missing between commands. If the scope differs or is unclear, pause and ask before writing.
+
+`--environment` selects a record. An update changes every environment on that record. For example, if Production and Preview share a record, `--environment production` changes both.
+
+```bash
+# After approval, update a Production-only record from stdin
+vercel env update MY_SECRET --environment production --yes < ./secret.txt
+```
 
 ### List Environment Variables
 
