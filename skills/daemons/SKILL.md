@@ -96,7 +96,7 @@ Daemons are [in Public Beta on all plans](https://vercel.com/docs/daemons). Say 
 
 ## What It Is
 
-A daemon is a named resource in a project that runs a fixed number of identical instances of one container image in each region you list. Vercel builds the image from the daemon's `Dockerfile` or `Containerfile`, rolls it out when the deployment becomes the production deployment (or a custom environment's newest ready deployment that has passed its Deployment Checks), restarts instances that exit, crash, or fail their `livenessProbe`, and forwards `stdout`/`stderr` to the project's Logs. Daemons run on Fluid compute.
+A daemon is a named resource in a project that runs a fixed number of identical instances of one container image in each region you list. Vercel builds the image from the daemon's `Dockerfile` or `Containerfile` (or runs a prebuilt `image` from Vercel Container Registry), rolls it out when the deployment becomes the production deployment (or a custom environment's newest ready deployment that has passed its Deployment Checks), restarts instances that exit, crash, or fail their `livenessProbe`, and forwards `stdout`/`stderr` to the project's Logs. Daemons run on Fluid compute.
 
 Daemons **cannot receive inbound traffic**. They pull work from a queue, a workflow engine, or an external API.
 
@@ -153,8 +153,9 @@ Daemons are always declared at the top level, never inside `services`. They run 
 
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
-| `root` | `string` | Yes | Source directory, relative to `vercel.json`. Must stay inside the repository. Files under it are not published as static assets |
-| `entrypoint` | `string` | Yes | Path to the `Dockerfile` or `Containerfile`, relative to `root`. The daemon's `root` is the build context |
+| `root` | `string` | Yes, unless `image` is set | Source directory, relative to `vercel.json`. Must stay inside the repository. Files under it are not published as static assets |
+| `entrypoint` | `string` | Yes, unless `image` is set | Path to the `Dockerfile` or `Containerfile`, relative to `root`; append `#stage` (`Dockerfile#worker`) to build one stage of a multi-stage Dockerfile (Vercel CLI 65.12.0+). The daemon's `root` is the build context |
+| `image` | `string` | No | Prebuilt Vercel Container Registry image to run instead of building one (`vcr.vercel.com/<team>/<project>/<repository>:<tag>` or `@sha256:<digest>`; no tag or digest means `latest`). Vercel CLI 67.0.0+ |
 | `instances` | `Record<region, number>` | Yes | Instances per region ID, each `0`–`100`. Vercel runs only in the listed regions |
 | `command` | `string[]` | No | Replaces the image's `ENTRYPOINT` and `CMD`. Not run through a shell |
 | `resources` | `{ requests: { memory } }` | No | `1Gi` (1 vCPU), `2Gi` (1 vCPU, default), `4Gi` (2 vCPU), `8Gi` (4 vCPU) |
@@ -164,7 +165,7 @@ Daemons are always declared at the top level, never inside `services`. They run 
 | `perimeter` | `string` | No | [Egress Firewall](https://vercel.com/docs/vercel-firewall/egress-firewall) perimeter ID (`pmtr_...`, not its name; private beta). The perimeter must allow the project for **Daemons**, or the build fails. Applies on production rollout and replaces running instances. Vercel CLI 69.1.0+ |
 
 - **`instances` vs `replicas`**: the published `vercel.json` schema and the Build Output API use `instances`. `replicas` is a deprecated alias that is ignored when `instances` is set. If the project already uses `replicas`, leave it working, but write `instances` in new configuration.
-- **Names**: lowercase letters only, joined by `_`, `__`, or one or more `-` (`worker`, `email_sender`, `celery-beat`; not `Worker`, `worker1`, `_worker`), 64 characters max. Two names that collapse to the same image repository once repeated hyphens are merged, such as `a-b` and `a--b`, fail the build. A daemon and a service may share a name.
+- **Names**: lowercase letters, plus digits after the first character (Vercel CLI 68.7.0+), joined by `_`, `__`, or one or more `-` (`worker`, `worker1`, `email_sender`, `celery-beat`; not `Worker`, `1worker`, `_worker`), 64 characters max. Two names that collapse to the same image repository once repeated hyphens are merged, such as `a-b` and `a--b`, fail the build. A daemon and a service may share a name.
 - **Rejected fields**: service fields such as `framework`, `runtime`, and `buildCommand` fail validation on a daemon.
 - **Build**: images are built for Linux `amd64`. Deployment environment variables are passed to the image build as build arguments.
 - **Shell features**: `command` is exec-form. Use `["sh", "-c", "exec node worker.js --id $WORKER_ID"]` for variable expansion.
