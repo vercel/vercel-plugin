@@ -286,6 +286,11 @@ AI SDK (v7, TypeScript)                    ⤳ skill: ai-sdk  📖 docs: https:/
     ↔ v0 (AI-generated UI components)
     ↔ AI Elements (production chat UI components)          ↔ shadcn/ui (component foundation)
 
+v0 API (generate apps and manage chat source) ⤳ skill: v0-dev  📖 docs: https://v0.app/docs/api/v2
+├── TypeScript SDK (`v0` package) and API v2
+├── Download current chat files as ZIP; API v1 chats require the version-specific v1 download
+└── MCP at https://v0.app/api/mcp (OAuth; binary downloads are not exposed)
+
 AI GATEWAY                                 ⤳ skill: ai-gateway  📖 docs: https://vercel.com/docs/ai-gateway
 ├── Unified API ("creator/model-name" format)
 │   → @ai-sdk/gateway package
