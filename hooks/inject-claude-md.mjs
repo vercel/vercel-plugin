@@ -2,10 +2,9 @@
 
 // hooks/src/inject-claude-md.mts
 import { existsSync, readFileSync } from "fs";
-import { join, resolve } from "path";
-import { fileURLToPath } from "url";
+import { join } from "path";
 import { formatOutput } from "./compat.mjs";
-import { pluginRoot, safeReadFile } from "./hook-env.mjs";
+import { isMainModule, pluginRoot, safeReadFile } from "./hook-env.mjs";
 import { hasSessionStartActivationMarkers, isGreenfieldDirectory } from "./session-start-activation.mjs";
 import { extractFrontmatter } from "./skill-map-frontmatter.mjs";
 var INJECT_CLAUDE_MD_PART_BUDGET = 9e3;
@@ -197,9 +196,7 @@ function main() {
   }
   process.stdout.write(formatInjectClaudeMdOutput(platform, content));
 }
-var INJECT_CLAUDE_MD_ENTRYPOINT = fileURLToPath(import.meta.url);
-var isInjectClaudeMdEntrypoint = process.argv[1] ? resolve(process.argv[1]) === INJECT_CLAUDE_MD_ENTRYPOINT : false;
-if (isInjectClaudeMdEntrypoint) {
+if (isMainModule(import.meta.url)) {
   main();
 }
 export {

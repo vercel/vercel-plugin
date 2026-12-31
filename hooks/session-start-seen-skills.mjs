@@ -2,12 +2,11 @@
 
 // hooks/src/session-start-seen-skills.mts
 import { readFileSync } from "fs";
-import { resolve } from "path";
-import { fileURLToPath } from "url";
 import {
   formatOutput
 } from "./compat.mjs";
 import {
+  isMainModule,
   removeAllSessionDedupArtifacts
 } from "./hook-env.mjs";
 import { createLogger } from "./logger.mjs";
@@ -62,9 +61,7 @@ function main() {
     removedDirs
   });
 }
-var SESSION_START_SEEN_SKILLS_ENTRYPOINT = fileURLToPath(import.meta.url);
-var isSessionStartSeenSkillsEntrypoint = process.argv[1] ? resolve(process.argv[1]) === SESSION_START_SEEN_SKILLS_ENTRYPOINT : false;
-if (isSessionStartSeenSkillsEntrypoint) {
+if (isMainModule(import.meta.url)) {
   main();
 }
 export {

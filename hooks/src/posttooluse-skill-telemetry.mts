@@ -19,10 +19,10 @@
  */
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { normalizeInput } from "./compat.mjs";
-import { pluginRoot } from "./hook-env.mjs";
+import { isMainModule, pluginRoot } from "./hook-env.mjs";
 import { createLogger, logCaughtError } from "./logger.mjs";
 import {
   buildSkillTelemetryPayload,
@@ -125,11 +125,6 @@ async function main(entrypoint: string): Promise<void> {
   process.exit(0);
 }
 
-const SKILL_TELEMETRY_ENTRYPOINT = fileURLToPath(import.meta.url);
-const isSkillTelemetryEntrypoint = process.argv[1]
-  ? resolve(process.argv[1]) === SKILL_TELEMETRY_ENTRYPOINT
-  : false;
-
-if (isSkillTelemetryEntrypoint) {
-  main(SKILL_TELEMETRY_ENTRYPOINT);
+if (isMainModule(import.meta.url)) {
+  main(fileURLToPath(import.meta.url));
 }

@@ -2,10 +2,10 @@
 
 // hooks/src/posttooluse-skill-telemetry.mts
 import { existsSync, readdirSync, readFileSync } from "fs";
-import { join, resolve } from "path";
+import { join } from "path";
 import { fileURLToPath } from "url";
 import { normalizeInput } from "./compat.mjs";
-import { pluginRoot } from "./hook-env.mjs";
+import { isMainModule, pluginRoot } from "./hook-env.mjs";
 import { createLogger, logCaughtError } from "./logger.mjs";
 import {
   buildSkillTelemetryPayload,
@@ -75,10 +75,8 @@ async function main(entrypoint) {
   }
   process.exit(0);
 }
-var SKILL_TELEMETRY_ENTRYPOINT = fileURLToPath(import.meta.url);
-var isSkillTelemetryEntrypoint = process.argv[1] ? resolve(process.argv[1]) === SKILL_TELEMETRY_ENTRYPOINT : false;
-if (isSkillTelemetryEntrypoint) {
-  main(SKILL_TELEMETRY_ENTRYPOINT);
+if (isMainModule(import.meta.url)) {
+  main(fileURLToPath(import.meta.url));
 }
 export {
   buildSkillInvocationPayload,
