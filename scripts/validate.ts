@@ -616,7 +616,7 @@ async function validateCommandConventions() {
     }
 
     // Check for at least one backtick-fenced vercel CLI example
-    const codeBlocks = [...content.matchAll(/```[a-z]*\n([\s\S]*?)```/g)];
+    const codeBlocks = [...content.matchAll(/```[a-z]*\r?\n([\s\S]*?)```/g)];
     const hasVercelCliExample = codeBlocks.some((m) => /\bvercel\b/.test(m[1]));
 
     if (!hasVercelCliExample) {
@@ -685,7 +685,7 @@ async function validateCliBannedPatterns() {
   for (const { relPath, absPath } of mdFiles) {
     const content = await readFile(absPath, "utf-8");
     // Extract code fence contents
-    const fences = [...content.matchAll(/```[a-z]*\n([\s\S]*?)```/g)];
+    const fences = [...content.matchAll(/```[a-z]*\r?\n([\s\S]*?)```/g)];
 
     for (const fence of fences) {
       const fenceText = fence[1];

@@ -1,0 +1,4 @@
+# Keep generated Markdown and its inputs byte-stable on autocrlf checkouts.
+*.md text eol=lf
+*.md.tmpl text eol=lf
+skills/*/overlay.yaml text eol=lf

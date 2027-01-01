@@ -277,11 +277,31 @@ describe.serial("validate.ts", () => {
       expect(content).toMatch(/^#{2,3}\s+.*Verification/im);
 
       // Must contain at least one backtick-fenced vercel CLI example
-      const codeBlocks = [...content.matchAll(/```[a-z]*\n([\s\S]*?)```/g)];
+      const codeBlocks = [...content.matchAll(/```[a-z]*\r?\n([\s\S]*?)```/g)];
       const hasVercelCli = codeBlocks.some((m) => /\bvercel\b/.test(m[1]));
       expect(hasVercelCli).toBe(true);
     }
   });
+
+  for (const eol of ["\n", "\r\n"]) {
+    test(`recognizes fenced CLI examples with ${JSON.stringify(eol)} line endings`, async () => {
+      const file = join(ROOT, "commands", "test-line-endings.md");
+      try {
+        await writeFile(file, [
+          "---", "description: Test command", "---", "## Preflight", "Check.",
+          "## Commands", "```bash", "vercel ls", "```", "## Verification", "Verify.",
+        ].join(eol));
+        const proc = Bun.spawn(["bun", "run", join(ROOT, "scripts", "validate.ts"),
+          "--format", "json", "--coverage", "skip"], { stdout: "pipe", stderr: "pipe" });
+        const report = JSON.parse(await new Response(proc.stdout).text());
+        expect(report.issues.filter((i: any) => i.file === "commands/test-line-endings.md" &&
+          i.code === "CMD_NO_CLI_EXAMPLE")).toEqual([]);
+        expect(await proc.exited).toBe(0);
+      } finally {
+        await rm(file, { force: true });
+      }
+    });
+  }
 
   test("command missing Verification section fails validation", async () => {
     const tmpFile = join(ROOT, "commands", "test-broken-cmd.md");

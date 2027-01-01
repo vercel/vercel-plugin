@@ -119,6 +119,22 @@ Other content here.
 // ---------------------------------------------------------------------------
 
 describe("extractSkillSection", () => {
+  for (const eol of ["\n", "\r\n"]) {
+    test(`resolves nested headings with ${JSON.stringify(eol)} line endings`, () => {
+      writeFixtureSkill("line-endings", [
+        "# Guide", "## Setup", "First", "Second", "## Next", "Excluded",
+      ].join(eol));
+      writeFileSync(join(TMP_SKILLS, "line-endings", "ref.md"), ["## More", "Third"].join(eol));
+      const template = [
+        "Start",
+        "{{include:skill:line-endings:Guide > Setup}}",
+        "{{include:skill:line-endings:file:ref.md:More}}",
+        "End",
+      ].join(eol);
+      expect(resolveIncludes(template, { skillsDir: TMP_SKILLS })).toBe("Start\nFirst\nSecond\nThird\nEnd");
+    });
+  }
+
   test("extracts a top-level section by heading text", () => {
     const result = extractSkillSection("test-skill", "Installation", TMP_SKILLS);
     expect(result).toContain("npm install test-skill");
