@@ -191,7 +191,7 @@ For production deploys, also include:
 <!-- Sourced from deployments-cicd skill: Deploy Next Steps -->
 Based on the deployment outcome:
 
-- **Success (preview)** → "Visit the preview URL to verify. When ready, run `/deploy prod` to promote to production."
+- **Success (preview)** → "Verify the preview. `/deploy prod` builds from the current working tree."
 - **Success (production)** → "Your production site is live. Run `/status` to see the full project overview."
 - **Build error** → "Check the build logs above. Common fixes: verify `build` script in package.json, check for missing env vars with `/env list`, ensure dependencies are installed."
 - **Missing env vars** → "Run `/env pull` to sync environment variables locally, or `/env list` to review what's configured on Vercel."

@@ -59,6 +59,15 @@ describe("deployments-cicd release guidance", () => {
     expect(skill).not.toContain("re-points the production alias without rebuilding");
   });
 
+  test("describes a fresh production deploy after preview", () => {
+    const command = readFileSync(resolve(ROOT, "commands/deploy.md"), "utf8");
+    for (const doc of [skill, command]) {
+      const preview = doc.split("\n").find((line) => line.startsWith("- **Success (preview)**"));
+      expect(preview).toContain("current working tree");
+      expect(preview).not.toContain("`/deploy prod` to promote");
+    }
+  });
+
   test("warns that rollback turns off auto-assignment", () => {
     expect(skill).toContain("**Rollback turns off auto-assignment.**");
   });
