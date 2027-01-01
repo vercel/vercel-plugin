@@ -52,6 +52,39 @@ Choose based on:
 
 Never choose a permanent default only because its semantic version looks newest.
 
+## Auto Routing (`vercel/auto`)
+
+Auto Routing (public beta) picks a target model for each HTTP text request sent to `vercel/auto`. AI Gateway's decision model (`vercel/decision`) rates request difficulty across four tiers (**Light**, **Standard**, **Advanced**, **Frontier**), and AI Gateway ranks eligible target models by capability and cache-adjusted price.
+
+```ts
+import { generateText } from 'ai';
+
+const { text, providerMetadata } = await generateText({
+  model: 'vercel/auto',
+  prompt: 'Explain the difference between optimistic and pessimistic locking.',
+});
+
+const routing = providerMetadata?.gateway?.routing as
+  | { canonicalSlug?: string; finalProvider?: string }
+  | undefined;
+
+console.log(text);
+console.log('Model:', routing?.canonicalSlug);
+console.log('Provider:', routing?.finalProvider);
+```
+
+Key behavior and limits:
+
+- **Supported surfaces**: AI SDK 6 or later (AI SDK 5 requests are refused, including via routing rules), OpenAI Chat Completions, OpenAI Responses, and Anthropic Messages. HTTP text requests only; non-language requests return `400`, and batch jobs and WebSockets are unsupported. Existing traffic can also be pointed at `vercel/auto` through a routing rule without code changes.
+- **Session affinity and caching**: `vercel/auto` turns on `caching: 'auto'` and pins conversations to a warm model and provider. Pass `sessionId` in `providerOptions.gateway` or the `x-session-id` header for reliable conversation grouping, or set `sessionAffinity: false` to rate every request. Tool-result turns stay on the pinned model without calling `vercel/decision`; a new user message on a warm pin moves only to a more capable model when the gain outweighs losing the warm cache.
+- **In-conversation switching**: Users can ask in natural language for a smarter/stronger model, the strongest model, a cheaper/lighter model, or back to automatic. Auto Routing steps up or down target models rather than picking a named model, and remembers the choice across turns when a session ID is present.
+- **Credentials, compliance, and fallbacks**: Uses Vercel's provider credentials only (does not support BYOK) and routes across providers mirroring Vercel's subprocessor list. Decision calls run only on ZDR + no-training providers with a 1.5-second deadline, falling back to a fixed Standard-leaning difficulty estimate if skipped, timed out, unavailable, or failed. Target calls respect team model/provider allowlists as well as per-request or team-wide `zeroDataRetention` and `disallowPromptTraining`, and fall back down the ranked list if an attempt fails.
+- **Pricing and inspection**: No routing surcharge; billed at standard per-token rates for the served target model plus any `vercel/decision` call that runs (and about 100 input tokens for the switch confirmation note on switch turns). Inspect `providerMetadata.gateway.routing` (`canonicalSlug`, `finalProvider`, `modelAttempts`) and `providerMetadata.gateway.router` (`slug`, `candidates`, `dropped`, `decision.outcome`) in AI SDK (`provider_metadata.gateway` in REST APIs), or the **Routing Decision** panel in AI Gateway Logs.
+
+Use `vercel/auto` when prompt difficulty varies and you want routine prompts on lower-cost models and hard prompts on the strongest model. Call a specific model directly when every request must use the same model (such as evaluations, reproducible output, or a single-model feature).
+
+Docs: <https://vercel.com/docs/ai-gateway/models-and-providers/auto-routing>
+
 ## Provider filtering, ordering, and sorting
 
 Default routing needs no configuration. AI Gateway picks providers per request from recent uptime and latency and fails over to other providers serving the same model. Most apps should send no `order`, `only`, or `sort`.

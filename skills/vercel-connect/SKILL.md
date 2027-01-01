@@ -333,7 +333,7 @@ The eve entrypoint also provides Connect credential helpers for Discord, Microso
 
 ## HTTP API
 
-For other languages, request a token directly from the Vercel API. Authenticate with the project's Vercel OIDC token or a scoped Vercel access token. A connector UID containing `/` must be URL-encoded as one path segment:
+For Python, use the `vercel-connect` SDK (Python 3.11+; `uv add vercel-connect` or `pip install vercel-connect`). For other languages, request a token directly from the Vercel API. Authenticate with the project's Vercel OIDC token or a scoped Vercel access token. A connector UID containing `/` must be URL-encoded as one path segment:
 
 With a Vercel access token, request only an `app` subject or the access-token owner's own user subject. Use a project OIDC token to request a provider credential for a different user subject.
 
@@ -351,18 +351,11 @@ The response is JSON with a `token` field (plus `expiresAt`, `connector`, and ot
 #### Python Example
 
 ```python
-import os
 import requests
+from vercel.connect.sync import ConnectAppTokenSubject, get_token
 
-# Get token from Vercel Connect
-connect_response = requests.post(
-    "https://api.vercel.com/v1/connect/token/slack%2Facme-slack",
-    headers={"Authorization": f"Bearer {os.environ['VERCEL_OIDC_TOKEN']}"},
-    json={
-        "subject": {"type": "app"},
-    },
-)
-token = connect_response.json()["token"]
+# Get token from Vercel Connect (async API: `from vercel import connect`)
+token = get_token("slack/acme-slack", subject=ConnectAppTokenSubject())
 
 # Use the token
 slack_response = requests.post(

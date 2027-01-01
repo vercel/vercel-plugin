@@ -118,7 +118,7 @@ export async function POST(request: Request) {
 }
 ```
 
-Same call at the top of a server action. Result fields: `isBot`, `isHuman`, `isVerifiedBot`, `verifiedBotName`, `verifiedBotCategory`, `bypassed`. Pages Router in development: pass `advancedOptions: { headers: req.headers }`.
+Same call at the top of a server action. Result fields: `isBot`, `isHuman`, `isVerifiedBot`, `verifiedBotName`, `verifiedBotCategory`, `bypassed`, `classificationCategory` (reason category on Priority projects, botid 1.5.17+; log it, block on `isBot`). Pages Router in development: pass `advancedOptions: { headers: req.headers }`.
 
 ## Verified Bots
 

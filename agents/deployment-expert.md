@@ -86,7 +86,7 @@ Build failed?
 │  │   └─ With Fluid compute, set it there, not in vercel.json (which warns at build)
 │  └─ Hobby → fixed at 2 GB / 1 vCPU; reduce per-request memory or upgrade
 ├─ Crashed during init? → Check top-level await or heavy imports at module scope
-├─ Build failed with "exceeded the unzipped maximum size of 250 MB"?
+├─ Build failed with "exceeds the maximum uncompressed size limit of 250mb"?
 │  ├─ Trim with excludeFiles / outputFileTracingExcludes first
 │  └─ Then large functions beta: VERCEL_SUPPORT_LARGE_FUNCTIONS=1 (5 GB, Node/Bun/Python)
 ├─ 413 FUNCTION_PAYLOAD_TOO_LARGE? → 4.5 MB default request-body cap; use Blob client uploads or the 20 MiB request-body beta (VERCEL_SUPPORT_LARGE_REQUEST_BODY=1 + Performance 4 GB memory, Pro/Ent; Node/Bun/Python, not Edge)
@@ -116,7 +116,7 @@ Cold start latency > 1s?
 ├─ `maxDuration` does NOT apply to the Edge runtime — there is no way to raise this
 ├─ Recommended fix: drop `runtime = 'edge'` and run on Node.js
 │  └─ Node.js gives you 300s by default, 800s on Pro/Ent, 1800s in the beta
-└─ On Next.js 16.3+, `runtime = 'edge'` is unsupported — migration is required there
+└─ On Next.js 16.3+, `runtime = 'edge'` is deprecated — migration is required there
 ```
 
 ### 3. Environment Variable Issues

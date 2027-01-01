@@ -16,7 +16,7 @@ Without `--project`, `inspect` uses the linked project. Without a link, pass `--
 
 ## Output formats
 
-- Default: a Markdown summary with the trace ID, request ID, endpoint, duration, span count, repeated operations (count, total, per-call time, and share of the root span), and a span tree with each span's duration, share, and start offset. Read this first; it often shows the slow or repeated operation directly.
+- Default: a Markdown summary with the trace ID, request ID, endpoint, duration, span count, repeated operations (count, total, per-call time, and share of the root span), and a span tree (duration, share, and start offset per row) that groups repeated sibling spans and stops at 96 rows; add `--full` (Vercel CLI 67.0.0+) to list every span. Read this first; it often shows the slow or repeated operation directly.
 - `--json`: the raw trace, with `traceId`, `rootSpanId`, and `spans[]`. Each span has `spanId`, `parentSpanId`, `name`, `attributes`, `status`, and `startTime` and `duration` as `[seconds, nanoseconds]` pairs. Progress lines go to stderr.
 - `--open`: opens the dashboard. `--view` requires `--open`; `--open` cannot combine with `--json`.
 
