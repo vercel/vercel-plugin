@@ -181,9 +181,10 @@ describe("inject-claude-md", () => {
     expect(stdout).toMatch(/\*\*Vercel KMS\*\*:.*Beta on all plans\./);
     // vercel.com/docs/agent-resources/vercel-mcp: "Vercel MCP is available on all plans"
     expect(stdout).toMatch(/\*\*Vercel MCP server\*\*:.*Available on all plans\./);
-    // vercel.com/docs navigation labels "Container Registry beta" and "eve beta"
+    // vercel.com/docs navigation label "Container Registry beta"
     expect(stdout).toMatch(/\*\*Vercel Container Registry\*\*:.*Beta\./);
-    expect(stdout).toMatch(/\*\*eve\*\*:[^\n]*Beta\./);
+    // vercel.com/changelog/eve-is-now-generally-available (2026-11-17): "eve is now Generally Available with the release of version 1.0"
+    expect(stdout).toMatch(/\*\*eve\*\*:[^\n]*GA since November 2026\./);
   });
 
   test("appends greenfield guidance when VERCEL_PLUGIN_GREENFIELD=true", async () => {

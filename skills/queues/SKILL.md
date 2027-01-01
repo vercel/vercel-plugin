@@ -100,7 +100,7 @@ You are an expert in Vercel Queues, the durable message topics that power backgr
 
 ## What It Is
 
-Vercel Queues (public beta) gives you durable, append-only topics. Producers publish JSON messages, and every subscribed consumer group receives every message with at-least-once delivery and automatic retries. New consumer groups can join later and replay non-expired history. Queues is the primitive under Vercel Workflows; use Queues directly when you need control over publishing, consumption, and routing.
+Vercel Queues (public beta) gives you durable, append-only topics. Producers publish JSON messages, and every subscribed consumer group receives every message with at-least-once delivery and automatic retries. New poll-mode consumer groups can join later and replay non-expired history. Queues is the primitive under Vercel Workflows; use Queues directly when you need control over publishing, consumption, and routing.
 
 - **Topic**: a named durable log of messages, created on first publish
 - **Consumer group**: an independent subscriber that receives every message on a topic

@@ -88,6 +88,7 @@ Services build independently but ship together as one deployment. That buys skew
 | One framework can own the whole app, such as Next.js with Route Handlers | One normal Vercel project without Services |
 | Teams own their services and deploy and roll back on their own cadence | Separate Vercel projects in a monorepo |
 | Independently deployed frontends must render as one site | Vercel Microfrontends |
+| Background workers that run continuously and pull their own work, such as queue consumers | Vercel Daemons, declared beside `services` in `vercel.json` |
 
 The benefits and the drawback are the same fact: every deployment ships all services together. Reach for separate projects only when you specifically need to deploy or roll back one service independently of the others.
 
@@ -250,3 +251,4 @@ Deploy the project normally with `vercel` or Git integration. All services parti
 - Deployment commands and CI: `⤳ skill: deployments-cicd`
 - Function runtime behavior and limits: `⤳ skill: vercel-functions`
 - Independent frontend deployments: `⤳ skill: microfrontends`
+- Background workers: `⤳ skill: daemons`
